@@ -11,7 +11,7 @@ import CabeceraAdmin from '../../components/CabeceraAdmin.astro';
       <div class="grid gap-4 lg:grid-cols-[1.4fr_1fr_1fr]">
         <div class="marco bg-fpc-700 p-6 text-white">
           <p class="text-sm text-fpc-100">Total ingresado por la federación</p>
-          <p id="k-total" class="mt-1 text-5xl font-black text-lima">—</p>
+          <p id="k-total" class="mt-1 text-5xl font-black text-white">—</p>
           <p id="k-pruebas" class="mt-2 text-xs text-fpc-100"></p>
         </div>
         <div class="marco p-6"><p class="text-sm">Este año</p><p id="k-anio" class="mt-1 text-3xl font-black">—</p></div>
@@ -103,7 +103,7 @@ import CabeceraAdmin from '../../components/CabeceraAdmin.astro';
   const marcar = (texto: string, q: string) => {
     const t = h(texto);
     const palabras = q.trim().split(/\s+/).filter((w) => w.length > 1).map((w) => h(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-    return palabras.length ? t.replace(new RegExp(`(${palabras.join('|')})`, 'gi'), '<mark class="bg-lima">$1</mark>') : t;
+    return palabras.length ? t.replace(new RegExp(`(${palabras.join('|')})`, 'gi'), '<mark class="bg-fpc-100">$1</mark>') : t;
   };
   async function buscar(q: string) {
     control?.abort();

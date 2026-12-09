@@ -13,7 +13,7 @@ final class Correo
 {
     private const AZUL = '#165599';
     private const FONDO = '#EFF5FC';
-    private const LIMA = '#DAF65D';
+    private const LIMA = '#B9CFE8'; // azul claro: no se usa el verde de la pelota
     private const LOGO = __DIR__ . '/../recursos/logo-correo.png';
 
     public static function enviar(string $para, string $asunto, string $texto, string $html, ?string $responderA = null): bool

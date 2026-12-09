@@ -5,7 +5,7 @@ import Base from '../../layouts/Base.astro';
   <section class="bg-fpc-700 text-white">
     <div class="contenedor flex flex-wrap items-end justify-between gap-6 py-10">
       <div>
-        <p class="antetitulo text-lima">Área de jugador</p>
+        <p class="antetitulo text-fpc-100">Área de jugador</p>
         <h1 id="p-nombre" class="text-4xl text-white sm:text-5xl">Mi área</h1>
         <p id="p-datos" class="mt-2 text-fpc-100"></p>
       </div>
@@ -99,7 +99,7 @@ import Base from '../../layouts/Base.astro';
   .pasos-lista li.hecho { color: var(--color-fpc-700); }
   .pasos-lista li.hecho .pasos-num { background: var(--color-fpc-700); border-color: var(--color-fpc-700); color: #fff; }
   .resaltado { animation: resalta 1.6s ease-out; }
-  @keyframes resalta { 0%, 30% { box-shadow: 0 0 0 4px var(--color-lima); } 100% { box-shadow: 0 0 0 0 transparent; } }
+  @keyframes resalta { 0%, 30% { box-shadow: 0 0 0 4px rgb(23 83 159 / 0.45); } 100% { box-shadow: 0 0 0 0 transparent; } }
   @media (prefers-reduced-motion: reduce) { .pasos-barra span, .pasos-num { transition: none; } .resaltado { animation: none; } }
 </style>
 <script>

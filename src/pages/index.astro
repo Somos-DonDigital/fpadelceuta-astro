@@ -34,7 +34,7 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
       <ul class="accesos-hero grid gap-3 md:grid-cols-3" aria-label="¿Qué quieres hacer?">
         {principales.map((a, i) => (
           <li>
-            <a href={url(a.href)} class:list={['acceso-hero', i === 0 && 'acceso-hero--lima']}>
+            <a href={url(a.href)} class:list={['acceso-hero', i === 0 && 'acceso-hero--principal']}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={a.icono} /></svg>
               <span class="grow"><strong class="block text-lg leading-tight">{a.titulo}</strong><span class="block text-sm opacity-80">{a.texto}</span></span>
               <span class="acceso-flecha" aria-hidden="true">→</span>
@@ -74,7 +74,7 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
         <p class="mx-auto mt-4 max-w-3xl"><strong>Consulta los torneos disponibles, elige el que mejor se adapte a tu nivel y formaliza tu inscripción en pocos pasos.</strong><br />Vive la competición, disfruta del pádel y forma parte de cada evento organizado por la Federación.</p>
       </div>
       <div class="mt-10 grid gap-3">
-        <div class="flex flex-col items-start gap-4 border-l-4 border-lima-600 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between" data-anim="sube">
+        <div class="flex flex-col items-start gap-4 border-l-4 border-fpc-700 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between" data-anim="sube">
           <p><strong>Inscripción online por parejas.</strong> Entra en tu área con tu correo, elige torneo y paga con tarjeta. La plaza queda confirmada al pagar.</p>
           <a class="btn-azul shrink-0" href={url('jugador/')}>Entrar en mi área →</a>
         </div>
@@ -128,12 +128,12 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
   .acceso-hero { display: flex; align-items: center; gap: 0.9rem; height: 100%; padding: 1rem 1.25rem; border-radius: 1.25rem; background: rgb(255 255 255 / 0.12); border: 1px solid rgb(255 255 255 / 0.28); color: #fff; backdrop-filter: blur(8px); transition: background-color 0.25s, transform 0.3s cubic-bezier(0.33, 1, 0.68, 1), border-color 0.25s; }
   .acceso-hero:hover { background: rgb(255 255 255 / 0.2); border-color: rgb(255 255 255 / 0.5); transform: translateY(-3px); }
   .acceso-hero svg { flex: none; width: 2.25rem; height: 2.25rem; }
-  .acceso-hero--lima { background: var(--color-lima); border-color: var(--color-lima); color: var(--color-fpc-950); backdrop-filter: none; }
-  .acceso-hero--lima:hover { background: var(--color-lima-600); border-color: var(--color-lima-600); }
+  .acceso-hero--principal { background: #fff; border-color: #fff; color: var(--color-fpc-700); backdrop-filter: none; }
+  .acceso-hero--principal:hover { background: var(--color-fpc-50); border-color: var(--color-fpc-50); }
   .acceso-flecha { flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 999px; background: rgb(255 255 255 / 0.18); transition: transform 0.25s; }
-  .acceso-hero--lima .acceso-flecha { background: var(--color-fpc-950); color: #fff; }
+  .acceso-hero--principal .acceso-flecha { background: var(--color-fpc-700); color: #fff; }
   .acceso-hero:hover .acceso-flecha { transform: translateX(3px); }
-  .acceso-hero:focus-visible { outline: 3px solid var(--color-lima); outline-offset: 3px; }
+  .acceso-hero:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   .cifra { color: var(--color-fpc-700); font-weight: 900; font-size: clamp(2.25rem, 4vw, 3rem); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
   @media (prefers-reduced-motion: reduce) { .acceso-hero, .acceso-flecha { transition: none; } .acceso-hero:hover { transform: none; } }
 </style>

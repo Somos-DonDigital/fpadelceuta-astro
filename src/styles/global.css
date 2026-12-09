@@ -3,7 +3,7 @@
 
 /* Tokens de marca: ajusta aquí los colores para igualarlos al 100 % con la web original */
 @theme {
-  /* Valores tomados de la web actual (Elementor): azul #165599, fondo #EFF5FC, lima #DAF65D, Inter Tight */
+  /* Valores tomados de la web actual (Elementor): azul #165599, fondo #EFF5FC, Inter Tight. Regla de Gabriel: NO usar el verde lima de la pelota en la web. */
   --font-sans: 'Inter Tight Variable', 'Inter Tight', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --color-fpc-950: #0b2c52;
   --color-fpc-900: #0f3f73;
@@ -13,8 +13,6 @@
   --color-fpc-200: #b9cfe8;
   --color-fpc-100: #dde9f7;
   --color-fpc-50: #eff5fc;
-  --color-lima: #daf65d;
-  --color-lima-600: #b9d63a;
   --color-ok: #137a3a;
   --color-ko: #b42318;
   --color-pendiente: #9a5b00;
@@ -33,7 +31,9 @@
   body { @apply bg-white text-fpc-700 font-sans antialiased; }
   h1, h2, h3 { text-wrap: balance; @apply text-fpc-700 font-black tracking-tight; }
   p { text-wrap: pretty; }
-  :focus-visible { outline: 3px solid var(--color-lima-600); outline-offset: 2px; }
+  :focus-visible { outline: 3px solid var(--color-fpc-600); outline-offset: 2px; }
+  /* Sobre fondos azules, el foco en blanco */
+  :where(.bg-fpc-700, .bg-fpc-950, .bg-fpc-800, .bg-fpc-900, .siguiente-paso, .visor) :focus-visible { outline-color: #fff; }
   img { @apply bg-fpc-100; }
   img[src$='.png'], img[src*='patro-'], img[src*='kit-digital'] { background: transparent; }
   dialog:modal { overscroll-behavior: contain; }
@@ -42,18 +42,17 @@
 
 @layer components {
   .contenedor { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
-  .btn-lima { @apply btn bg-lima text-fpc-950 hover:bg-lima-600; }
   .btn-blanco { @apply btn bg-white text-fpc-700 hover:bg-fpc-50; }
   .btn-azul { @apply btn bg-fpc-700 text-white hover:bg-fpc-950; }
   .btn-borde { @apply btn border-2 border-current hover:bg-white/10; }
   /* Microinteracción: la flecha de los botones avanza al pasar el ratón */
-  :where(.btn-azul, .btn-lima, .btn-blanco, .btn-borde, .btn) > span[aria-hidden='true'] { display: inline-block; transition: transform 0.25s cubic-bezier(0.33, 1, 0.68, 1); }
-  :where(.btn-azul, .btn-lima, .btn-blanco, .btn-borde, .btn):hover > span[aria-hidden='true'] { transform: translateX(4px); }
+  :where(.btn-azul, .btn-blanco, .btn-borde, .btn) > span[aria-hidden='true'] { display: inline-block; transition: transform 0.25s cubic-bezier(0.33, 1, 0.68, 1); }
+  :where(.btn-azul, .btn-blanco, .btn-borde, .btn):hover > span[aria-hidden='true'] { transform: translateX(4px); }
   /* Tarjetas enlazadas que se elevan un poco */
   .tarjeta-eleva { transition: transform 0.3s cubic-bezier(0.33, 1, 0.68, 1), box-shadow 0.3s; }
   .tarjeta-eleva:hover { transform: translateY(-4px); box-shadow: 0 18px 36px -18px rgb(11 44 82 / 0.35); }
   @media (prefers-reduced-motion: reduce) {
-    :where(.btn-azul, .btn-lima, .btn-blanco, .btn-borde, .btn) > span[aria-hidden='true'], .tarjeta-eleva { transition: none; }
+    :where(.btn-azul, .btn-blanco, .btn-borde, .btn) > span[aria-hidden='true'], .tarjeta-eleva { transition: none; }
     .tarjeta-eleva:hover { transform: none; }
   }
   .titulo-seccion { @apply text-3xl sm:text-[2.375rem] leading-tight; }
@@ -130,7 +129,7 @@
   div:where(.swal2-container) div:where(.swal2-popup).swal-fpc { border-radius: 0; }
   div:where(.swal2-icon).swal2-success { border-color: var(--color-ok); color: var(--color-ok); }
   div:where(.swal2-icon).swal2-info, div:where(.swal2-icon).swal2-question { border-color: var(--color-fpc-700); color: var(--color-fpc-700); }
-  .swal2-timer-progress-bar { background: var(--color-lima-600); }
+  .swal2-timer-progress-bar { background: var(--color-fpc-600); }
   .swal-entra { animation: swal-entra 0.25s ease-out; }
   .swal-sale { animation: swal-sale 0.15s ease-in forwards; }
 }
