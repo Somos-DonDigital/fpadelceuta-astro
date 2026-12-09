@@ -5,12 +5,13 @@ const anio = new Date().getFullYear();
 ---
 <footer class="mt-auto">
   <section class="bg-fpc-700 text-white" aria-label="Financiación">
-    <div class="contenedor flex flex-col items-center gap-6 py-8 text-center md:flex-row md:justify-between md:text-left">
-      <p class="text-sm md:max-w-2xl">Programa KIT DIGITAL cofinanciado por los fondos NEXT GENERATION (EU) del mecanismo de recuperación y resiliencia</p>
-      <div class="flex flex-col items-center gap-4 md:items-end">
-        <img src={img('kit-digital-ue.webp')} alt="Financiado por la Unión Europea – NextGenerationEU" width="300" height="73" loading="lazy" class="h-9 w-auto" />
-        <img src={img('kit-digital-prtr.webp')} alt="Plan de Recuperación, Transformación y Resiliencia" width="160" height="40" loading="lazy" class="h-9 w-auto" />
+    <div class="contenedor flex flex-col items-center gap-5 py-9 text-center">
+      <div class="flex flex-col items-center gap-6 sm:flex-row sm:gap-10">
+        <img src={img('kit-digital-ue.webp')} alt="Financiado por la Unión Europea – NextGenerationEU" width="2048" height="498" loading="lazy" class="h-12 w-auto sm:h-14" />
+        <span class="hidden h-14 w-px bg-white/40 sm:block" aria-hidden="true"></span>
+        <img src={img('kit-digital-prtr.webp')} alt="Plan de Recuperación, Transformación y Resiliencia" width="1752" height="304" loading="lazy" class="h-9 w-auto sm:h-11" />
       </div>
+      <p class="max-w-3xl text-sm text-fpc-100">Programa KIT DIGITAL cofinanciado por los fondos NEXT GENERATION (EU) del mecanismo de recuperación y resiliencia</p>
     </div>
   </section>
   <div class="bg-white py-12">
