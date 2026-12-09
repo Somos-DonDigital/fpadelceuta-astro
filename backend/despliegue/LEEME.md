@@ -14,8 +14,10 @@
 2. Crear el buzón `no-responder@fpadelceuta.com` (envía los enlaces de acceso).
 3. Copiar `fpc-app/config.example.php` a `fpc-app/config.php`, rellenarlo y `chmod 600`.
 4. Subir el contenido de `public_html/` a la raíz web del dominio (o subdominio de pruebas).
-5. Importar jugadores: `php ~/fpc-app/bin/importar-jugadores.php jugadores.csv --simular` y después sin `--simular`.
-   Borrar el CSV del servidor al terminar.
+5. Importar jugadores desde las inscripciones de WordPress (antes de borrar WordPress):
+   `php ~/fpc-app/bin/importar-wordpress.php ~/public_html/wp-config.php --simular` y después sin `--simular`.
+   Solo imprime recuentos; los datos no salen del servidor.
+   Alternativa con CSV: `php ~/fpc-app/bin/importar-jugadores.php jugadores.csv [--simular]` y borrar el CSV al terminar.
 6. Cron diario: `php ~/fpc-app/bin/mantenimiento.php`.
 7. Portal Redsys de pruebas: la URL de notificación se envía en cada pago (`/api/redsys/notificacion`).
 
