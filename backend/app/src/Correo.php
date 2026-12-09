@@ -6,14 +6,15 @@ namespace Fpc;
 /**
  * Correos de la Federación. Envío por el MTA del hosting (Exim firma con DKIM y el SPF ya incluye el servidor).
  *
- * Todos usan la misma plantilla HTML: cabecera azul con el logotipo hecho en HTML (texto, no imagen,
- * para que se vea aunque el lector de correo bloquee las imágenes) y cajas de color para cada bloque de datos.
+ * Todos usan la misma plantilla HTML: cabecera con el logotipo real incrustado en el propio correo (cid, no enlace
+ * remoto, para que se vea aunque el lector bloquee las imágenes; con texto alternativo) y cajas de color por bloque.
  */
 final class Correo
 {
     private const AZUL = '#165599';
     private const FONDO = '#EFF5FC';
     private const LIMA = '#DAF65D';
+    private const LOGO = __DIR__ . '/../recursos/logo-correo.png';
 
     public static function enviar(string $para, string $asunto, string $texto, string $html, ?string $responderA = null): bool
     {
@@ -35,10 +36,23 @@ final class Correo
             'Auto-Submitted: auto-generated',
             'X-Auto-Response-Suppress: All',
         ]);
+        // multipart/alternative { texto, multipart/related { html, logo (cid) } }: el logo va dentro del correo,
+        // así se ve aunque el lector bloquee las imágenes remotas.
+        $logo = @file_get_contents(self::LOGO);
+        $html_part = "Content-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
+            . chunk_split(base64_encode($html));
+        if ($logo !== false && str_contains($html, 'cid:logo-fpc')) {
+            $rel = 'fpcr-' . bin2hex(random_bytes(12));
+            $html_part = "Content-Type: multipart/related; type=\"text/html\"; boundary=\"{$rel}\"\r\n\r\n"
+                . "--{$rel}\r\n" . $html_part
+                . "--{$rel}\r\nContent-Type: image/png; name=\"logo-fpc.png\"\r\nContent-Transfer-Encoding: base64\r\n"
+                . "Content-ID: <logo-fpc>\r\nContent-Disposition: inline; filename=\"logo-fpc.png\"\r\n\r\n"
+                . chunk_split(base64_encode($logo))
+                . "--{$rel}--\r\n";
+        }
         $cuerpo = "--{$limite}\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
             . chunk_split(base64_encode($texto))
-            . "--{$limite}\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
-            . chunk_split(base64_encode($html))
+            . "--{$limite}\r\n" . $html_part
             . "--{$limite}--\r\n";
 
         if (Config::get('entorno') === 'desarrollo') {
@@ -74,17 +88,10 @@ final class Correo
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">{$p}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{$f}"><tr><td align="center" style="padding:28px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border:1px solid #c9d9ee;border-radius:8px">
-<tr><td style="background:{$a};border-radius:8px 8px 0 0;padding:20px 24px">
-  <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-    <td valign="middle" style="padding-right:14px;border-right:2px solid {$l}">
-      <span style="font-family:'Arial Black',Arial,Helvetica,sans-serif;font-size:34px;line-height:34px;font-weight:900;color:#ffffff;letter-spacing:-1px">FPC</span>
-    </td>
-    <td valign="middle" style="padding-left:14px;font-family:Arial,Helvetica,sans-serif;color:#ffffff;line-height:16px">
-      <span style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:{$l}">Federación de</span><br>
-      <span style="font-size:17px;font-weight:bold">Pádel de Ceuta</span>
-    </td>
-  </tr></table>
+<tr><td align="center" style="background:#ffffff;border-radius:8px 8px 0 0;padding:22px 24px 18px">
+  <img src="cid:logo-fpc" width="280" height="70" alt="Federación de Pádel de Ceuta" style="display:block;width:280px;max-width:100%;height:auto;border:0;font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:bold;color:{$a}">
 </td></tr>
+<tr><td style="background:{$a};height:6px;line-height:6px;font-size:0;border-top:3px solid {$l}">&nbsp;</td></tr>
 <tr><td style="padding:26px 24px 8px;font-size:15px;line-height:22px;color:#0b1f3a">
 {$cuerpo}
 <p style="margin:22px 0 0">Un saludo,<br><strong style="color:{$a}">Federación de Pádel de Ceuta</strong></p>
