@@ -1,0 +1,279 @@
+<?php
+declare(strict_types=1);
+
+namespace Fpc\Controladores;
+
+use Fpc\{Auditoria, Db, ErrorHttp, Formato, Guardia, Peticion, Respuesta, Torneos};
+
+final class Admin
+{
+    // ── Resumen e ingresos ──────────────────────────────────────────────
+
+    public static function resumen(Peticion $p): never
+    {
+        Guardia::admin();
+        $total = (int) Db::valor("SELECT COALESCE(SUM(importe_cent), 0) FROM pagos WHERE estado = 'autorizado' AND entorno = 'real'");
+        $pruebas = (int) Db::valor("SELECT COALESCE(SUM(importe_cent), 0) FROM pagos WHERE estado = 'autorizado' AND entorno = 'pruebas'");
+        $anio = (int) Db::valor("SELECT COALESCE(SUM(importe_cent), 0) FROM pagos WHERE estado = 'autorizado' AND entorno = 'real' AND resuelto_en >= MAKEDATE(YEAR(UTC_TIMESTAMP()), 1)");
+        $mes = (int) Db::valor("SELECT COALESCE(SUM(importe_cent), 0) FROM pagos WHERE estado = 'autorizado' AND entorno = 'real' AND resuelto_en >= DATE_FORMAT(UTC_TIMESTAMP(), '%Y-%m-01')");
+        $porTorneo = Db::todos("
+            SELECT t.id, t.nombre, t.inicio, t.estado,
+                   COALESCE(SUM(CASE WHEN p.estado = 'autorizado' AND p.entorno = 'real' THEN p.importe_cent END), 0) AS ingresado_cent,
+                   COUNT(DISTINCT CASE WHEN i.estado = 'confirmada' THEN i.id END) AS parejas,
+                   COUNT(DISTINCT CASE WHEN i.estado = 'pendiente' THEN i.id END) AS pendientes
+            FROM torneos t
+            LEFT JOIN inscripciones i ON i.torneo_id = t.id
+            LEFT JOIN pagos p ON p.inscripcion_id = i.id
+            GROUP BY t.id ORDER BY t.inicio DESC");
+        $porMes = Db::todos("
+            SELECT DATE_FORMAT(resuelto_en, '%Y-%m') AS mes, SUM(importe_cent) AS ingresado_cent, COUNT(*) AS pagos
+            FROM pagos WHERE estado = 'autorizado' AND entorno = 'real' AND resuelto_en >= UTC_TIMESTAMP() - INTERVAL 12 MONTH
+            GROUP BY mes ORDER BY mes");
+
+        Respuesta::json([
+            'total_cent'    => $total,
+            'anio_cent'     => $anio,
+            'mes_cent'      => $mes,
+            'pruebas_cent'  => $pruebas,
+            'jugadores'     => (int) Db::valor('SELECT COUNT(*) FROM jugadores WHERE activo = 1'),
+            'parejas'       => (int) Db::valor("SELECT COUNT(*) FROM inscripciones WHERE estado = 'confirmada'"),
+            'pendientes'    => (int) Db::valor("SELECT COUNT(*) FROM inscripciones WHERE estado = 'pendiente'"),
+            'fallidos'      => (int) Db::valor("SELECT COUNT(*) FROM pagos WHERE estado IN ('denegado','cancelado')"),
+            'por_torneo'    => array_map(static fn($r) => [
+                'id' => (int) $r['id'], 'nombre' => $r['nombre'], 'inicio' => $r['inicio'], 'estado' => $r['estado'],
+                'ingresado_cent' => (int) $r['ingresado_cent'], 'parejas' => (int) $r['parejas'], 'pendientes' => (int) $r['pendientes'],
+            ], $porTorneo),
+            'por_mes'       => array_map(static fn($r) => [
+                'mes' => $r['mes'], 'ingresado_cent' => (int) $r['ingresado_cent'], 'pagos' => (int) $r['pagos'],
+            ], $porMes),
+        ]);
+    }
+
+    // ── Buscador en tiempo real ─────────────────────────────────────────
+
+    public static function buscar(Peticion $p): never
+    {
+        Guardia::admin();
+        $q = $p->query('q', 80);
+        if (mb_strlen($q) < 2) {
+            Respuesta::json(['jugadores' => [], 'torneos' => []]);
+        }
+        $palabras = array_slice(preg_split('/\s+/', $q) ?: [], 0, 4);
+        $dni = Formato::dni($q);
+        $tel = Formato::telefono($q);
+
+        // Cada palabra debe aparecer en nombre, apellidos, email, DNI o teléfono.
+        $cond = [];
+        $args = [];
+        foreach ($palabras as $w) {
+            $l = '%' . Db::like($w) . '%';
+            $cond[] = '(j.nombre LIKE ? OR j.apellidos LIKE ? OR j.email LIKE ? OR j.licencia LIKE ?)';
+            array_push($args, $l, $l, $l, $l);
+        }
+        $extra = [];
+        if (strlen($dni) >= 3) {
+            $extra[] = 'j.dni LIKE ?';
+            $args[] = Db::like($dni) . '%';
+        }
+        if (strlen($tel) >= 4) {
+            $extra[] = "REPLACE(REPLACE(j.telefono, ' ', ''), '-', '') LIKE ?";
+            $args[] = '%' . Db::like($tel) . '%';
+        }
+        $where = '(' . implode(' AND ', $cond) . ')' . ($extra ? ' OR ' . implode(' OR ', $extra) : '');
+        $jugadores = Db::todos("
+            SELECT j.id, j.nombre, j.apellidos, j.dni, j.email, j.telefono, j.licencia, j.activo
+            FROM jugadores j WHERE {$where}
+            ORDER BY j.activo DESC, j.nombre, j.apellidos LIMIT 12", $args);
+
+        $tc = [];
+        $ta = [];
+        foreach ($palabras as $w) {
+            $tc[] = '(nombre LIKE ? OR sede LIKE ?)';
+            $l = '%' . Db::like($w) . '%';
+            array_push($ta, $l, $l);
+        }
+        $torneos = Db::todos('SELECT id, nombre, inicio, fin, estado FROM torneos WHERE ' . implode(' AND ', $tc) . ' ORDER BY inicio DESC LIMIT 6', $ta);
+
+        Respuesta::json([
+            'jugadores' => array_map(static fn($j) => array_merge($j, ['id' => (int) $j['id'], 'activo' => (bool) $j['activo']]), $jugadores),
+            'torneos'   => array_map(static fn($t) => array_merge($t, ['id' => (int) $t['id']]), $torneos),
+        ]);
+    }
+
+    // ── Jugadores ───────────────────────────────────────────────────────
+
+    public static function jugador(Peticion $p): never
+    {
+        Guardia::admin();
+        $id = (int) $p->params['id'];
+        $j = Db::uno('SELECT * FROM jugadores WHERE id = ?', [$id]) ?? throw new ErrorHttp(404, 'Jugador no encontrado.');
+        $ins = Db::todos(Torneos::SQL_INSCRIPCIONES . ' WHERE i.jugador1_id = ? OR i.jugador2_id = ? ORDER BY t.inicio DESC', [$id, $id]);
+        $pagos = Db::todos("
+            SELECT p.pedido, p.importe_cent, p.estado, p.ds_response, p.autorizacion, p.entorno, p.creado_en, p.resuelto_en, t.nombre AS torneo
+            FROM pagos p JOIN inscripciones i ON i.id = p.inscripcion_id JOIN torneos t ON t.id = i.torneo_id
+            WHERE p.pagador_id = ? ORDER BY p.creado_en DESC", [$id]);
+        $j['id'] = (int) $j['id'];
+        $j['activo'] = (bool) $j['activo'];
+        Respuesta::json([
+            'jugador'       => $j,
+            'inscripciones' => array_map(static fn($i) => Torneos::inscripcionDe($i, $id), $ins),
+            'pagos'         => array_map(static fn($x) => array_merge($x, ['importe_cent' => (int) $x['importe_cent'], 'creado_en' => Formato::fechaIso($x['creado_en']), 'resuelto_en' => Formato::fechaIso($x['resuelto_en'])]), $pagos),
+        ]);
+    }
+
+    public static function guardarJugador(Peticion $p): never
+    {
+        $s = Guardia::admin();
+        $id = isset($p->params['id']) ? (int) $p->params['id'] : 0;
+        $d = [
+            'nombre'     => $p->texto('nombre', 80),
+            'apellidos'  => $p->texto('apellidos', 120),
+            'dni'        => Formato::dni($p->texto('dni', 16)),
+            'email'      => Formato::email($p->texto('email', 190)),
+            'telefono'   => $p->texto('telefono', 25),
+            'genero'     => in_array($p->texto('genero', 1), ['M', 'F', 'X'], true) ? $p->texto('genero', 1) : null,
+            'nacimiento' => preg_match('/^\d{4}-\d{2}-\d{2}$/', $p->texto('nacimiento', 10)) ? $p->texto('nacimiento', 10) : null,
+            'licencia'   => $p->texto('licencia', 30),
+            'activo'     => ($p->cuerpo()['activo'] ?? true) ? 1 : 0,
+        ];
+        if ($d['nombre'] === '' || !Formato::dniValido($d['dni']) || !filter_var($d['email'], FILTER_VALIDATE_EMAIL)) {
+            throw new ErrorHttp(422, 'Revisa nombre, DNI/NIE y correo.');
+        }
+        $dup = Db::valor('SELECT id FROM jugadores WHERE dni = ? AND id <> ?', [$d['dni'], $id]);
+        if ($dup) {
+            throw new ErrorHttp(409, 'Ya existe otro jugador con ese DNI.');
+        }
+        if ($id) {
+            Db::ejecutar('UPDATE jugadores SET nombre=?, apellidos=?, dni=?, email=?, telefono=?, genero=?, nacimiento=?, licencia=?, activo=? WHERE id=?', [...array_values($d), $id]);
+            // Si cambia el correo, se cierran sus sesiones abiertas.
+            Db::ejecutar('DELETE FROM sesiones WHERE jugador_id = ? AND email <> ?', [$id, $d['email']]);
+        } else {
+            $id = Db::insertar('INSERT INTO jugadores (nombre, apellidos, dni, email, telefono, genero, nacimiento, licencia, activo) VALUES (?,?,?,?,?,?,?,?,?)', array_values($d));
+        }
+        Auditoria::anotar($s->email, 'guardar_jugador', ['id' => $id]);
+        Respuesta::json(['id' => $id]);
+    }
+
+    // ── Torneos ─────────────────────────────────────────────────────────
+
+    public static function torneos(Peticion $p): never
+    {
+        Guardia::admin();
+        Respuesta::json(array_map([Torneos::class, 'publico'], Db::todos('SELECT * FROM torneos ORDER BY inicio DESC')));
+    }
+
+    public static function torneo(Peticion $p): never
+    {
+        Guardia::admin();
+        $id = (int) $p->params['id'];
+        $t = Db::uno('SELECT * FROM torneos WHERE id = ?', [$id]) ?? throw new ErrorHttp(404, 'Torneo no encontrado.');
+        $ins = Db::todos(Torneos::SQL_INSCRIPCIONES . ' WHERE i.torneo_id = ? ORDER BY i.categoria, i.creado_en', [$id]);
+        $pagos = Db::todos("
+            SELECT p.pedido, p.importe_cent, p.estado, p.ds_response, p.autorizacion, p.entorno, p.creado_en, p.resuelto_en,
+                   CONCAT(j.nombre, ' ', j.apellidos) AS pagador, i.categoria
+            FROM pagos p JOIN inscripciones i ON i.id = p.inscripcion_id JOIN jugadores j ON j.id = p.pagador_id
+            WHERE i.torneo_id = ? AND p.estado <> 'iniciado' ORDER BY p.creado_en DESC", [$id]);
+        Respuesta::json([
+            'torneo' => Torneos::publico($t),
+            'inscripciones' => array_map(static fn($i) => [
+                'id' => (int) $i['id'], 'categoria' => $i['categoria'], 'estado' => $i['estado'],
+                'jugador1' => ['id' => (int) $i['jugador1_id'], 'nombre' => $i['nombre1']],
+                'jugador2' => ['id' => (int) $i['jugador2_id'], 'nombre' => $i['nombre2']],
+                'creado_en' => Formato::fechaIso($i['creado_en']), 'confirmada_en' => Formato::fechaIso($i['confirmada_en']),
+                'resultado' => $i['resultado'],
+            ], $ins),
+            'pagos' => array_map(static fn($x) => array_merge($x, ['importe_cent' => (int) $x['importe_cent'], 'creado_en' => Formato::fechaIso($x['creado_en']), 'resuelto_en' => Formato::fechaIso($x['resuelto_en'])]), $pagos),
+        ]);
+    }
+
+    public static function guardarTorneo(Peticion $p): never
+    {
+        $s = Guardia::admin();
+        $id = isset($p->params['id']) ? (int) $p->params['id'] : 0;
+        $cats = $p->cuerpo()['categorias'] ?? [];
+        $cats = is_array($cats) ? array_values(array_unique(array_filter(array_map(static fn($c) => is_string($c) ? mb_substr(trim($c), 0, 60) : '', $cats)))) : [];
+        $d = [
+            'nombre'  => $p->texto('nombre', 160),
+            'inicio'  => $p->texto('inicio', 10),
+            'fin'     => $p->texto('fin', 10),
+            'cierre'  => $p->texto('cierre', 25),
+            'sede'    => $p->texto('sede', 160),
+            'precio'  => $p->entero('precio_cent'),
+            'estado'  => $p->texto('estado', 12),
+            'premios' => $p->texto('premios', 400),
+        ];
+        $cierre = strtotime($d['cierre']);
+        if ($d['nombre'] === '' || !$cats || $d['precio'] < 0 || $cierre === false
+            || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $d['inicio']) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $d['fin']) || $d['fin'] < $d['inicio']
+            || !in_array($d['estado'], ['borrador', 'abierto', 'cerrado', 'finalizado'], true)) {
+            throw new ErrorHttp(422, 'Revisa nombre, fechas, categorías, precio y estado.');
+        }
+        $args = [$d['nombre'], $d['inicio'], $d['fin'], gmdate('Y-m-d H:i:s', $cierre), $d['sede'], json_encode($cats, JSON_UNESCAPED_UNICODE), $d['precio'], $d['estado'], $d['premios']];
+        if ($id) {
+            Db::ejecutar('UPDATE torneos SET nombre=?, inicio=?, fin=?, cierre_inscripcion=?, sede=?, categorias=?, precio_cent=?, estado=?, premios=? WHERE id=?', [...$args, $id]);
+        } else {
+            $slug = Formato::slug($d['nombre']);
+            if (Db::valor('SELECT 1 FROM torneos WHERE slug = ?', [$slug])) {
+                $slug .= '-' . substr(bin2hex(random_bytes(2)), 0, 4);
+            }
+            $id = Db::insertar('INSERT INTO torneos (nombre, inicio, fin, cierre_inscripcion, sede, categorias, precio_cent, estado, premios, slug) VALUES (?,?,?,?,?,?,?,?,?,?)', [...$args, $slug]);
+        }
+        Auditoria::anotar($s->email, 'guardar_torneo', ['id' => $id]);
+        Respuesta::json(['id' => $id]);
+    }
+
+    public static function resultado(Peticion $p): never
+    {
+        $s = Guardia::admin();
+        $id = (int) $p->params['id'];
+        $r = $p->texto('resultado', 60);
+        Db::ejecutar("UPDATE inscripciones SET resultado = ? WHERE id = ? AND estado = 'confirmada'", [$r !== '' ? $r : null, $id]);
+        Auditoria::anotar($s->email, 'resultado', ['inscripcion' => $id, 'resultado' => $r]);
+        Respuesta::json(['ok' => true]);
+    }
+
+    // ── Pagos ───────────────────────────────────────────────────────────
+
+    private static function consultaPagos(Peticion $p): array
+    {
+        $w = ["p.estado <> 'iniciado'"];
+        $a = [];
+        if ($t = (int) $p->query('torneo', 10)) {
+            $w[] = 'i.torneo_id = ?';
+            $a[] = $t;
+        }
+        if (in_array($e = $p->query('estado', 12), ['autorizado', 'denegado', 'cancelado'], true)) {
+            $w[] = 'p.estado = ?';
+            $a[] = $e;
+        }
+        return Db::todos("
+            SELECT p.pedido, p.importe_cent, p.estado, p.ds_response, p.autorizacion, p.entorno, p.resuelto_en,
+                   t.nombre AS torneo, i.categoria, CONCAT(j.nombre, ' ', j.apellidos) AS pagador, j.dni,
+                   CONCAT(j1.nombre, ' ', j1.apellidos) AS jugador1, CONCAT(j2.nombre, ' ', j2.apellidos) AS jugador2
+            FROM pagos p
+            JOIN inscripciones i ON i.id = p.inscripcion_id
+            JOIN torneos t ON t.id = i.torneo_id
+            JOIN jugadores j ON j.id = p.pagador_id
+            JOIN jugadores j1 ON j1.id = i.jugador1_id
+            JOIN jugadores j2 ON j2.id = i.jugador2_id
+            WHERE " . implode(' AND ', $w) . ' ORDER BY p.resuelto_en DESC LIMIT 5000', $a);
+    }
+
+    public static function pagos(Peticion $p): never
+    {
+        Guardia::admin();
+        Respuesta::json(array_map(static fn($x) => array_merge($x, ['importe_cent' => (int) $x['importe_cent'], 'resuelto_en' => Formato::fechaIso($x['resuelto_en'])]), self::consultaPagos($p)));
+    }
+
+    public static function pagosCsv(Peticion $p): never
+    {
+        $s = Guardia::admin();
+        Auditoria::anotar($s->email, 'exportar_pagos');
+        $filas = array_map(static fn($x) => [
+            $x['resuelto_en'], $x['pedido'], $x['torneo'], $x['categoria'], $x['jugador1'], $x['jugador2'], $x['pagador'],
+            number_format($x['importe_cent'] / 100, 2, ',', ''), $x['estado'], $x['ds_response'], $x['autorizacion'], $x['entorno'],
+        ], self::consultaPagos($p));
+        Respuesta::csv('pagos-fpc-' . gmdate('Ymd') . '.csv',
+            ['Fecha (UTC)', 'Pedido', 'Torneo', 'Categoría', 'Jugador 1', 'Jugador 2', 'Pagador', 'Importe €', 'Estado', 'Respuesta TPV', 'Autorización', 'Entorno'], $filas);
+    }
+}

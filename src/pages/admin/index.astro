@@ -1,0 +1,138 @@
+---
+import Base from '../../layouts/Base.astro';
+import CabeceraAdmin from '../../components/CabeceraAdmin.astro';
+---
+<Base titulo="Administración" privada>
+  <CabeceraAdmin titulo="Panel de la federación" />
+
+  <section class="py-8" aria-labelledby="h-ingresos">
+    <div class="contenedor">
+      <h2 id="h-ingresos" class="visually-hidden">Ingresos</h2>
+      <div class="grid gap-4 lg:grid-cols-[1.4fr_1fr_1fr]">
+        <div class="marco bg-fpc-700 p-6 text-white">
+          <p class="text-sm text-fpc-100">Total ingresado por la federación</p>
+          <p id="k-total" class="mt-1 text-5xl font-black text-lima">—</p>
+          <p id="k-pruebas" class="mt-2 text-xs text-fpc-100"></p>
+        </div>
+        <div class="marco p-6"><p class="text-sm">Este año</p><p id="k-anio" class="mt-1 text-3xl font-black">—</p></div>
+        <div class="marco p-6"><p class="text-sm">Este mes</p><p id="k-mes" class="mt-1 text-3xl font-black">—</p></div>
+      </div>
+      <ul id="kpis" class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"></ul>
+    </div>
+  </section>
+
+  <section class="pb-8" aria-labelledby="h-buscar">
+    <div class="contenedor">
+      <h2 id="h-buscar" class="text-2xl">Buscar jugadores y torneos</h2>
+      <div class="campo mt-3">
+        <label for="q" class="visually-hidden">Buscar</label>
+        <input id="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search"
+               placeholder="Nombre, apellidos, DNI, correo, teléfono o torneo" class="!min-h-14 !text-lg" />
+      </div>
+      <div id="resultados" class="mt-3 grid gap-4 lg:grid-cols-[2fr_1fr]" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="bg-fpc-50 py-10" aria-labelledby="h-torneos">
+    <div class="contenedor">
+      <h2 id="h-torneos" class="text-2xl">Ingresos por torneo</h2>
+      <div id="t-torneos" class="mt-4"></div>
+    </div>
+  </section>
+
+  <section class="py-10" aria-labelledby="h-pagos">
+    <div class="contenedor">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <h2 id="h-pagos" class="text-2xl">Pagos</h2>
+        <form id="f-pagos" class="flex flex-wrap items-end gap-3">
+          <div class="campo"><label for="f-torneo">Torneo</label><select id="f-torneo"><option value="">Todos</option></select></div>
+          <div class="campo"><label for="f-estado">Estado</label><select id="f-estado"><option value="">Todos</option><option value="autorizado">Pagado</option><option value="denegado">Denegado</option><option value="cancelado">Cancelado</option></select></div>
+          <a id="csv" class="btn-azul" href="/api/admin/pagos.csv">Exportar CSV</a>
+        </form>
+      </div>
+      <div id="t-pagos" class="mt-4"></div>
+    </div>
+  </section>
+</Base>
+<script>
+  import { api, h, eur, fecha, chip, tabla, ESTADO_PAGO, ESTADO_TORNEO } from '../../scripts/api';
+  import { exigirAdmin } from '../../scripts/admin';
+  import { url } from '../../lib/url';
+
+  interface Resumen {
+    total_cent: number; anio_cent: number; mes_cent: number; pruebas_cent: number; jugadores: number; parejas: number; pendientes: number; fallidos: number;
+    por_torneo: { id: number; nombre: string; inicio: string; estado: string; ingresado_cent: number; parejas: number; pendientes: number }[];
+  }
+  interface Pago { pedido: string; importe_cent: number; estado: string; ds_response: string; resuelto_en: string; torneo: string; categoria: string; pagador: string; jugador1: string; jugador2: string; entorno: string }
+  interface Busqueda {
+    jugadores: { id: number; nombre: string; apellidos: string; dni: string; email: string; telefono: string; licencia: string; activo: boolean }[];
+    torneos: { id: number; nombre: string; inicio: string; fin: string; estado: string }[];
+  }
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+
+  async function resumen() {
+    const r = await api.get<Resumen>('admin/resumen');
+    $('#k-total').textContent = eur(r.total_cent);
+    $('#k-anio').textContent = eur(r.anio_cent);
+    $('#k-mes').textContent = eur(r.mes_cent);
+    $('#k-pruebas').textContent = r.pruebas_cent ? `Además, ${eur(r.pruebas_cent)} en pagos de prueba (no cuentan).` : 'Solo cuentan pagos reales autorizados por el banco.';
+    $('#kpis').innerHTML = [['Jugadores', r.jugadores], ['Parejas inscritas', r.parejas], ['Pendientes de pago', r.pendientes], ['Pagos fallidos', r.fallidos]]
+      .map(([k, v]) => `<li class="marco p-5"><p class="text-sm">${h(k)}</p><p class="mt-1 text-2xl font-black">${h(v)}</p></li>`).join('');
+    $('#t-torneos').innerHTML = tabla(['Torneo', 'Fecha', 'Estado', 'Parejas', 'Pendientes', 'Ingresado'], r.por_torneo.map((t) => `<tr>
+      <th scope="row"><a class="underline" href="${url('admin/torneo/?id=' + t.id)}">${h(t.nombre)}</a></th><td data-label="Fecha">${h(fecha(t.inicio))}</td>
+      <td data-label="Estado">${chip(ESTADO_TORNEO, t.estado)}</td><td data-label="Parejas">${t.parejas}</td><td data-label="Pendientes">${t.pendientes}</td>
+      <td data-label="Ingresado"><strong>${h(eur(t.ingresado_cent))}</strong></td></tr>`), 'Aún no hay torneos. Crea el primero con «Nuevo torneo».');
+    $<HTMLSelectElement>('#f-torneo').innerHTML = '<option value="">Todos</option>' + r.por_torneo.map((t) => `<option value="${t.id}">${h(t.nombre)}</option>`).join('');
+  }
+
+  async function pagos() {
+    const qs = new URLSearchParams();
+    if ($<HTMLSelectElement>('#f-torneo').value) qs.set('torneo', $<HTMLSelectElement>('#f-torneo').value);
+    if ($<HTMLSelectElement>('#f-estado').value) qs.set('estado', $<HTMLSelectElement>('#f-estado').value);
+    $<HTMLAnchorElement>('#csv').href = url('api/admin/pagos.csv?' + qs);
+    const ps = await api.get<Pago[]>('admin/pagos?' + qs);
+    $('#t-pagos').innerHTML = tabla(['Fecha', 'Torneo', 'Pareja', 'Pagador', 'Pedido', 'Importe', 'Estado'], ps.slice(0, 300).map((p) => `<tr>
+      <td data-label="Fecha">${h(fecha(p.resuelto_en, true))}</td><th scope="row">${h(p.torneo)}<span class="block text-xs font-normal">${h(p.categoria)}</span></th>
+      <td data-label="Pareja">${h(p.jugador1)} / ${h(p.jugador2)}</td><td data-label="Pagador">${h(p.pagador)}</td><td data-label="Pedido">${h(p.pedido)}</td>
+      <td data-label="Importe">${h(eur(p.importe_cent))}</td><td data-label="Estado">${chip(ESTADO_PAGO, p.estado)}${p.entorno === 'pruebas' ? ' <span class="estado-devuelto">Prueba</span>' : ''}</td></tr>`), 'No hay pagos con estos filtros.');
+  }
+
+  // Buscador en tiempo real: cancela la petición anterior y espera 120 ms entre teclas.
+  let control: AbortController | null = null;
+  let espera = 0;
+  const marcar = (texto: string, q: string) => {
+    const t = h(texto);
+    const palabras = q.trim().split(/\s+/).filter((w) => w.length > 1).map((w) => h(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    return palabras.length ? t.replace(new RegExp(`(${palabras.join('|')})`, 'gi'), '<mark class="bg-lima">$1</mark>') : t;
+  };
+  async function buscar(q: string) {
+    control?.abort();
+    if (q.trim().length < 2) { $('#resultados').innerHTML = ''; return; }
+    control = new AbortController();
+    const r = await fetch(url('api/admin/buscar?q=' + encodeURIComponent(q)), { credentials: 'same-origin', signal: control.signal })
+      .then((x) => x.json() as Promise<Busqueda>).catch(() => null);
+    if (!r) return;
+    const js = r.jugadores.map((j) => `<li><a class="block p-3 hover:bg-fpc-50" href="${url('admin/jugador/?id=' + j.id)}">
+      <strong>${marcar(`${j.nombre} ${j.apellidos}`, q)}</strong>${j.activo ? '' : ' <span class="estado-devuelto">Baja</span>'}
+      <span class="block text-sm">${marcar(j.dni, q)} · ${marcar(j.email, q)}${j.telefono ? ' · ' + marcar(j.telefono, q) : ''}</span></a></li>`).join('');
+    const ts = r.torneos.map((t) => `<li><a class="block p-3 hover:bg-fpc-50" href="${url('admin/torneo/?id=' + t.id)}">
+      <strong>${marcar(t.nombre, q)}</strong><span class="block text-sm">${h(fecha(t.inicio))} · ${chip(ESTADO_TORNEO, t.estado)}</span></a></li>`).join('');
+    $('#resultados').innerHTML = `
+      <div class="marco"><p class="border-b border-fpc-700/30 px-3 py-2 text-sm font-bold">Jugadores (${r.jugadores.length}${r.jugadores.length === 12 ? '+' : ''})</p>
+        <ul class="divide-y divide-slate-200">${js || '<li class="p-3 text-sm">Sin resultados.</li>'}</ul></div>
+      <div class="marco"><p class="border-b border-fpc-700/30 px-3 py-2 text-sm font-bold">Torneos (${r.torneos.length})</p>
+        <ul class="divide-y divide-slate-200">${ts || '<li class="p-3 text-sm">Sin resultados.</li>'}</ul></div>`;
+  }
+  $<HTMLInputElement>('#q').addEventListener('input', (e) => {
+    clearTimeout(espera);
+    const v = (e.target as HTMLInputElement).value;
+    espera = window.setTimeout(() => buscar(v), 120);
+  });
+  $('#f-pagos').addEventListener('change', pagos);
+
+  exigirAdmin().then(async () => {
+    $<HTMLInputElement>('#q').focus();
+    await resumen();
+    await pagos();
+  });
+</script>

@@ -1,0 +1,10 @@
+---
+# Despliegue desde la rama «produccion» (Git Version Control de cPanel).
+# Destino web: lo que diga ~/.fpc-destino (p. ej. /home/USUARIO/nueva.fpadelceuta.com); si no existe, no se despliega.
+deployment:
+  tasks:
+    - export DESTINO=$(cat $HOME/.fpc-destino)
+    - test -n "$DESTINO" && test -d "$DESTINO"
+    - /bin/mkdir -p $HOME/fpc-app
+    - /bin/rsync -a --delete --exclude=config.php --exclude=logs/ fpc-app/ $HOME/fpc-app/
+    - /bin/rsync -a --exclude=.well-known --exclude=cgi-bin --exclude=.user.ini public_html/ $DESTINO/

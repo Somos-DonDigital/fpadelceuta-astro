@@ -17,7 +17,7 @@ export const MENU = [
   { texto: 'Rankings', href: 'rankings/' },
   { texto: 'Galería', href: 'galeria-fotografica/' },
   { texto: 'Contacto', href: 'contacto/' },
-  { texto: 'Demo inscripciones', href: 'demo/', demo: true },
+  { texto: 'Mi área', href: 'jugador/', destacado: true },
 ];
 
 export const PATROCINADORES = [

@@ -1,0 +1,127 @@
+---
+import Base from '../../layouts/Base.astro';
+import CabeceraAdmin from '../../components/CabeceraAdmin.astro';
+---
+<Base titulo="Torneo · Administración" privada>
+  <CabeceraAdmin titulo="Nuevo torneo" antetitulo="Administración · Torneo" />
+  <div id="aviso" class="contenedor mt-6" hidden tabindex="-1" role="status"></div>
+
+  <section class="py-8" aria-labelledby="h-datos">
+    <div class="contenedor">
+      <h2 id="h-datos" class="text-2xl">Datos del torneo</h2>
+      <form id="f" class="marco mt-4 grid gap-5 p-6 md:grid-cols-2" novalidate>
+        <div class="campo md:col-span-2"><label for="nombre">Nombre</label><input id="nombre" required maxlength="160" /></div>
+        <div class="campo"><label for="inicio">Empieza</label><input id="inicio" type="date" required /></div>
+        <div class="campo"><label for="fin">Termina</label><input id="fin" type="date" required /></div>
+        <div class="campo"><label for="cierre">Cierre de inscripción (hora de Ceuta)</label><input id="cierre" type="datetime-local" required /></div>
+        <div class="campo"><label for="precio">Precio por pareja (€)</label><input id="precio" type="number" min="0" step="0.01" required inputmode="decimal" /></div>
+        <div class="campo"><label for="sede">Sede</label><input id="sede" maxlength="160" /></div>
+        <div class="campo"><label for="estado">Estado</label>
+          <select id="estado"><option value="borrador">Borrador (no se ve)</option><option value="abierto">Inscripción abierta</option><option value="cerrado">Inscripción cerrada</option><option value="finalizado">Finalizado</option></select></div>
+        <div class="campo md:col-span-2"><label for="categorias">Categorías (una por línea)</label><textarea id="categorias" rows="5" required>1ª Masculina
+2ª Masculina
+3ª Masculina
+1ª Femenina
+2ª Femenina
+Mixto</textarea></div>
+        <div class="campo md:col-span-2"><label for="premios">Premios</label><input id="premios" maxlength="400" /></div>
+        <p class="md:col-span-2"><button class="btn-azul" type="submit">Guardar torneo</button></p>
+      </form>
+    </div>
+  </section>
+
+  <div id="detalle" hidden>
+    <section class="bg-fpc-50 py-10" aria-labelledby="h-ins">
+      <div class="contenedor">
+        <h2 id="h-ins" class="text-2xl">Inscripciones</h2>
+        <div id="t-ins" class="mt-4"></div>
+      </div>
+    </section>
+    <section class="py-10" aria-labelledby="h-pagos">
+      <div class="contenedor">
+        <div class="flex flex-wrap items-center justify-between gap-4"><h2 id="h-pagos" class="text-2xl">Pagos</h2><a id="csv" class="btn-azul" href="#">Exportar CSV</a></div>
+        <div id="t-pagos" class="mt-4"></div>
+      </div>
+    </section>
+  </div>
+</Base>
+<script>
+  import { api, aviso, h, eur, fecha, chip, tabla, ESTADO_INS, ESTADO_PAGO } from '../../scripts/api';
+  import { exigirAdmin, idDeUrl } from '../../scripts/admin';
+  import { url } from '../../lib/url';
+  import type { Torneo } from '../../scripts/tipos';
+
+  interface Detalle {
+    torneo: Torneo;
+    inscripciones: { id: number; categoria: string; estado: string; jugador1: { id: number; nombre: string }; jugador2: { id: number; nombre: string }; creado_en: string; confirmada_en: string | null; resultado: string | null }[];
+    pagos: { pedido: string; importe_cent: number; estado: string; ds_response: string; autorizacion: string; entorno: string; resuelto_en: string; pagador: string; categoria: string }[];
+  }
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const v = (id: string) => $<HTMLInputElement>('#' + id);
+  const caja = $('#aviso');
+  let id = idDeUrl();
+
+  // datetime-local en hora de Ceuta <-> ISO UTC
+  const aLocal = (iso: string) => {
+    const d = new Date(iso);
+    const p = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Africa/Ceuta', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).format(d);
+    return p.replace(' ', 'T');
+  };
+  const aIso = (local: string) => {
+    // Calcula el desfase de Ceuta en esa fecha y lo aplica.
+    const tentativa = new Date(local + 'Z');
+    const enCeuta = new Date(tentativa.toLocaleString('en-US', { timeZone: 'Africa/Ceuta' }));
+    const enUtc = new Date(tentativa.toLocaleString('en-US', { timeZone: 'UTC' }));
+    return new Date(tentativa.getTime() - (enCeuta.getTime() - enUtc.getTime())).toISOString();
+  };
+
+  async function cargar() {
+    if (!id) return;
+    const d = await api.get<Detalle>('admin/torneos/' + id);
+    const t = d.torneo;
+    $('#titulo').textContent = t.nombre;
+    document.title = `${t.nombre} · Administración`;
+    v('nombre').value = t.nombre; v('inicio').value = t.inicio; v('fin').value = t.fin; v('cierre').value = aLocal(t.cierre);
+    v('precio').value = (t.precio_cent / 100).toFixed(2); v('sede').value = t.sede; $<HTMLSelectElement>('#estado').value = t.estado;
+    $<HTMLTextAreaElement>('#categorias').value = t.categorias.join('\n'); v('premios').value = t.premios;
+    $('#detalle').hidden = false;
+    $<HTMLAnchorElement>('#csv').href = url('api/admin/pagos.csv?torneo=' + id);
+    const ins = d.inscripciones.filter((i) => i.estado !== 'cancelada');
+    $('#t-ins').innerHTML = tabla(['Categoría', 'Pareja', 'Estado', 'Solicitada', 'Resultado'], ins.map((i) => `<tr>
+      <td data-label="Categoría">${h(i.categoria)}</td>
+      <th scope="row"><a class="underline" href="${url('admin/jugador/?id=' + i.jugador1.id)}">${h(i.jugador1.nombre)}</a> / <a class="underline" href="${url('admin/jugador/?id=' + i.jugador2.id)}">${h(i.jugador2.nombre)}</a></th>
+      <td data-label="Estado">${chip(ESTADO_INS, i.estado)}</td><td data-label="Solicitada">${h(fecha(i.creado_en, true))}</td>
+      <td data-label="Resultado">${i.estado === 'confirmada' ? `<input class="w-40 rounded border border-slate-300 px-2 py-1" value="${h(i.resultado ?? '')}" data-resultado="${i.id}" aria-label="Resultado" placeholder="p. ej. Campeones" />` : '—'}</td></tr>`), 'Sin inscripciones todavía.');
+    $('#t-pagos').innerHTML = tabla(['Fecha', 'Pagador', 'Categoría', 'Pedido', 'Importe', 'Estado', 'Respuesta'], d.pagos.map((p) => `<tr>
+      <td data-label="Fecha">${h(fecha(p.resuelto_en, true))}</td><th scope="row">${h(p.pagador)}</th><td data-label="Categoría">${h(p.categoria)}</td>
+      <td data-label="Pedido">${h(p.pedido)}</td><td data-label="Importe">${h(eur(p.importe_cent))}</td>
+      <td data-label="Estado">${chip(ESTADO_PAGO, p.estado)}${p.entorno === 'pruebas' ? ' <span class="estado-devuelto">Prueba</span>' : ''}</td>
+      <td data-label="Respuesta">${h(p.ds_response)}${p.autorizacion ? ' · ' + h(p.autorizacion) : ''}</td></tr>`), 'Sin pagos todavía.');
+  }
+
+  $('#f').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target as HTMLFormElement;
+    if (!f.checkValidity()) { f.reportValidity(); return; }
+    try {
+      const r = await api.post<{ id: number }>(id ? 'admin/torneos/' + id : 'admin/torneos', {
+        nombre: v('nombre').value, inicio: v('inicio').value, fin: v('fin').value, cierre: aIso(v('cierre').value),
+        precio_cent: Math.round(Number(v('precio').value.replace(',', '.')) * 100), sede: v('sede').value,
+        estado: $<HTMLSelectElement>('#estado').value, premios: v('premios').value,
+        categorias: $<HTMLTextAreaElement>('#categorias').value.split('\n').map((x) => x.trim()).filter(Boolean),
+      });
+      if (!id) { id = r.id; history.replaceState(null, '', '?id=' + id); }
+      await cargar();
+      aviso(caja, 'ok', 'Torneo guardado.');
+    } catch (err) { aviso(caja, 'error', h((err as Error).message)); }
+  });
+
+  document.addEventListener('change', async (e) => {
+    const i = (e.target as Element).closest<HTMLInputElement>('[data-resultado]');
+    if (!i) return;
+    try { await api.post(`admin/inscripciones/${i.dataset.resultado}/resultado`, { resultado: i.value }); i.classList.add('border-ok'); }
+    catch (err) { aviso(caja, 'error', h((err as Error).message)); }
+  });
+
+  exigirAdmin().then(cargar).catch((e) => aviso(caja, 'error', h(e.message)));
+</script>

@@ -1,0 +1,61 @@
+<?php
+declare(strict_types=1);
+
+namespace Fpc;
+
+/** Lógica compartida de torneos e inscripciones. */
+final class Torneos
+{
+    public static function publico(array $t): array
+    {
+        return [
+            'id'          => (int) $t['id'],
+            'slug'        => $t['slug'],
+            'nombre'      => $t['nombre'],
+            'inicio'      => $t['inicio'],
+            'fin'         => $t['fin'],
+            'cierre'      => Formato::fechaIso($t['cierre_inscripcion']),
+            'sede'        => $t['sede'],
+            'categorias'  => json_decode($t['categorias'], true) ?: [],
+            'precio_cent' => (int) $t['precio_cent'],
+            'estado'      => $t['estado'],
+            'premios'     => $t['premios'],
+            'abierto'     => self::admiteInscripciones($t),
+        ];
+    }
+
+    public static function admiteInscripciones(array $t): bool
+    {
+        return $t['estado'] === 'abierto' && strtotime($t['cierre_inscripcion'] . ' UTC') > time();
+    }
+
+    /** Inscripción con nombres de la pareja, desde el punto de vista de un jugador. */
+    public static function inscripcionDe(array $i, int $yo): array
+    {
+        return [
+            'id'               => (int) $i['id'],
+            'torneo_id'        => (int) $i['torneo_id'],
+            'torneo'           => $i['torneo_nombre'],
+            'inicio'           => $i['inicio'],
+            'fin'              => $i['fin'],
+            'categoria'        => $i['categoria'],
+            'estado'           => $i['estado'],
+            'importe_cent'     => (int) $i['precio_cent'],
+            'companero'        => (int) $i['jugador1_id'] === $yo ? $i['nombre2'] : $i['nombre1'],
+            'pago_yo'          => (int) $i['pagador_previsto'] === $yo,
+            'pagador_previsto' => (int) $i['pagador_previsto'] === (int) $i['jugador1_id'] ? $i['nombre1'] : $i['nombre2'],
+            'creado_en'        => Formato::fechaIso($i['creado_en']),
+            'confirmada_en'    => Formato::fechaIso($i['confirmada_en']),
+            'resultado'        => $i['resultado'],
+            'se_puede_pagar'   => $i['estado'] === 'pendiente' && $i['torneo_estado'] === 'abierto' && strtotime($i['cierre_inscripcion'] . ' UTC') > time(),
+        ];
+    }
+
+    public const SQL_INSCRIPCIONES = "
+        SELECT i.*, t.nombre AS torneo_nombre, t.inicio, t.fin, t.precio_cent, t.estado AS torneo_estado, t.cierre_inscripcion,
+               CONCAT(j1.nombre, ' ', j1.apellidos) AS nombre1, CONCAT(j2.nombre, ' ', j2.apellidos) AS nombre2
+        FROM inscripciones i
+        JOIN torneos t   ON t.id = i.torneo_id
+        JOIN jugadores j1 ON j1.id = i.jugador1_id
+        JOIN jugadores j2 ON j2.id = i.jugador2_id";
+}

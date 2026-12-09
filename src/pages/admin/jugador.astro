@@ -1,0 +1,87 @@
+---
+import Base from '../../layouts/Base.astro';
+import CabeceraAdmin from '../../components/CabeceraAdmin.astro';
+---
+<Base titulo="Jugador · Administración" privada>
+  <CabeceraAdmin titulo="Nuevo jugador" antetitulo="Administración · Jugador" />
+  <div id="aviso" class="contenedor mt-6" hidden tabindex="-1" role="status"></div>
+
+  <section class="py-8" aria-labelledby="h-datos">
+    <div class="contenedor">
+      <h2 id="h-datos" class="text-2xl">Ficha</h2>
+      <form id="f" class="marco mt-4 grid gap-5 p-6 md:grid-cols-2" novalidate>
+        <div class="campo"><label for="nombre">Nombre</label><input id="nombre" required maxlength="80" autocomplete="off" /></div>
+        <div class="campo"><label for="apellidos">Apellidos</label><input id="apellidos" maxlength="120" autocomplete="off" /></div>
+        <div class="campo"><label for="dni">DNI/NIE</label><input id="dni" required maxlength="12" autocapitalize="characters" spellcheck="false" autocomplete="off" /></div>
+        <div class="campo"><label for="email">Correo (para el enlace de acceso)</label><input id="email" type="email" required maxlength="190" autocomplete="off" /></div>
+        <div class="campo"><label for="telefono">Teléfono</label><input id="telefono" type="tel" maxlength="25" autocomplete="off" /></div>
+        <div class="campo"><label for="licencia">Licencia</label><input id="licencia" maxlength="30" autocomplete="off" /></div>
+        <div class="campo"><label for="genero">Género</label><select id="genero"><option value="">—</option><option value="M">Masculino</option><option value="F">Femenino</option></select></div>
+        <div class="campo"><label for="nacimiento">Fecha de nacimiento</label><input id="nacimiento" type="date" /></div>
+        <label class="flex items-center gap-2 text-sm"><input id="activo" type="checkbox" checked class="size-4 accent-fpc-700" /> Ficha activa (puede entrar e inscribirse)</label>
+        <p class="md:col-span-2"><button class="btn-azul" type="submit">Guardar ficha</button></p>
+      </form>
+    </div>
+  </section>
+
+  <div id="detalle" hidden>
+    <section class="bg-fpc-50 py-10" aria-labelledby="h-ins">
+      <div class="contenedor"><h2 id="h-ins" class="text-2xl">Inscripciones</h2><div id="t-ins" class="mt-4"></div></div>
+    </section>
+    <section class="py-10" aria-labelledby="h-pagos">
+      <div class="contenedor"><h2 id="h-pagos" class="text-2xl">Pagos hechos</h2><div id="t-pagos" class="mt-4"></div></div>
+    </section>
+  </div>
+</Base>
+<script>
+  import { api, aviso, h, eur, fecha, rango, chip, tabla, ESTADO_INS, ESTADO_PAGO } from '../../scripts/api';
+  import { exigirAdmin, idDeUrl } from '../../scripts/admin';
+  import { url } from '../../lib/url';
+  import type { InscripcionJugador } from '../../scripts/tipos';
+
+  interface Detalle {
+    jugador: { id: number; nombre: string; apellidos: string; dni: string; email: string; telefono: string; genero: string | null; nacimiento: string | null; licencia: string; activo: boolean };
+    inscripciones: InscripcionJugador[];
+    pagos: { pedido: string; importe_cent: number; estado: string; entorno: string; resuelto_en: string | null; creado_en: string; torneo: string }[];
+  }
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const v = (id: string) => $<HTMLInputElement>('#' + id);
+  const caja = $('#aviso');
+  let id = idDeUrl();
+  const campos = ['nombre', 'apellidos', 'dni', 'email', 'telefono', 'licencia', 'nacimiento'] as const;
+
+  async function cargar() {
+    if (!id) return;
+    const d = await api.get<Detalle>('admin/jugadores/' + id);
+    const j = d.jugador;
+    $('#titulo').textContent = `${j.nombre} ${j.apellidos}`;
+    for (const c of campos) v(c).value = (j[c] ?? '') as string;
+    $<HTMLSelectElement>('#genero').value = j.genero ?? '';
+    v('activo').checked = j.activo;
+    $('#detalle').hidden = false;
+    $('#t-ins').innerHTML = tabla(['Torneo', 'Fechas', 'Categoría', 'Pareja', 'Estado', 'Resultado'], d.inscripciones.map((i) => `<tr>
+      <th scope="row"><a class="underline" href="${url('admin/torneo/?id=' + i.torneo_id)}">${h(i.torneo)}</a></th><td data-label="Fechas">${h(rango(i.inicio, i.fin))}</td>
+      <td data-label="Categoría">${h(i.categoria)}</td><td data-label="Pareja">${h(i.companero)}</td><td data-label="Estado">${chip(ESTADO_INS, i.estado)}</td>
+      <td data-label="Resultado">${h(i.resultado ?? '—')}</td></tr>`), 'Sin inscripciones.');
+    $('#t-pagos').innerHTML = tabla(['Fecha', 'Torneo', 'Pedido', 'Importe', 'Estado'], d.pagos.map((p) => `<tr>
+      <td data-label="Fecha">${h(fecha(p.resuelto_en ?? p.creado_en, true))}</td><th scope="row">${h(p.torneo)}</th><td data-label="Pedido">${h(p.pedido)}</td>
+      <td data-label="Importe">${h(eur(p.importe_cent))}</td><td data-label="Estado">${chip(ESTADO_PAGO, p.estado)}${p.entorno === 'pruebas' ? ' <span class="estado-devuelto">Prueba</span>' : ''}</td></tr>`), 'Sin pagos.');
+  }
+
+  $('#f').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target as HTMLFormElement;
+    if (!f.checkValidity()) { f.reportValidity(); return; }
+    const cuerpo: Record<string, unknown> = Object.fromEntries(campos.map((c) => [c, v(c).value]));
+    cuerpo.genero = $<HTMLSelectElement>('#genero').value;
+    cuerpo.activo = v('activo').checked;
+    try {
+      const r = await api.post<{ id: number }>(id ? 'admin/jugadores/' + id : 'admin/jugadores', cuerpo);
+      if (!id) { id = r.id; history.replaceState(null, '', '?id=' + id); }
+      await cargar();
+      aviso(caja, 'ok', 'Ficha guardada.');
+    } catch (err) { aviso(caja, 'error', h((err as Error).message)); }
+  });
+
+  exigirAdmin().then(cargar).catch((e) => aviso(caja, 'error', h(e.message)));
+</script>

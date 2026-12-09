@@ -2,7 +2,6 @@
 import '../styles/global.css';
 import Cabecera from '../components/Cabecera.astro';
 import Pie from '../components/Pie.astro';
-import AvisoDemo from '../components/AvisoDemo.astro';
 import { SITIO } from '../data/sitio';
 import { img, url } from '../lib/url';
 
@@ -10,10 +9,10 @@ interface Props {
   titulo?: string;
   descripcion?: string;
   imagen?: string;
-  demo?: boolean;
+  privada?: boolean; // áreas privadas: sin indexar
   lcp?: string; // imagen LCP a precargar
 }
-const { titulo, descripcion = SITIO.descripcion, imagen = 'hero.avif', demo = false, lcp } = Astro.props;
+const { titulo, descripcion = SITIO.descripcion, imagen = 'hero.avif', privada = false, lcp } = Astro.props;
 const tituloCompleto = titulo ? `${titulo} - ${SITIO.nombre}` : SITIO.nombre;
 const canonica = new URL(Astro.url.pathname, Astro.site);
 const esPages = import.meta.env.BASE_URL !== '/';
@@ -25,7 +24,7 @@ const esPages = import.meta.env.BASE_URL !== '/';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{tituloCompleto}</title>
     <meta name="description" content={descripcion} />
-    {(esPages || demo) && <meta name="robots" content="noindex, nofollow" />}
+    {(esPages || privada) && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonica} />
     <link rel="icon" type="image/png" href={img('favicon.png')} />
     <link rel="sitemap" href={url('sitemap-index.xml')} />
@@ -51,7 +50,6 @@ const esPages = import.meta.env.BASE_URL !== '/';
   </head>
   <body class="flex min-h-dvh flex-col">
     <a href="#contenido" class="visually-hidden z-50 rounded bg-lima px-4 py-2 font-semibold text-fpc-950 focus:fixed focus:left-4 focus:top-4">Ir al contenido</a>
-    {demo && <AvisoDemo />}
     <Cabecera />
     <main id="contenido" class="flex-1">
       <slot />

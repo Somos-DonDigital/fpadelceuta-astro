@@ -1,0 +1,18 @@
+// Tipos de las respuestas de la API.
+export interface Torneo {
+  id: number; slug: string; nombre: string; inicio: string; fin: string; cierre: string; sede: string;
+  categorias: string[]; precio_cent: number; estado: 'borrador' | 'abierto' | 'cerrado' | 'finalizado'; premios: string; abierto: boolean;
+}
+export interface InscripcionJugador {
+  id: number; torneo_id: number; torneo: string; inicio: string; fin: string; categoria: string;
+  estado: 'pendiente' | 'confirmada' | 'cancelada'; importe_cent: number; companero: string; pago_yo: boolean;
+  pagador_previsto: string; creado_en: string; confirmada_en: string | null; resultado: string | null; se_puede_pagar: boolean;
+}
+export interface PanelJugador {
+  jugador: { id: number; nombre: string; apellidos: string; licencia: string; email: string; telefono: string; dni: string };
+  inscripciones: InscripcionJugador[];
+  pagos: { pedido: string; torneo: string; importe_cent: number; estado: string; fecha: string }[];
+  abiertos: Torneo[];
+}
+export interface Yo { email: string; admin: boolean; jugador_id: number | null; fichas: { id: number; nombre: string; apellidos: string; licencia: string }[] }
+export interface FormTpv { url: string; Ds_SignatureVersion: string; Ds_MerchantParameters: string; Ds_Signature: string }

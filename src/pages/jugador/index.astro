@@ -1,0 +1,216 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base titulo="Mi área" privada>
+  <section class="bg-fpc-700 text-white">
+    <div class="contenedor flex flex-wrap items-end justify-between gap-6 py-10">
+      <div>
+        <p class="antetitulo text-lima">Área de jugador</p>
+        <h1 id="p-nombre" class="text-4xl text-white sm:text-5xl">Mi área</h1>
+        <p id="p-datos" class="mt-2 text-fpc-100"></p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" id="b-cambiar" class="btn-borde" hidden>Cambiar de ficha</button>
+        <button type="button" id="b-salir" class="btn-borde">Salir</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="aviso" class="contenedor mt-6" hidden tabindex="-1" role="status"></div>
+
+  <!-- Varias fichas con el mismo correo (p. ej. menores) -->
+  <section id="s-fichas" class="py-10" hidden aria-labelledby="h-fichas">
+    <div class="contenedor">
+      <h2 id="h-fichas" class="text-2xl">¿Con qué ficha quieres entrar?</h2>
+      <ul id="fichas" class="mt-4 grid gap-4 md:grid-cols-3"></ul>
+    </div>
+  </section>
+
+  <div id="panel" hidden>
+    <section class="py-10" aria-labelledby="h-pend">
+      <div class="contenedor">
+        <h2 id="h-pend" class="text-2xl">Pendientes de pago</h2>
+        <p class="mt-1 text-sm">Estas solicitudes aún <strong>no</strong> tienen plaza. Basta con que pague uno de los dos.</p>
+        <ul id="pendientes" class="mt-4 grid gap-4 md:grid-cols-2"></ul>
+      </div>
+    </section>
+
+    <section class="bg-fpc-50 py-10" aria-labelledby="h-ins">
+      <div class="contenedor">
+        <h2 id="h-ins" class="text-2xl">Mis inscripciones</h2>
+        <div id="t-ins" class="mt-4"></div>
+      </div>
+    </section>
+
+    <section class="py-10" aria-labelledby="h-nueva">
+      <div class="contenedor">
+        <h2 id="h-nueva" class="text-2xl">Inscribirme en un torneo</h2>
+        <form id="f-ins" class="marco mt-4 grid gap-5 p-6 md:grid-cols-2" novalidate>
+          <div class="campo">
+            <label for="i-torneo">Torneo</label>
+            <select id="i-torneo" required></select>
+          </div>
+          <div class="campo">
+            <label for="i-cat">Categoría</label>
+            <select id="i-cat" required></select>
+          </div>
+          <div class="campo">
+            <label for="i-dni">DNI/NIE de tu pareja</label>
+            <div class="flex gap-2">
+              <input id="i-dni" type="text" required autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" />
+              <button type="button" id="b-buscar" class="btn-azul shrink-0">Buscar</button>
+            </div>
+            <p id="i-companero" class="pista" aria-live="polite">Tiene que estar federado.</p>
+          </div>
+          <div class="campo content-end">
+            <label class="flex items-center gap-2 font-normal"><input id="i-paga" type="checkbox" class="size-4 accent-fpc-700 !min-h-0 !w-4" /> Paga mi pareja</label>
+          </div>
+          <p class="md:col-span-2"><button class="btn-azul" type="submit">Crear solicitud</button></p>
+        </form>
+        <p id="sin-abiertos" class="mt-4 text-sm" hidden>Ahora mismo no hay torneos con la inscripción abierta.</p>
+      </div>
+    </section>
+
+    <section class="bg-fpc-50 py-10" aria-labelledby="h-pagos">
+      <div class="contenedor">
+        <h2 id="h-pagos" class="text-2xl">Mis pagos</h2>
+        <div id="t-pagos" class="mt-4"></div>
+      </div>
+    </section>
+  </div>
+</Base>
+<script>
+  import { api, exigirSesion, salir, irAlTpv, aviso, h, eur, fecha, rango, chip, tabla, ESTADO_INS, ESTADO_PAGO } from '../../scripts/api';
+  import type { PanelJugador, Yo, FormTpv } from '../../scripts/tipos';
+
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const caja = $('#aviso');
+  let companeroId = 0;
+  let datos: PanelJugador;
+
+  async function inicio() {
+    const yo = await api.get<Yo>('yo').catch((e) => exigirSesion(e));
+    if (yo.admin && !yo.fichas.length) { location.replace('../admin/'); return; }
+    $('#b-cambiar').hidden = yo.fichas.length < 2;
+    if (!yo.jugador_id) return elegirFicha(yo);
+    await cargar();
+  }
+
+  function elegirFicha(yo: Yo) {
+    $('#panel').hidden = true;
+    $('#s-fichas').hidden = false;
+    $('#p-nombre').textContent = 'Mi área';
+    $('#fichas').innerHTML = yo.fichas.map((f) => `<li><button type="button" class="marco w-full p-5 text-left hover:bg-fpc-50" data-ficha="${f.id}">
+      <strong class="text-lg">${h(f.nombre)} ${h(f.apellidos)}</strong>${f.licencia ? `<span class="block text-sm">Licencia ${h(f.licencia)}</span>` : ''}</button></li>`).join('');
+  }
+
+  async function cargar() {
+    datos = await api.get<PanelJugador>('jugador').catch((e) => exigirSesion(e));
+    const { jugador: j, inscripciones, pagos, abiertos } = datos;
+    $('#s-fichas').hidden = true;
+    $('#panel').hidden = false;
+    $('#p-nombre').textContent = `${j.nombre} ${j.apellidos}`;
+    $('#p-datos').textContent = [j.licencia && `Licencia ${j.licencia}`, `DNI ${j.dni}`, j.email].filter(Boolean).join(' · ');
+
+    const pend = inscripciones.filter((i) => i.estado === 'pendiente');
+    $('#pendientes').innerHTML = pend.length ? pend.map((i) => `<li class="marco grid gap-2 border-amber-500 p-5">
+      <p>${chip(ESTADO_INS, 'pendiente')}</p>
+      <h3 class="text-lg">${h(i.torneo)}</h3>
+      <p class="text-sm">${h(i.categoria)} · con <strong>${h(i.companero)}</strong> · ${h(rango(i.inicio, i.fin))}</p>
+      <p class="text-sm">Debe pagar: <strong>${i.pago_yo ? 'tú' : h(i.pagador_previsto)}</strong> · ${h(eur(i.importe_cent))}</p>
+      <p class="mt-2 flex flex-wrap gap-2">
+        ${i.se_puede_pagar ? `<button type="button" class="btn-azul" data-pagar="${i.id}">${i.pago_yo ? 'Pagar ahora' : 'Pagar yo'} (${h(eur(i.importe_cent))})</button>` : '<span class="text-sm text-ko">La inscripción de este torneo ya ha cerrado.</span>'}
+        <button type="button" class="btn border border-fpc-700/50" data-anular="${i.id}">Anular solicitud</button>
+      </p></li>`).join('') : '<li class="text-sm">No tienes nada pendiente de pago.</li>';
+
+    const conf = inscripciones.filter((i) => i.estado === 'confirmada');
+    $('#t-ins').innerHTML = tabla(['Torneo', 'Fechas', 'Categoría', 'Pareja', 'Importe', 'Estado', 'Resultado'], conf.map((i) => `<tr>
+      <th scope="row">${h(i.torneo)}</th><td data-label="Fechas">${h(rango(i.inicio, i.fin))}</td><td data-label="Categoría">${h(i.categoria)}</td>
+      <td data-label="Pareja">${h(i.companero)}</td><td data-label="Importe">${h(eur(i.importe_cent))}</td>
+      <td data-label="Estado">${chip(ESTADO_INS, i.estado)}<span class="block text-xs">${h(fecha(i.confirmada_en, true))}</span></td>
+      <td data-label="Resultado">${h(i.resultado ?? '—')}</td></tr>`), 'Todavía no tienes inscripciones confirmadas.');
+
+    $('#t-pagos').innerHTML = tabla(['Fecha', 'Torneo', 'Pedido', 'Importe', 'Estado'], pagos.map((p) => `<tr>
+      <td data-label="Fecha">${h(fecha(p.fecha, true))}</td><th scope="row">${h(p.torneo)}</th><td data-label="Pedido">${h(p.pedido)}</td>
+      <td data-label="Importe">${h(eur(p.importe_cent))}</td><td data-label="Estado">${chip(ESTADO_PAGO, p.estado)}</td></tr>`), 'Todavía no has hecho ningún pago.');
+
+    // Formulario de inscripción: solo torneos abiertos donde aún no estoy
+    const ocupados = new Set(inscripciones.filter((i) => i.estado !== 'cancelada').map((i) => i.torneo_id));
+    const libres = abiertos.filter((t) => !ocupados.has(t.id));
+    $('#f-ins').hidden = !libres.length;
+    $('#sin-abiertos').hidden = !!libres.length;
+    const sel = $<HTMLSelectElement>('#i-torneo');
+    sel.innerHTML = libres.map((t) => `<option value="${t.id}">${h(t.nombre)} · ${h(eur(t.precio_cent))}/pareja · cierra ${h(fecha(t.cierre))}</option>`).join('');
+    const pedido = new URLSearchParams(location.search).get('inscribir');
+    if (pedido && libres.some((t) => String(t.id) === pedido)) { sel.value = pedido; $('#h-nueva').scrollIntoView(); }
+    pintarCategorias();
+  }
+
+  function pintarCategorias() {
+    const t = datos.abiertos.find((x) => String(x.id) === $<HTMLSelectElement>('#i-torneo').value);
+    $<HTMLSelectElement>('#i-cat').innerHTML = (t?.categorias ?? []).map((c) => `<option>${h(c)}</option>`).join('');
+  }
+
+  async function buscarCompanero() {
+    const dni = $<HTMLInputElement>('#i-dni').value;
+    const p = $('#i-companero');
+    companeroId = 0;
+    try {
+      const c = await api.post<{ id: number; nombre: string }>('jugador/companero', { dni });
+      companeroId = c.id;
+      p.innerHTML = `Pareja: <strong>${h(c.nombre)}</strong>`;
+    } catch (e) {
+      p.innerHTML = `<span class="text-ko">${h((e as Error).message)}</span>`;
+    }
+  }
+
+  $('#i-torneo').addEventListener('change', pintarCategorias);
+  $('#b-buscar').addEventListener('click', buscarCompanero);
+  $('#i-dni').addEventListener('input', () => { companeroId = 0; $('#i-companero').textContent = 'Pulsa «Buscar» para comprobarlo.'; });
+  $('#f-ins').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!companeroId) await buscarCompanero();
+    if (!companeroId) return;
+    try {
+      await api.post('jugador/inscripciones', {
+        torneo_id: Number($<HTMLSelectElement>('#i-torneo').value),
+        categoria: $<HTMLSelectElement>('#i-cat').value,
+        companero_id: companeroId,
+        paga_companero: $<HTMLInputElement>('#i-paga').checked,
+      });
+      $<HTMLFormElement>('#f-ins').reset();
+      companeroId = 0;
+      await cargar();
+      aviso(caja, 'ok', '<strong>Solicitud creada.</strong> Queda pendiente de pago: la plaza se confirma cuando paguéis.');
+    } catch (err) {
+      aviso(caja, 'error', h((err as Error).message));
+    }
+  });
+
+  document.addEventListener('click', async (e) => {
+    const t = e.target as Element;
+    const pagar = t.closest<HTMLButtonElement>('[data-pagar]');
+    const anular = t.closest<HTMLButtonElement>('[data-anular]');
+    const ficha = t.closest<HTMLButtonElement>('[data-ficha]');
+    try {
+      if (pagar) {
+        pagar.disabled = true;
+        irAlTpv(await api.post<FormTpv>('pagos', { inscripcion_id: Number(pagar.dataset.pagar) }));
+      } else if (anular && confirm('¿Anular esta solicitud? Tendríais que volver a crearla.')) {
+        await api.post(`jugador/inscripciones/${anular.dataset.anular}/anular`);
+        await cargar();
+        aviso(caja, 'info', 'Solicitud anulada.');
+      } else if (ficha) {
+        await api.post('yo/ficha', { jugador_id: Number(ficha.dataset.ficha) });
+        await cargar();
+      }
+    } catch (err) {
+      if (pagar) pagar.disabled = false;
+      aviso(caja, 'error', h((err as Error).message));
+    }
+  });
+  $('#b-salir').addEventListener('click', salir);
+  $('#b-cambiar').addEventListener('click', async () => elegirFicha(await api.get<Yo>('yo')));
+
+  inicio().catch((e) => aviso(caja, 'error', h(e.message)));
+</script>

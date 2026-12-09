@@ -1,0 +1,61 @@
+# Compila la web y prepara la rama «produccion» lista para desplegar en el hosting (Webempresa):
+#   public_html/  → web estática + /api/index.php (único PHP público)
+#   fpc-app/      → código PHP, SQL y scripts (fuera de public_html; config.php vive solo en el servidor)
+# No lleva claves ni datos personales: la configuración se crea a mano en el servidor.
+name: Paquete de producción
+
+on:
+  push:
+    branches: [main, plataforma]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: produccion
+  cancel-in-progress: true
+
+jobs:
+  paquete:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+      - name: Comprobar sintaxis PHP
+        run: find backend -name '*.php' -print0 | xargs -0 -n1 php -l
+      - run: npm ci
+      - name: Compilar web
+        run: npm run build
+        env:
+          SITE_URL: https://fpadelceuta.com
+      - name: Montar paquete
+        run: |
+          rm -rf paquete && mkdir -p paquete/public_html paquete/fpc-app
+          cp -a dist/. paquete/public_html/
+          cp -a backend/public/api paquete/public_html/api
+          cp -a backend/app/. paquete/fpc-app/
+          cp -a backend/sql paquete/fpc-app/sql
+          cp backend/despliegue/cpanel.yml paquete/.cpanel.yml
+          cp backend/despliegue/LEEME.md paquete/LEEME.md
+          rm -f paquete/fpc-app/config.php
+          (cd paquete && zip -qr ../fpadelceuta-produccion.zip . )
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fpadelceuta-produccion
+          path: fpadelceuta-produccion.zip
+      - name: Publicar rama produccion
+        run: |
+          cd paquete
+          git init -q -b produccion
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Paquete de producción ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" produccion

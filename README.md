@@ -1,9 +1,8 @@
 # Federación de Pádel de Ceuta · Astro + Tailwind
 
-Réplica de [fpadelceuta.com](https://fpadelceuta.com) en Astro 7 + Tailwind 4, con una **demo de inscripciones a torneos por parejas con pago** (TPV CaixaBank simulado).
+Web de la Federación de Pádel de Ceuta: Astro 7 + Tailwind 4 (estática) y una API en PHP 8 + MySQL para el área de jugador, la administración y el pago de inscripciones con el TPV Virtual Cyberpac (Redsys).
 
 - Vista previa: https://somos-dondigital.github.io/fpadelceuta-astro/
-- Demo: https://somos-dondigital.github.io/fpadelceuta-astro/demo/
 
 ## Comandos
 
@@ -19,13 +18,20 @@ npm run build      # producción (sin base); en Pages se compila con BASE_PATH=/
 - `src/data/sitio.ts` · menú, galería, torneos pasados, patrocinadores.
 - `src/data/imagenes.mjs` · qué imágenes de WordPress se descargan y con qué nombre.
 - `src/styles/global.css` · tokens de marca (Inter Tight, azul #165599, fondo #EFF5FC, lima #DAF65D).
-- `src/pages/demo/` · demo: formulario, pasarela simulada, panel de jugador y panel de federación.
-- `src/scripts/demo-store.ts` · "backend" simulado en `localStorage` (datos ficticios).
+- `src/pages/acceso/` · acceso con enlace mágico (sin contraseñas).
+- `src/pages/jugador/` · área de jugador: inscripciones por parejas, pagos y resultado del TPV.
+- `src/pages/admin/` · panel de la federación: total i## Seguridad
 
-## Reglas de la demo
+- Acceso por enlace mágico de un solo uso (15 min). En BBDD solo se guardan hashes de enlaces y sesiones.
+- Administradores fijos en `backend/app/src/Config.php` (`ADMINS`), comprobados en cada petición.
+- Cookie `__Host-` HttpOnly, Secure y SameSite=Strict; las peticiones que cambian datos exigen `Origin` propio y JSON.
+- Consultas siempre preparadas (PDO sin emulación). Usuario MySQL con permisos mínimos.
+- Límite de intentos en enlaces, búsqueda de compañero y pagos.
+- El pago solo se confirma con la notificación firmada de Redsys (HMAC-SHA256) y por el importe exacto.
+- Nunca se suben datos de jugadores ni claves al repositorio.
+
+## Reglas de inscripción
 
 1. Las inscripciones son por parejas. El formulario crea una **solicitud pendiente de pago**, que no ocupa plaza.
-2. Paga **uno solo** de los dos el importe de la pareja (el que la crea o su pareja desde su panel).
+2. Paga **uno solo** de los dos el importe de la pareja.
 3. Solo un pago **autorizado** confirma la inscripción. Denegados y cancelados quedan registrados para la federación.
-
-En producción: TPV Virtual CaixaBank (Redsys) por redirección con firma HMAC-SHA256 en servidor, y confirmación por la notificación online servidor a servidor.
