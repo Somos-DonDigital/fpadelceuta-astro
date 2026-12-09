@@ -20,7 +20,7 @@ const src = (n: string) => url(`media/${n}`);
       <ul class="mt-6 columns-1 gap-4 sm:columns-2 lg:columns-3">
         {datos.fotos.map((f, i) => (
           <li class="mb-4 break-inside-avoid">
-            <a href={src(f.local)} target="_blank" rel="noopener">
+            <a href={src(f.local)} data-visor="album" class="block cursor-zoom-in">
               <img src={src(f.local)} alt={f.alt || `${datos.titulo}, foto ${i + 1}`} width={f.ancho ?? 1024} height={f.alto ?? 768}
                    loading={i < 3 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} decoding="async" class="h-auto w-full" />
             </a>

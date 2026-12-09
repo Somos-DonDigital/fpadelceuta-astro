@@ -1,0 +1,85 @@
+---
+/**
+ * Visor de imágenes (lightbox) para cualquier enlace con data-visor="grupo" que apunte a una imagen.
+ * <dialog> nativo: foco atrapado, Esc cierra y el fondo queda inerte. Flechas, deslizar y contador.
+ * Sin JS, el enlace sigue abriendo la imagen.
+ */
+---
+<dialog id="visor" class="visor" aria-label="Visor de imágenes">
+  <figure class="visor-figura">
+    <img id="visor-img" alt="" decoding="async" />
+    <figcaption class="visor-pie"><span id="visor-texto"></span> <span id="visor-cuenta" class="visor-cuenta"></span></figcaption>
+  </figure>
+  <button type="button" class="visor-btn visor-cerrar" data-visor-cerrar aria-label="Cerrar">✕</button>
+  <button type="button" class="visor-btn visor-ant" data-visor-ir="-1" aria-label="Foto anterior">‹</button>
+  <button type="button" class="visor-btn visor-sig" data-visor-ir="1" aria-label="Foto siguiente">›</button>
+</dialog>
+
+<style is:global>
+  .visor { inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgb(4 18 40 / .94); color: #fff; overscroll-behavior: contain; }
+  .visor[open] { display: grid; place-items: center; }
+  .visor::backdrop { background: rgb(4 18 40 / .6); }
+  .visor-figura { margin: 0; display: grid; justify-items: center; gap: .75rem; padding: 3.5rem 4rem 1rem; max-width: 100%; max-height: 100%; }
+  .visor-figura img { max-width: 100%; max-height: calc(100dvh - 7rem); width: auto; height: auto; object-fit: contain; user-select: none; touch-action: pan-y; }
+  .visor-pie { font-size: .875rem; text-align: center; max-width: 60ch; }
+  .visor-cuenta { opacity: .75; margin-left: .5rem; }
+  .visor-btn { position: absolute; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 999px; background: rgb(255 255 255 / .12); color: #fff; font-size: 1.75rem; line-height: 1; cursor: pointer; }
+  .visor-btn:hover { background: rgb(255 255 255 / .25); }
+  .visor-btn:focus-visible { outline: 3px solid #DAF65D; outline-offset: 2px; }
+  .visor-cerrar { top: .75rem; right: .75rem; font-size: 1.25rem; }
+  .visor-ant { left: .75rem; top: 50%; translate: 0 -50%; }
+  .visor-sig { right: .75rem; top: 50%; translate: 0 -50%; }
+  .visor-btn[hidden] { display: none; }
+  @media (max-width: 640px) { .visor-figura { padding: 3.5rem .5rem 4.5rem; } .visor-ant, .visor-sig { top: auto; bottom: .75rem; translate: none; } }
+  html:has(.visor[open]) { overflow: hidden; }
+</style>
+
+<script>
+  const dlg = document.getElementById('visor') as HTMLDialogElement;
+  const img = document.getElementById('visor-img') as HTMLImageElement;
+  const texto = document.getElementById('visor-texto')!;
+  const cuenta = document.getElementById('visor-cuenta')!;
+  const ant = dlg.querySelector<HTMLButtonElement>('[data-visor-ir="-1"]')!;
+  const sig = dlg.querySelector<HTMLButtonElement>('[data-visor-ir="1"]')!;
+  let grupo: HTMLAnchorElement[] = [];
+  let i = 0;
+  let origen: HTMLElement | null = null;
+
+  const altDe = (a: HTMLAnchorElement) => a.querySelector('img')?.alt ?? a.getAttribute('aria-label') ?? '';
+  function mostrar(n: number) {
+    i = (n + grupo.length) % grupo.length;
+    const a = grupo[i];
+    img.src = a.href;
+    img.alt = altDe(a);
+    texto.textContent = img.alt;
+    cuenta.textContent = grupo.length > 1 ? `${i + 1} de ${grupo.length}` : '';
+    ant.hidden = sig.hidden = grupo.length < 2;
+    // Precarga de las vecinas para que el paso sea inmediato.
+    for (const d of [1, -1]) if (grupo.length > 1) new Image().src = grupo[(i + d + grupo.length) % grupo.length].href;
+  }
+
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest<HTMLAnchorElement>('a[data-visor]');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    grupo = [...document.querySelectorAll<HTMLAnchorElement>(`a[data-visor="${CSS.escape(a.dataset.visor ?? '')}"]`)];
+    origen = a;
+    mostrar(grupo.indexOf(a));
+    dlg.showModal();
+  });
+  dlg.addEventListener('close', () => { img.removeAttribute('src'); origen?.focus(); });
+  dlg.querySelector('[data-visor-cerrar]')!.addEventListener('click', () => dlg.close());
+  dlg.querySelectorAll<HTMLButtonElement>('[data-visor-ir]').forEach((b) => b.addEventListener('click', () => mostrar(i + Number(b.dataset.visorIr))));
+  // Clic fuera de la foto (en el fondo) cierra.
+  dlg.addEventListener('click', (e) => { if (e.target === dlg || (e.target as Element).classList.contains('visor-figura')) dlg.close(); });
+  dlg.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); mostrar(i + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); mostrar(i - 1); }
+  });
+  let x0: number | null = null;
+  img.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
+  img.addEventListener('pointerup', (e) => {
+    if (x0 !== null && Math.abs(e.clientX - x0) > 40 && grupo.length > 1) mostrar(i + (e.clientX < x0 ? 1 : -1));
+    x0 = null;
+  });
+</script>

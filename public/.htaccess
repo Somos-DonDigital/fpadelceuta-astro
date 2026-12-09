@@ -3,6 +3,10 @@ Options -Indexes
 DirectoryIndex index.html
 ErrorDocument 404 /404.html
 
+# Tipos de imagen modernos: sin esto el servidor manda los .avif como texto y el navegador muestra «código».
+AddType image/avif .avif
+AddType image/webp .webp
+
 RewriteEngine On
 # Sin www (la redirección a HTTPS la hace el servidor/proxy de Webempresa; aquí provocaría un bucle)
 RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
