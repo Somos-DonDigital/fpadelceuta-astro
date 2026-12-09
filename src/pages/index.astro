@@ -23,29 +23,29 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
     <img src={img('hero.avif')} alt="" width="1600" height="1067" fetchpriority="high" decoding="async" class="absolute inset-0 -z-20 size-full object-cover" />
     <video class="hero-video absolute inset-0 -z-10 size-full object-cover" muted loop playsinline preload="none" poster={img('hero.avif')} data-src={VIDEO} aria-hidden="true"></video>
     <div class="absolute inset-0 -z-10 bg-gradient-to-t from-fpc-950/80 via-fpc-700/40 to-fpc-700/20"></div>
-    <div class="contenedor flex min-h-[min(80dvh,46rem)] flex-wrap items-end justify-between gap-6 py-12">
-      <h1 class="text-5xl leading-[1.05] text-[#fafafa] sm:text-6xl">Federación<br />de padel de Ceuta</h1>
+    <div class="contenedor flex min-h-[min(80dvh,46rem)] flex-wrap items-end justify-between gap-6 py-12" data-anim-hero>
+      <h1 class="text-5xl leading-[1.02] text-[#fafafa] drop-shadow-sm sm:text-6xl lg:text-7xl">Federación<br />de padel de Ceuta</h1>
       <a class="btn bg-fpc-700 text-white hover:bg-fpc-950" href={url('alta-nueva-licencia-federativa-de-jugador/')}>Fedérate <span aria-hidden="true">⟶</span></a>
     </div>
   </section>
 
   <!-- Galería de torneos -->
   <section class="py-16" aria-labelledby="recorrido">
-    <div class="contenedor text-center">
+    <div class="contenedor text-center" data-anim="sube">
       <h2 id="recorrido" class="titulo-seccion">Un recorrido por nuestros torneos y eventos</h2>
       <p class="mx-auto mt-4 max-w-3xl"><strong>Un recorrido por los mejores momentos de nuestras competiciones.</strong><br />Descubre las imágenes que reflejan el esfuerzo, la emoción y el ambiente vivido en cada evento organizado por la Federación.</p>
     </div>
     <div class="contenedor mt-8">
       <div class="carrusel flex snap-x snap-mandatory gap-6 overflow-x-auto pb-4" tabindex="0" role="region" aria-label="Galerías de torneos (desplázate en horizontal)">
         {paginas.map((p) => (
-          <ul class="grid w-full shrink-0 snap-start gap-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr] lg:grid-rows-2">
+          <ul class="grid w-full shrink-0 snap-start grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-[2fr_1fr_1fr] lg:grid-rows-[17rem_17rem]">
             {p.map((g, i) => (
-              <li class:list={[i === 0 && 'lg:row-span-2']}>
+              <li class:list={['min-h-0', i === 0 && 'col-span-2 lg:col-span-1 lg:row-span-2']}>
                 <a href={enlaceAlbum(g.href)} class="group flex h-full flex-col overflow-hidden border border-fpc-700/40 bg-fpc-700 text-white">
                   <img src={img(g.img)} alt="" width="768" height="577" loading="lazy" decoding="async"
-                       class:list={['w-full flex-1 object-cover transition-transform duration-300 group-hover:scale-[1.03]', i === 0 ? 'aspect-[4/3] lg:aspect-auto' : 'aspect-[16/9]']} />
-                  <span class="flex items-center justify-between gap-3 p-3">
-                    <span class="text-sm"><span class="block font-bold">{g.titulo}</span>{g.fecha && <span class="block font-bold">{g.fecha}</span>}{g.nota && <span class="mt-1 block text-xs opacity-90">{g.nota}</span>}</span>
+                       class="aspect-[4/3] min-h-0 w-full flex-1 object-cover transition-transform duration-500 group-hover:scale-[1.04] lg:aspect-auto" />
+                  <span class="flex items-center justify-between gap-2 p-2.5 sm:gap-3 sm:p-3">
+                    <span class="text-xs sm:text-sm"><span class="block font-bold">{g.titulo}</span>{g.fecha && <span class="block font-bold">{g.fecha}</span>}{g.nota && <span class="mt-1 block text-xs opacity-90">{g.nota}</span>}</span>
                     <span aria-hidden="true">→</span>
                   </span>
                 </a>
@@ -61,17 +61,17 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
   <!-- Inscripciones -->
   <section class="bg-fpc-50 py-16" aria-labelledby="inscribete">
     <div class="contenedor">
-      <div class="text-center">
+      <div class="text-center" data-anim="sube">
         <h2 id="inscribete" class="titulo-seccion">Inscríbete en tu próximo torneo</h2>
         <p class="mx-auto mt-4 max-w-3xl"><strong>Consulta los torneos disponibles, elige el que mejor se adapte a tu nivel y formaliza tu inscripción en pocos pasos.</strong><br />Vive la competición, disfruta del pádel y forma parte de cada evento organizado por la Federación.</p>
       </div>
       <div class="mt-10 grid gap-3">
-        <div class="marco flex flex-col items-start gap-4 border-dashed bg-lima/30 p-6 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex flex-col items-start gap-4 border-l-4 border-lima-600 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between" data-anim="sube">
           <p><strong>Inscripción online por parejas.</strong> Entra en tu área con tu correo, elige torneo y paga con tarjeta. La plaza queda confirmada al pagar.</p>
           <a class="btn-azul shrink-0" href={url('jugador/')}>Entrar en mi área →</a>
         </div>
       </div>
-      <div class="mt-10 grid gap-16">
+      <div class="mt-8 grid gap-8">
         {TORNEOS_PASADOS.map((t) => <TorneoPasado t={t} />)}
       </div>
     </div>
@@ -81,11 +81,11 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
 
   <!-- Accesos rápidos -->
   <section class="py-16" aria-label="Accesos rápidos">
-    <ul class="contenedor grid gap-6 md:grid-cols-3">
+    <ul class="contenedor grid gap-6 md:grid-cols-3" data-anim-grupo>
       {accesos.map((a) => (
         <li>
-          <a href={url(a.href)} class="group block h-full bg-fpc-50">
-            <span class="block overflow-hidden border-b-4 border-fpc-700"><img src={img(a.img)} alt="" width="600" height="560" loading="lazy" decoding="async" class="aspect-[15/14] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" /></span>
+          <a href={url(a.href)} class="group flex h-full flex-col bg-fpc-50 transition-shadow hover:shadow-lg">
+            <span class="block overflow-hidden border-b-4 border-fpc-700"><img src={img(a.img)} alt="" width="600" height="560" loading="lazy" decoding="async" class="aspect-[4/3] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" /></span>
             <span class="block p-4">
               <h3 class="text-lg">{a.titulo}</h3>
               <span class="mt-2 block text-sm">Toda la información que necesitas para conocer los torneos que se están jugando.</span>
@@ -99,7 +99,7 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
   <!-- Noticias -->
   <section class="bg-fpc-50 py-16" aria-labelledby="noticia-1">
     <div class="contenedor">
-      <article class="grid gap-4 md:grid-cols-2">
+      <article class="grid gap-4 md:grid-cols-2" data-anim="sube">
         <div class="marco flex flex-col gap-4 p-6 sm:p-8">
           <h2 id="noticia-1" class="text-2xl sm:text-3xl"><a class="hover:underline" href={noticia}>Lourdes Pascual Rodríguez, nueva directora técnica de la Federación de Pádel de Ceuta</a></h2>
           <p class="text-sm font-bold">Inicio / Noticias / Nueva dirección técnica</p>
@@ -107,9 +107,8 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
           <p class="text-fpc-700/90">La exjugadora profesional de World Padel Tour y Premier Padel se incorpora como directora técnica y ya trabaja con las selecciones ceutíes de menores.</p>
           <p class="mt-auto"><a class="btn-azul" href={noticia}>Leer noticia →</a></p>
         </div>
-        <img src={img('noticia-directora-tecnica.webp')} alt="Lourdes Pascual Rodríguez en la pista con su pala" width="800" height="1000" loading="lazy" decoding="async" class="h-full max-h-[32rem] w-full object-cover" />
+        <img src={img('noticia-directora-tecnica.webp')} alt="Lourdes Pascual Rodríguez en la pista con su pala" width="800" height="1000" loading="lazy" decoding="async" class="aspect-[4/3] size-full object-cover md:aspect-auto md:max-h-[30rem]" />
       </article>
-      <h2 class="mt-12 text-2xl">Más noticias:</h2>
     </div>
   </section>
 </Base>

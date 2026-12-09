@@ -82,6 +82,7 @@ import Base from '../../layouts/Base.astro';
 <script>
   import { api, exigirSesion, salir, irAlTpv, aviso, h, eur, fecha, rango, chip, tabla, ESTADO_INS, ESTADO_PAGO } from '../../scripts/api';
   import type { PanelJugador, Yo, FormTpv } from '../../scripts/tipos';
+  import { confirmar, tostada, esperar, cerrarEspera } from '../../scripts/ui';
 
   const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
   const caja = $('#aviso');
@@ -195,17 +196,18 @@ import Base from '../../layouts/Base.astro';
     try {
       if (pagar) {
         pagar.disabled = true;
+        esperar('Te llevamos a la pasarela segura del banco…');
         irAlTpv(await api.post<FormTpv>('pagos', { inscripcion_id: Number(pagar.dataset.pagar) }));
-      } else if (anular && confirm('¿Anular esta solicitud? Tendríais que volver a crearla.')) {
+      } else if (anular && await confirmar('Tendríais que volver a crearla y pagarla.', { titulo: '¿Anular esta solicitud?', aceptar: 'Sí, anular', peligro: true })) {
         await api.post(`jugador/inscripciones/${anular.dataset.anular}/anular`);
         await cargar();
-        aviso(caja, 'info', 'Solicitud anulada.');
+        tostada('ok', 'Solicitud anulada');
       } else if (ficha) {
         await api.post('yo/ficha', { jugador_id: Number(ficha.dataset.ficha) });
         await cargar();
       }
     } catch (err) {
-      if (pagar) pagar.disabled = false;
+      if (pagar) { pagar.disabled = false; cerrarEspera(); }
       aviso(caja, 'error', h((err as Error).message));
     }
   });

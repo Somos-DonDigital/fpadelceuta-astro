@@ -35,6 +35,7 @@ import CabeceraAdmin from '../../components/CabeceraAdmin.astro';
 </Base>
 <script>
   import { api, aviso, h, eur, fecha, rango, chip, tabla, ESTADO_INS, ESTADO_PAGO } from '../../scripts/api';
+  import { tostada } from '../../scripts/ui';
   import { exigirAdmin, idDeUrl } from '../../scripts/admin';
   import { url } from '../../lib/url';
   import type { InscripcionJugador } from '../../scripts/tipos';
@@ -79,7 +80,7 @@ import CabeceraAdmin from '../../components/CabeceraAdmin.astro';
       const r = await api.post<{ id: number }>(id ? 'admin/jugadores/' + id : 'admin/jugadores', cuerpo);
       if (!id) { id = r.id; history.replaceState(null, '', '?id=' + id); }
       await cargar();
-      aviso(caja, 'ok', 'Ficha guardada.');
+      tostada('ok', 'Ficha guardada');
     } catch (err) { aviso(caja, 'error', h((err as Error).message)); }
   });
 

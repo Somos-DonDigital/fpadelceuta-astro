@@ -30,16 +30,16 @@ import Base from '../../layouts/Base.astro';
       const e = await api.get<Estado>('pagos/' + pedido).catch((err) => exigirSesion(err));
       if (e.estado === 'autorizado') {
         return aviso(caja, 'ok', `<strong>Pago correcto: inscripción confirmada.</strong><br>${h(e.torneo)} · ${h(e.categoria)} · ${h(eur(e.importe_cent))}<br>
-          <span class="text-sm">Pedido ${h(e.pedido)} · autorización ${h(e.autorizacion)} · ${h(fecha(e.resuelto_en, true))}</span>`);
+          <span class="text-sm">Pedido ${h(e.pedido)} · autorización ${h(e.autorizacion)} · ${h(fecha(e.resuelto_en, true))}</span>`, true);
       }
       if (e.estado === 'denegado' || e.estado === 'cancelado') {
-        return aviso(caja, 'error', `<strong>El pago no se ha completado</strong> (${e.estado === 'cancelado' ? 'cancelado' : 'denegado por el banco'}). No se ha cobrado nada y la solicitud sigue pendiente: puedes volver a intentarlo desde tu área.`);
+        return aviso(caja, 'error', `<strong>El pago no se ha completado</strong> (${e.estado === 'cancelado' ? 'cancelado' : 'denegado por el banco'}). No se ha cobrado nada y la solicitud sigue pendiente: puedes volver a intentarlo desde tu área.`, true);
       }
       await new Promise((r) => setTimeout(r, 2000));
     }
     aviso(caja, 'info', q.get('r') === 'ko'
       ? 'El pago no se ha completado. Puedes volver a intentarlo desde tu área.'
-      : 'El banco aún no nos ha confirmado el pago. En unos minutos aparecerá en tu área; no hace falta pagar otra vez.');
+      : 'El banco aún no nos ha confirmado el pago. En unos minutos aparecerá en tu área; no hace falta pagar otra vez.', true);
   }
   if (pedido) comprobar(); else aviso(caja, 'error', 'Falta el número de pedido.');
 </script>

@@ -47,6 +47,7 @@ Mixto</textarea></div>
 </Base>
 <script>
   import { api, aviso, h, eur, fecha, chip, tabla, ESTADO_INS, ESTADO_PAGO } from '../../scripts/api';
+  import { tostada } from '../../scripts/ui';
   import { exigirAdmin, idDeUrl } from '../../scripts/admin';
   import { url } from '../../lib/url';
   import type { Torneo } from '../../scripts/tipos';
@@ -112,7 +113,7 @@ Mixto</textarea></div>
       });
       if (!id) { id = r.id; history.replaceState(null, '', '?id=' + id); }
       await cargar();
-      aviso(caja, 'ok', 'Torneo guardado.');
+      tostada('ok', 'Torneo guardado');
     } catch (err) { aviso(caja, 'error', h((err as Error).message)); }
   });
 

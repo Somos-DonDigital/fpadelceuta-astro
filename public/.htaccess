@@ -4,11 +4,24 @@ DirectoryIndex index.html
 ErrorDocument 404 /404.html
 
 RewriteEngine On
-# Siempre HTTPS y sin www
-RewriteCond %{HTTPS} !=on [OR]
-RewriteCond %{HTTP_HOST} ^www\. [NC]
-RewriteCond %{HTTP_HOST} ^(?:www\.)?(.+)$ [NC]
+# Sin www (la redirección a HTTPS la hace el servidor/proxy de Webempresa; aquí provocaría un bucle)
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
 RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+
+# URL antiguas de WordPress → páginas nuevas
+RewriteRule ^campeonatos-torneos-padel-ceuta$ /campeonatos-torneos-padel-ceuta/ [R=301,L]
+RewriteRule ^fotos-campeonato-de-ceuta-2026/?$ /galeria-fotografica/fotos-campeonato-de-ceuta-2026/ [R=301,L]
+RewriteRule ^fotos-iii-torneo-padel-fpc-2026/?$ /galeria-fotografica/fotos-iii-torneo-padel-fpc-2026/ [R=301,L]
+RewriteRule ^fotos-final-torneo-fip-silver-2025-domingo-14-09/?$ /galeria-fotografica/fotos-final-torneo-fip-silver-2025-domingo-14-09/ [R=301,L]
+RewriteRule ^fotos-torneo-fip-silver-padel-ceuta-2025-sabado-13-09-por-la-tarde/?$ /galeria-fotografica/fotos-torneo-fip-silver-padel-ceuta-2025-sabado-13-09-por-la-tarde/ [R=301,L]
+RewriteRule ^torneo-pepe-rodriguez-pepemix-2025/?$ /galeria-fotografica/torneo-pepe-rodriguez-pepemix-2025/ [R=301,L]
+RewriteRule ^fotos-torneo-fip-silver-padel-ceuta-2025-viernes-12-09-por-la-tarde/?$ /galeria-fotografica/fotos-torneo-fip-silver-padel-ceuta-2025-viernes-12-09-por-la-tarde/ [R=301,L]
+RewriteRule ^fotos_torneo_fip_silver_ceuta_2025_sabado_13-09_por_la_manana/?$ /galeria-fotografica/fotos_torneo_fip_silver_ceuta_2025_sabado_13-09_por_la_manana/ [R=301,L]
+RewriteRule ^fotos-torneo-fip-silver-2025-miercoles-10-09/?$ /galeria-fotografica/fotos-torneo-fip-silver-2025-miercoles-10-09/ [R=301,L]
+RewriteRule ^fotos-torneo-fip-silver-2025-jueves-11-09-por-la-manana/?$ /galeria-fotografica/fotos-torneo-fip-silver-2025-jueves-11-09-por-la-manana/ [R=301,L]
+RewriteRule ^fotos-torneo-fip-silver-padel-ceuta-2025-jueves-11-09-por-la-tarde/?$ /galeria-fotografica/fotos-torneo-fip-silver-padel-ceuta-2025-jueves-11-09-por-la-tarde/ [R=301,L]
+RewriteRule ^fotos-torneo-fip-silver-padel-ceuta-2025-viernes-12-09-por-la-manana/?$ /galeria-fotografica/fotos-torneo-fip-silver-padel-ceuta-2025-viernes-12-09-por-la-manana/ [R=301,L]
+RewriteRule ^(inicio|home)/?$ / [R=301,L]
 
 # Bloquea archivos ocultos, copias y restos de WordPress
 RewriteRule (^|/)\.(?!well-known/) - [F]
@@ -16,7 +29,7 @@ RewriteRule \.(sql|bak|old|orig|log|ini|sh|zip|tar|gz)$ - [F,NC]
 RewriteRule ^(wp-admin|wp-login\.php|xmlrpc\.php|wp-content|wp-includes)(/|$) - [G,L]
 
 <IfModule mod_headers.c>
-  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+  Header always set Strict-Transport-Security "max-age=31536000"
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "DENY"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"

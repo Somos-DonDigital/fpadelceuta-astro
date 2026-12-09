@@ -14,7 +14,7 @@ const tarjetas = [
         <p class="font-black">Clasificación oficial de los jugadores y jugadoras federados en la Federación de Pádel de Ceuta.</p>
         <p>Los rankings los publica la Federación Española de Pádel y se actualizan con los resultados de cada torneo puntuable.</p>
       </div>
-      <ul class="mt-6 grid gap-6 md:grid-cols-2">
+      <ul class="mt-6 grid gap-6 md:grid-cols-2" data-anim-grupo>
         {tarjetas.map((c) => (
           <li class="marco flex flex-col">
             <img src={img(c.img)} alt="" width="800" height="600" loading="lazy" class="aspect-[4/3] w-full object-cover" />
@@ -26,7 +26,7 @@ const tarjetas = [
           </li>
         ))}
       </ul>
-      <ul class="mt-6 grid gap-4 sm:grid-cols-3">
+      <ul class="mt-6 grid gap-4 sm:grid-cols-3" data-anim-grupo>
         <li class="marco p-5"><h2 class="text-lg">Ranking oficial</h2><p class="mt-1 text-sm">Datos publicados por la Federación Española de Pádel.</p></li>
         <li class="marco p-5"><h2 class="text-lg">Siempre actualizado</h2><p class="mt-1 text-sm">Se actualiza tras cada torneo puntuable.</p></li>
         <li class="marco p-5"><h2 class="text-lg">Busca tu posición</h2><p class="mt-1 text-sm">Filtra por categoría y apellido en cada ranking.</p></li>

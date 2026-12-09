@@ -11,7 +11,7 @@ import { img } from '../../lib/url';
         <h1 class="text-4xl sm:text-5xl">Galería de fotos</h1>
         <p class="mt-3 max-w-3xl">Las competiciones y actividades deportivas de la Federación de Pádel de Ceuta, tanto en la ciudad como fuera de ella dentro del calendario oficial.</p>
       </div>
-      <ul class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <ul class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-anim-grupo>
         {GALERIA.map((g) => (
           <li>
             <a href={enlaceAlbum(g.href)} class="group flex h-full flex-col overflow-hidden border border-fpc-700/40 bg-fpc-700 text-white">

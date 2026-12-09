@@ -108,3 +108,21 @@
     width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; border: 0 !important; white-space: nowrap !important;
   }
 }
+
+/* SweetAlert2 con el estilo de la Federación */
+@layer components {
+  .swal-fpc { @apply rounded-none border border-fpc-700/60 font-sans text-fpc-700 shadow-2xl; }
+  .swal-fpc-titulo { @apply font-black tracking-tight text-fpc-700 text-2xl; }
+  .swal-fpc-texto { @apply text-base text-fpc-700/90; }
+  .swal-fpc-texto a { @apply font-bold underline; }
+  .swal-fpc-acciones { @apply gap-3; }
+  .swal-fpc-tostada { @apply text-sm; }
+  div:where(.swal2-container) div:where(.swal2-popup).swal-fpc { border-radius: 0; }
+  div:where(.swal2-icon).swal2-success { border-color: var(--color-ok); color: var(--color-ok); }
+  div:where(.swal2-icon).swal2-info, div:where(.swal2-icon).swal2-question { border-color: var(--color-fpc-700); color: var(--color-fpc-700); }
+  .swal2-timer-progress-bar { background: var(--color-lima-600); }
+  .swal-entra { animation: swal-entra 0.25s ease-out; }
+  .swal-sale { animation: swal-sale 0.15s ease-in forwards; }
+}
+@keyframes swal-entra { from { opacity: 0; transform: translateY(12px) scale(0.98); } }
+@keyframes swal-sale { to { opacity: 0; transform: translateY(8px); } }

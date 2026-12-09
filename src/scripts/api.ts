@@ -1,3 +1,4 @@
+import { notificar } from './ui';
 // Cliente de la API propia (/api). Las cookies de sesión son HttpOnly: aquí nunca se tocan.
 import { url } from '../lib/url';
 
@@ -86,9 +87,17 @@ export function tabla(cols: string[], filas: string[], vacio = 'Todavía no hay 
     : `<p class="text-sm">${h(vacio)}</p>`;
 }
 
-export function aviso(el: HTMLElement, tipo: 'ok' | 'error' | 'info', html: string) {
-  const c = { ok: 'border-ok bg-green-50', error: 'border-ko bg-red-50', info: 'border-fpc-700 bg-fpc-50' }[tipo];
-  el.innerHTML = `<p class="border-l-4 ${c} p-4">${html}</p>`;
-  el.hidden = false;
-  el.focus();
+/**
+ * Avisos de la web: siempre con SweetAlert2. Con `persistente` además se deja el mensaje
+ * escrito en la página (p. ej. el resultado de un pago, para poder volver a leerlo).
+ */
+export function aviso(el: HTMLElement, tipo: 'ok' | 'error' | 'info', html: string, persistente = false) {
+  if (persistente) {
+    const c = { ok: 'border-ok bg-green-50', error: 'border-ko bg-red-50', info: 'border-fpc-700 bg-fpc-50' }[tipo];
+    el.innerHTML = `<p class="border-l-4 ${c} p-4">${html}</p>`;
+    el.hidden = false;
+  } else {
+    el.hidden = true;
+  }
+  return notificar(tipo, html);
 }

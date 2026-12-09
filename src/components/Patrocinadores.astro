@@ -25,6 +25,9 @@ const lista = [...PATROCINADORES, ...PATROCINADORES]; // duplicada para el despl
     .pista { animation: desplazar 28s linear infinite; }
     .marquesina:hover .pista, .marquesina:focus-within .pista { animation-play-state: paused; }
   }
-  @media (prefers-reduced-motion: reduce) { .pista { flex-wrap: wrap; width: auto; } }
+  @media (prefers-reduced-motion: reduce) {
+    .pista { flex-wrap: wrap; justify-content: center; width: auto; row-gap: 1.5rem; padding-inline: 1.5rem; }
+    .pista li[aria-hidden='true'] { display: none; }
+  }
   @keyframes desplazar { to { translate: -50% 0; } }
 </style>
