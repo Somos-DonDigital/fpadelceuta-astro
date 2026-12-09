@@ -28,7 +28,7 @@ export function exigirSesion(e: unknown, destino: 'jugador' | 'admin' = 'jugador
   if (e instanceof ErrorApi && e.estado === 401) {
     // Recuerda a dónde iba (p. ej. «Inscribirme» en un torneo concreto) para volver tras entrar.
     if (destino === 'jugador') {
-      try { localStorage.setItem('fpc-volver', JSON.stringify({ a: location.pathname + location.search, t: Date.now() })); } catch {}
+      try { localStorage.setItem('fpc-volver', JSON.stringify({ a: location.pathname + location.search + location.hash, t: Date.now() })); } catch {}
     }
     location.href = url(destino === 'admin' ? 'admin/acceso/' : 'acceso/');
   }

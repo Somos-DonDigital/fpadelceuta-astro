@@ -41,7 +41,8 @@
 }
 
 @layer components {
-  .contenedor { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
+  /* Contenido ancho (más aire en pantallas grandes); los textos largos se limitan por su cuenta */
+  .contenedor { width: 100%; max-width: var(--ancho); margin-inline: auto; padding-inline: var(--margen); }
   .btn-blanco { @apply btn bg-white text-fpc-700 hover:bg-fpc-50; }
   .btn-azul { @apply btn bg-fpc-700 text-white hover:bg-fpc-950; }
   .btn-borde { @apply btn border-2 border-current hover:bg-white/10; }
@@ -55,7 +56,8 @@
     :where(.btn-azul, .btn-blanco, .btn-borde, .btn) > span[aria-hidden='true'], .tarjeta-eleva { transition: none; }
     .tarjeta-eleva:hover { transform: none; }
   }
-  .titulo-seccion { @apply text-3xl sm:text-[2.375rem] leading-tight; }
+  .lead { font-size: clamp(17px, 1.25vw, 19px); line-height: 1.6; max-width: 62ch; }
+  .titulo-seccion { font-size: clamp(2rem, 3.8vw, 3.5rem); line-height: 1.08; letter-spacing: -0.02em; }
   .marco { @apply border border-fpc-700/60 bg-white; }
   .antetitulo { @apply mb-2 inline-block text-xs font-bold uppercase tracking-[0.2em] text-fpc-600; }
   .tarjeta { @apply bg-white border border-fpc-700/50; }
@@ -135,6 +137,13 @@
 }
 @keyframes swal-entra { from { opacity: 0; transform: translateY(12px) scale(0.98); } }
 @keyframes swal-sale { to { opacity: 0; transform: translateY(8px); } }
+
+/* Medidas generales, como en la web del puerto: contenido ancho, márgenes y aire entre secciones que crecen con la pantalla */
+:root { --ancho: 1840px; --margen: clamp(20px, 4.2vw, 96px); --sec: clamp(64px, 9vw, 144px); --sec-media: clamp(48px, 6vw, 104px); }
+main > section.py-16, main > section.py-14 { padding-block: var(--sec); }
+main > section.py-10, main > section.py-8 { padding-block: var(--sec-media); }
+main > section.pb-16, main > section.pb-14 { padding-bottom: var(--sec); }
+main > section.pt-16 { padding-top: var(--sec); }
 
 /* Que la cabecera fija no tape el título al saltar a un ancla */
 html { scroll-padding-top: 5rem; }

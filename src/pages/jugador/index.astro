@@ -42,7 +42,7 @@ import Base from '../../layouts/Base.astro';
       </div>
     </section>
 
-    <section class="py-10" aria-labelledby="h-nueva">
+    <section id="inscribirme" class="py-10" aria-labelledby="h-nueva">
       <div class="contenedor">
         <h2 id="h-nueva" class="text-2xl">Inscribirme en un torneo</h2>
         <div id="pasos" class="pasos mt-4" aria-label="Pasos de la inscripción">
@@ -175,6 +175,13 @@ import Base from '../../layouts/Base.astro';
       $('#h-nueva').scrollIntoView({ block: 'start' });
       $('#f-ins').classList.add('resaltado');
       $<HTMLSelectElement>('#i-cat').focus({ preventScroll: true });
+    } else if (location.hash === '#inscribirme') {
+      history.replaceState(null, '', location.pathname);
+      $('#inscribirme').scrollIntoView({ block: 'start' });
+      if (libres.length) {
+        $('#f-ins').classList.add('resaltado');
+        sel.focus({ preventScroll: true });
+      }
     }
   }
 
