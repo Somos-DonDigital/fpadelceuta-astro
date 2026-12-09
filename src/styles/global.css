@@ -70,7 +70,7 @@
   .tabla thead th { @apply bg-fpc-700 text-xs font-semibold uppercase tracking-wide text-white; }
   .tabla tbody th { @apply bg-white font-semibold text-fpc-900; }
   .tabla tfoot td, .tabla tfoot th { @apply bg-fpc-50 font-semibold; }
-  @container (width < 720px) {
+  @container (width < 900px) {
     .tabla, .tabla thead, .tabla tbody, .tabla tfoot, .tabla tr, .tabla th, .tabla td { display: block; }
     .tabla thead { display: none; }
     .tabla tr { @apply mb-3 rounded-lg ring-1 ring-slate-200; }

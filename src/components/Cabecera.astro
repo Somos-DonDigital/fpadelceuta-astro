@@ -13,7 +13,7 @@ const esActual = (href: string) => {
       <img src={img('logo.png')} alt="" width="200" height="56" class="h-9 w-auto" fetchpriority="high" decoding="async" />
     </a>
     <nav class="site-nav" aria-label="Principal">
-      <button type="button" class="menu-button flex min-h-11 items-center gap-2 rounded px-3 font-semibold uppercase xl:hidden" popovertarget="site-menu" aria-controls="site-menu">
+      <button type="button" class="menu-button flex min-h-11 items-center gap-2 rounded px-3 font-semibold uppercase lg:hidden" popovertarget="site-menu" aria-controls="site-menu">
         <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         <span>Menú</span>
       </button>
@@ -55,7 +55,7 @@ const esActual = (href: string) => {
   .menu-demo { color: var(--color-fpc-950); background: var(--color-lima); border-radius: 0.25rem; }
   .cta-federate { display: inline-flex; min-block-size: 2.5rem; align-items: center; padding-inline: 0.75rem; margin-inline-start: 0.5rem; border-radius: 0.25rem; background: var(--color-fpc-700); color: white; font-weight: 500; text-transform: uppercase; }
   .cta-federate:hover { background: var(--color-fpc-950); }
-  @media (width >= 80rem) {
+  @media (width >= 64rem) {
     .site-menu {
       position: static; display: flex; align-items: center; gap: 0.25rem;
       inline-size: auto; max-block-size: none; overflow: visible; margin: 0; padding: 0;

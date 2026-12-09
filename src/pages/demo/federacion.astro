@@ -56,7 +56,7 @@ import { TORNEOS } from '../../data/demo';
       ['Pagos denegados o cancelados', String(est.pagos.length - ok.length)],
     ].map(([k, v]) => `<li class="marco p-5"><p class="text-sm">${h(k)}</p><p class="mt-1 text-2xl font-black">${h(v)}</p></li>`).join('');
 
-    const torneos = [...TORNEOS].sort((a, b) => b.inicio.localeCompare(a.inicio)).filter((t) => !fT.value || t.id === fT.value);
+    const torneos = [...TORNEOS].sort((a, b) => a.estado !== b.estado ? (a.estado === 'abierto' ? -1 : 1) : a.estado === 'abierto' ? a.inicio.localeCompare(b.inicio) : b.inicio.localeCompare(a.inicio)).filter((t) => !fT.value || t.id === fT.value);
     $('#grupos').innerHTML = torneos.map((t) => {
       const pagosT = visibles.filter((p) => p.torneoId === t.id);
       const okT = est.pagos.filter((p) => p.torneoId === t.id && p.estado === 'autorizado');

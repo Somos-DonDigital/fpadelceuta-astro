@@ -59,7 +59,7 @@ import { COMERCIO } from '../../data/demo';
   const ins = est.inscripciones.find((i) => i.id === insId);
   const cuerpo = document.querySelector<HTMLElement>('#tpv-cuerpo')!;
 
-  const pintarResultado = (html: string) => { cuerpo.className = 'p-6 sm:p-8'; cuerpo.innerHTML = html; cuerpo.querySelector<HTMLElement>('h1')?.focus(); };
+  const pintarResultado = (html: string) => { cuerpo.className = 'p-6 sm:p-8'; cuerpo.innerHTML = html; document.querySelector('#tpv')!.scrollIntoView({ block: 'start' }); cuerpo.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true }); };
 
   if (!ins || !ins.jugadores.includes(pagador)) {
     pintarResultado(`<h1 tabindex="-1" class="text-xl text-slate-900">No hay ninguna operación pendiente</h1><p class="mt-3"><a class="underline" href="${url('demo/')}">Volver a la demo</a></p>`);
