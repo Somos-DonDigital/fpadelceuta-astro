@@ -1,8 +1,8 @@
 ---
 /**
- * Réplica del widget original «Anuncio de torneos» (dd-anuncio-torneos) de la web en WordPress:
- * carrusel con una tarjeta por torneo (título, destacado, texto, cajas de inscripción/premios,
- * franja «Fedérate») y el cartel o la foto a la derecha, a toda la altura de la tarjeta.
+ * Carrusel de torneos de la portada: una tarjeta por torneo con el cartel o la foto ENTERO a la
+ * izquierda (sin recortes) y a la derecha estado, título, fechas, texto, premios/inscripción y botón.
+ * Controles (anterior · puntos · siguiente) juntos bajo la tarjeta.
  */
 import { img, url } from '../lib/url';
 import { enlaceAlbum } from '../lib/albumes';
@@ -29,178 +29,121 @@ const href = (h: string) => (h.startsWith('http') ? enlaceAlbum(h) : url(h));
 <div class:list={['ddta', varios ? 'ddta--multi' : 'ddta--single']} data-carrusel data-ddta role="region" aria-roledescription="carrusel" aria-label={etiqueta} tabindex={varios ? 0 : undefined}>
   <div class="c-viewport">
     <div class="c-track">
-      {torneos.map((t, i) => (
-        <div class:list={['c-slide', i === 0 && 'is-active']} role="group" aria-roledescription="diapositiva" aria-label={`${i + 1} de ${torneos.length}`}>
-          <article class="ddta-card">
-            <div class="ddta-left">
-              <div class="ddta-main">
+      {torneos.map((t, i) => {
+        const [estado, ...resto] = t.destacado.split(' · ');
+        const fechas = resto.join(' · ');
+        const cartel = <img class="ddta-img" src={img(t.img)} alt={t.alt} width={t.ancho} height={t.alto} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />;
+        return (
+          <div class:list={['c-slide', i === 0 && 'is-active']} role="group" aria-roledescription="diapositiva" aria-label={`${i + 1} de ${torneos.length}`}>
+            <article class="ddta-card">
+              {t.boton
+                ? <a class="ddta-media" href={href(t.boton.href)} tabindex="-1" aria-hidden="true">{cartel}</a>
+                : <div class="ddta-media">{cartel}</div>}
+              <div class="ddta-body">
+                <p class="ddta-estado">{estado}</p>
                 <Tit class="ddta-title">{t.titulo}</Tit>
-                <p class="ddta-highlight">{t.destacado}</p>
+                {fechas && <p class="ddta-fechas">{fechas}</p>}
                 <p class="ddta-desc">{t.texto}</p>
-              </div>
-              <div class:list={['ddta-boxes', t.premios?.length ? 'ddta-boxes--two' : 'ddta-boxes--one']}>
-                <div class="ddta-box">
-                  {t.inscripcion && (
-                    <div class="ddta-info">
-                      <p class="ddta-info-label">Inscripción</p>
-                      {t.inscripcion.cuota && <p class="ddta-info-price">{t.inscripcion.cuota}</p>}
-                      {t.inscripcion.doble && <p class="ddta-info-line">Doble categoría: <strong>{t.inscripcion.doble}</strong></p>}
-                      {t.inscripcion.plazo && (
-                        <p class="ddta-info-meta">
-                          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                          <span>Fecha límite: {t.inscripcion.plazo}</span>
-                        </p>
-                      )}
-                    </div>
-                  )}
-                  {t.boton && <a class="ddta-btn" href={href(t.boton.href)}><span>{t.boton.texto}</span><span class="ddta-btn-arrow" set:html={flecha} /></a>}
-                </div>
-                {t.premios?.length && (
-                  <div class="ddta-box">
-                    <div class="ddta-info">
-                      <p class="ddta-info-label">Premios</p>
-                      <ul class="ddta-info-list">
-                        {t.premios.map(([k, v]) => <li><span>{k}</span><strong>{v}</strong></li>)}
-                      </ul>
-                      {t.nota && (
-                        <p class="ddta-info-meta">
-                          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="8" r="3.2" stroke="currentColor" stroke-width="1.8"/><circle cx="16.5" cy="9" r="2.6" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6M14.5 14.6c2.6-.3 5 1.1 5.7 4.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                          <span>{t.nota}</span>
-                        </p>
-                      )}
-                    </div>
-                  </div>
+
+                {t.inscripcion && (
+                  <dl class="ddta-datos">
+                    {t.inscripcion.cuota && <div><dt>Inscripción</dt><dd>{t.inscripcion.cuota}</dd></div>}
+                    {t.inscripcion.doble && <div><dt>Doble categoría</dt><dd>{t.inscripcion.doble}</dd></div>}
+                    {t.inscripcion.plazo && <div><dt>Fecha límite</dt><dd>{t.inscripcion.plazo}</dd></div>}
+                  </dl>
                 )}
+                {t.premios?.length && (
+                  <dl class="ddta-datos" aria-label="Premios">
+                    {t.premios.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+                  </dl>
+                )}
+                {t.nota && <p class="ddta-nota">{t.nota}</p>}
+
+                <div class="ddta-pie">
+                  {t.boton && <a class="ddta-btn" href={href(t.boton.href)}><span>{t.boton.texto}</span><span class="ddta-btn-arrow" set:html={flecha} /></a>}
+                  <a class="ddta-fed" href={url('alta-nueva-licencia-federativa-de-jugador/')}>¿Aún sin licencia? <strong>Fedérate</strong></a>
+                </div>
               </div>
-              <p class="ddta-fed"><span>¿Aún no tienes licencia federativa?</span><a href={url('alta-nueva-licencia-federativa-de-jugador/')}>Fedérate<Fragment set:html={flecha} /></a></p>
-            </div>
-            {t.boton
-              ? <a class="ddta-media" href={href(t.boton.href)} aria-label={`${t.boton.texto}: ${t.titulo}`} tabindex="-1"><img class="ddta-img" src={img(t.img)} alt={t.alt} width={t.ancho} height={t.alto} loading="lazy" decoding="async" /></a>
-              : <div class="ddta-media"><img class="ddta-img" src={img(t.img)} alt={t.alt} width={t.ancho} height={t.alto} loading="lazy" decoding="async" /></div>}
-          </article>
-        </div>
-      ))}
+            </article>
+          </div>
+        );
+      })}
     </div>
   </div>
   {varios && (
-    <>
-      <button type="button" class="ddta-arrow ddta-arrow--prev" data-c-prev aria-label="Torneo anterior"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <button type="button" class="ddta-arrow ddta-arrow--next" data-c-next aria-label="Torneo siguiente"><Fragment set:html={flecha} /></button>
+    <div class="ddta-controles">
+      <button type="button" class="ddta-arrow" data-c-prev aria-label="Torneo anterior"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="ddta-dots">
         {torneos.map((t, i) => <button type="button" class:list={['ddta-dot', i === 0 && 'is-active']} data-c-dot={i} aria-label={`Ir a ${t.titulo}`}></button>)}
       </div>
+      <button type="button" class="ddta-arrow" data-c-next aria-label="Torneo siguiente"><Fragment set:html={flecha} /></button>
       <p class="c-live visually-hidden" aria-live="polite"></p>
-    </>
+    </div>
   )}
 </div>
 
 <script>
   import '../scripts/carrusel';
-  // Como en el original: el cartel mide exactamente lo mismo que la columna de texto (sin bandas ni recortes).
-  const escritorio = matchMedia('(min-width: 1025px)');
-  function medir() {
-    document.querySelectorAll<HTMLElement>('[data-ddta] .ddta-card').forEach((card) => {
-      const im = card.querySelector<HTMLImageElement>('.ddta-img');
-      const izq = card.querySelector<HTMLElement>('.ddta-left');
-      if (!im || !izq) return;
-      if (!escritorio.matches) { card.style.removeProperty('--ddta-img-col'); return; }
-      const r = (im.naturalWidth || im.width) / (im.naturalHeight || im.height);
-      const calc = () => card.style.setProperty('--ddta-img-col', Math.min(Math.round(izq.offsetHeight * r), Math.round(card.offsetWidth * 0.4)) + 'px');
-      calc(); requestAnimationFrame(calc);
-    });
-  }
-  medir();
-  addEventListener('resize', medir);
-  escritorio.addEventListener('change', medir);
 </script>
 
 <style is:global>
-  .ddta { position: relative; --ddta-slide-w: 90%; --ddta-slide-gap: 18px; --ddta-gap: 10px; --ddta-img-w: 31%; }
+  .ddta { position: relative; }
   .ddta:focus-visible { outline: 2px solid var(--color-fpc-600); outline-offset: 4px; }
   .ddta .c-viewport { overflow: hidden; }
-  .ddta .c-track { display: flex; gap: var(--ddta-slide-gap); transition: transform 0.5s cubic-bezier(0.33, 1, 0.68, 1); touch-action: pan-y; }
+  .ddta .c-track { display: flex; gap: 24px; transition: transform 0.5s cubic-bezier(0.33, 1, 0.68, 1); touch-action: pan-y; }
   .ddta .c-track.is-dragging { transition: none; cursor: grabbing; }
-  .ddta .c-slide { flex: 0 0 var(--ddta-slide-w); max-width: var(--ddta-slide-w); min-width: 0; transition: opacity 0.4s; }
-  .ddta .c-slide:not(.is-active) { opacity: 0.55; }
-  .ddta--single .c-slide { flex-basis: 100%; max-width: 100%; }
+  .ddta .c-slide { flex: 0 0 100%; max-width: 100%; min-width: 0; }
 
-  .ddta-card { display: grid; grid-template-columns: minmax(0, 1fr) min(var(--ddta-img-col, var(--ddta-img-w)), 40%); gap: var(--ddta-gap); align-items: stretch; min-height: 582px; height: 100%; }
-  .ddta-left { display: flex; flex-direction: column; gap: var(--ddta-gap); min-width: 0; align-self: stretch; }
-  .ddta-main { border: 1px solid var(--color-fpc-600); padding: 24px; }
-  .ddta-title { margin: 0 0 0.5em; color: var(--color-fpc-600); font-weight: 900; font-size: clamp(34px, 4.86vw, 70px); line-height: 1.05; letter-spacing: -0.025em; }
-  .ddta-highlight { margin: 0 0 0.8em; color: var(--color-fpc-600); font-weight: 700; font-size: clamp(21px, 1.81vw, 26px); line-height: 1.25; }
-  .ddta-desc { margin: 0; color: #2d6db5; font-size: clamp(18px, 1.6vw, 23px); line-height: 1.45; }
-  .ddta-boxes { flex: 1 1 auto; display: grid; gap: var(--ddta-gap); }
-  .ddta-boxes--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ddta-box { display: flex; flex-direction: column; gap: 16px; border: 1px solid var(--color-fpc-600); padding: 24px; min-height: 140px; container-type: inline-size; }
-  .ddta-btn { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 1em; background: var(--color-fpc-600); color: #fff; padding: 12px max(20px, 1.39vw) 12px max(24px, 1.67vw); border-radius: 999px; font-weight: 500; line-height: 1.3; transition: background-color 0.2s; }
+  .ddta-card { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); background: #fff; border: 1px solid var(--color-fpc-600); height: 100%; }
+  /* El cartel se ve entero: sin recortes ni deformaciones, sobre un fondo suave. */
+  .ddta-media { display: flex; align-items: center; justify-content: center; padding: 20px; background: var(--color-fpc-50, #EFF5FC); border-inline-end: 1px solid var(--color-fpc-600); }
+  .ddta-media .ddta-img { display: block; width: auto; max-width: 100%; height: auto; max-height: 520px; object-fit: contain; box-shadow: 0 10px 30px -12px rgb(11 31 58 / 0.35); transition: transform 0.4s; }
+  a.ddta-media:hover .ddta-img { transform: scale(1.02); }
+
+  .ddta-body { display: flex; flex-direction: column; gap: 14px; padding: clamp(22px, 3vw, 40px); min-width: 0; }
+  .ddta-body p { margin: 0; }
+  .ddta-estado { align-self: flex-start; background: var(--color-lima, #DAF65D); color: var(--color-fpc-950); font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 5px 12px; border-radius: 999px; }
+  .ddta-title { margin: 0; color: var(--color-fpc-600); font-weight: 900; font-size: clamp(28px, 3vw, 42px); line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance; }
+  .ddta-fechas { color: var(--color-fpc-600); font-weight: 700; font-size: clamp(16px, 1.3vw, 19px); }
+  .ddta-desc { color: #2d5a8f; font-size: clamp(15px, 1.15vw, 17px); line-height: 1.55; max-width: 60ch; }
+
+  .ddta-datos { margin: 6px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); border-block: 1px solid rgb(27 87 168 / 0.25); }
+  .ddta-datos > div { padding: 14px 16px 14px 0; }
+  .ddta-datos > div + div { padding-inline-start: 16px; border-inline-start: 1px solid rgb(27 87 168 / 0.25); }
+  .ddta-datos dt { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #4a6f9c; }
+  .ddta-datos dd { margin: 4px 0 0; color: var(--color-fpc-600); font-weight: 800; font-size: clamp(17px, 1.4vw, 21px); line-height: 1.2; }
+  .ddta-nota { font-size: 14px; color: #4a6f9c; }
+
+  .ddta-pie { margin-top: auto; padding-top: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+  .ddta-btn { display: inline-flex; align-items: center; gap: 0.75em; background: var(--color-fpc-600); color: #fff; padding: 12px 22px; border-radius: 999px; font-weight: 600; line-height: 1.3; transition: background-color 0.2s; }
   .ddta-btn:hover { background: var(--color-fpc-950); }
-  .ddta-btn-arrow { display: inline-flex; flex: none; transition: transform 0.25s; }
-  .ddta-btn-arrow svg { width: 20px; height: 20px; }
+  .ddta-btn-arrow { display: inline-flex; transition: transform 0.25s; }
+  .ddta-btn-arrow svg { width: 18px; height: 18px; }
   .ddta-btn:hover .ddta-btn-arrow { transform: translateX(4px); }
-  .ddta-media { position: relative; display: block; overflow: hidden; border: 1px solid var(--color-fpc-600); background: #e9eef5; }
-  .ddta-media .ddta-img { display: block; width: 100%; height: auto; transition: transform 0.5s; }
-  a.ddta-media:hover .ddta-img { transform: scale(1.03); }
-  @media (min-width: 1025px) { .ddta-media .ddta-img { position: absolute; inset: 0; height: 100%; object-fit: cover; } }
+  .ddta-fed { font-size: 15px; color: #2d5a8f; }
+  .ddta-fed strong { color: var(--color-fpc-600); text-decoration: underline; text-underline-offset: 3px; }
+  .ddta-fed:hover strong { color: var(--color-fpc-950); }
 
-  .ddta-info { display: flex; flex-direction: column; gap: max(6px, 0.56vw); }
-  .ddta-info p { margin: 0; }
-  .ddta-info-label { font-size: clamp(12px, 0.97vw, 14px); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-fpc-600); line-height: 1.2; }
-  .ddta-info-price { color: var(--color-fpc-600); font-weight: 900; font-size: clamp(34px, 3.06vw, 44px); line-height: 1; letter-spacing: -0.02em; white-space: nowrap; }
-  .ddta-info-line { font-size: clamp(15px, 1.11vw, 16px); line-height: 1.4; color: #2d6db5; }
-  .ddta-info-line strong { color: var(--color-fpc-600); font-weight: 700; white-space: nowrap; }
-  .ddta-info-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
-  .ddta-info-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; padding: max(6px, 0.49vw) 0; border-bottom: 1px solid rgb(27 87 168 / 0.25); font-size: clamp(15px, 1.11vw, 16px); line-height: 1.3; color: #2d6db5; }
-  .ddta-info-list li:first-child { padding-top: 0; }
-  .ddta-info-list li strong { color: var(--color-fpc-600); font-weight: 800; white-space: nowrap; text-align: right; }
-  .ddta-info-meta { display: flex; align-items: flex-start; gap: 0.5em; font-size: clamp(13px, 0.97vw, 14px); line-height: 1.35; color: var(--color-fpc-600); font-weight: 500; }
-  .ddta-info-meta svg { flex: none; width: 16px; height: 16px; margin-top: 0.1em; }
-  @container (max-width: 240px) {
-    .ddta-info-list li { flex-direction: column; align-items: flex-start; gap: 2px; }
-    .ddta-info-list li strong { text-align: left; white-space: normal; }
-  }
-  .ddta-fed { margin: 0; display: flex; align-items: center; justify-content: space-between; gap: 1em; padding: max(14px, 1.11vw) 24px; border: 1px solid var(--color-fpc-600); font-size: clamp(15px, 1.11vw, 16px); line-height: 1.3; color: #2d6db5; }
-  .ddta-fed a { display: inline-flex; align-items: center; gap: 0.4em; color: var(--color-fpc-600); font-weight: 700; white-space: nowrap; }
-  .ddta-fed a:hover { color: var(--color-fpc-950); }
-  .ddta-fed a svg { width: 18px; height: 18px; transition: transform 0.25s; }
-  .ddta-fed a:hover svg { transform: translateX(4px); }
-
-  .ddta-arrow { position: absolute; top: 50%; z-index: 2; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--color-fpc-600); color: #fff; cursor: pointer; transform: translateY(-50%); transition: background-color 0.2s, opacity 0.2s; }
-  .ddta-arrow:hover:not(:disabled) { background: var(--color-fpc-950); }
-  .ddta-arrow svg { width: 20px; height: 20px; pointer-events: none; }
+  .ddta-controles { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 20px; }
+  .ddta-arrow { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--color-fpc-600); background: #fff; color: var(--color-fpc-600); cursor: pointer; transition: background-color 0.2s, color 0.2s, opacity 0.2s; }
+  .ddta-arrow:hover:not(:disabled) { background: var(--color-fpc-600); color: #fff; }
+  .ddta-arrow:focus-visible, .ddta-dot:focus-visible { outline: 2px solid var(--color-fpc-600); outline-offset: 3px; }
+  .ddta-arrow svg { width: 18px; height: 18px; pointer-events: none; }
   .ddta-arrow:disabled { opacity: 0.35; cursor: default; }
-  .ddta-arrow--prev { inset-inline-start: -64px; }
-  .ddta-arrow--next { inset-inline-end: -64px; }
-  .ddta-dots { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 28px; }
-  .ddta-dot { width: 14px; height: 14px; border: 2px solid var(--color-fpc-600); border-radius: 50%; background: transparent; cursor: pointer; transition: background-color 0.2s, transform 0.2s; }
-  .ddta-dot:hover { transform: scale(1.15); }
-  .ddta-dot.is-active { background: var(--color-fpc-600); }
+  .ddta-dots { display: flex; align-items: center; gap: 10px; }
+  .ddta-dot { width: 10px; height: 10px; border-radius: 999px; background: rgb(27 87 168 / 0.3); cursor: pointer; transition: width 0.25s, background-color 0.2s; }
+  .ddta-dot.is-active { width: 28px; background: var(--color-fpc-600); }
 
-  /* Portátil (1025–1365 px): una tarjeta a todo el ancho y tipografía algo menor, como el original */
-  @media (max-width: 1365px) {
-    .ddta .c-slide { flex-basis: 100%; max-width: 100%; }
-    .ddta .c-slide:not(.is-active) { opacity: 1; }
-    .ddta-title { font-size: clamp(2rem, 3.2vw, 2.75rem); margin-bottom: 0.4em; }
-    .ddta-desc { font-size: clamp(0.95rem, 1.3vw, 1.0625rem); }
-    .ddta-main { padding: clamp(18px, 1.8vw, 24px); }
-    .ddta-box { padding: clamp(16px, 1.6vw, 24px); }
-    .ddta-arrow { top: auto; bottom: 0; transform: none; }
-    .ddta-arrow--prev { inset-inline-start: 6px; }
-    .ddta-arrow--next { inset-inline-end: 6px; }
-    .ddta--multi { padding-bottom: 52px; }
-    .ddta--multi .ddta-dots { margin-top: 0; position: absolute; bottom: 14px; left: 0; right: 0; }
-  }
-  /* Tableta y móvil: el cartel pasa debajo, entero */
-  @media (max-width: 1024px) {
-    .ddta-card { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-    .ddta-media { width: 100%; max-width: 460px; justify-self: center; }
-    .ddta-title { font-size: clamp(1.9rem, 6vw, 2.75rem); }
-    .ddta-highlight { font-size: clamp(18px, 3vw, 22px); }
-    .ddta-box:not(:has(.ddta-info)) { min-height: 0; }
+  @media (max-width: 900px) {
+    .ddta-card { grid-template-columns: minmax(0, 1fr); }
+    .ddta-media { border-inline-end: 0; border-block-end: 1px solid var(--color-fpc-600); }
+    .ddta-media .ddta-img { max-height: 420px; }
   }
   @media (max-width: 479px) {
-    .ddta-boxes--two { grid-template-columns: minmax(0, 1fr); }
-    .ddta-box { min-height: 100px; }
-    .ddta-fed { flex-direction: column; align-items: flex-start; gap: 6px; }
+    .ddta-datos { grid-template-columns: minmax(0, 1fr); }
+    .ddta-datos > div, .ddta-datos > div + div { padding: 10px 0; border-inline-start: 0; }
+    .ddta-datos > div + div { border-top: 1px solid rgb(27 87 168 / 0.25); }
+    .ddta-btn { width: 100%; justify-content: center; }
   }
+  @media (prefers-reduced-motion: reduce) { .ddta .c-track, .ddta-img, .ddta-dot { transition: none; } }
 </style>
