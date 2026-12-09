@@ -1,0 +1,12 @@
+---
+/**
+ * Página de la Federación Española de Pádel incrustada, con el marco de la web original
+ * (borde azul fino, fondo blanco) y un enlace de respaldo por si el navegador la bloquea.
+ */
+interface Props { src: string; titulo: string; alto?: string; respaldo?: string }
+const { src, titulo, alto = 'clamp(900px, 120vw, 1500px)', respaldo = 'Si no se muestra correctamente, puedes consultarlo en la' } = Astro.props;
+---
+<div class="border border-fpc-700 bg-white p-[max(6px,0.83vw)]">
+  <iframe {src} title={titulo} loading="lazy" class="block w-full border-0 bg-white" style={`height:${alto}`}></iframe>
+</div>
+<p class="mt-3 text-center text-sm">{respaldo} <a class="font-bold underline underline-offset-2" href={src} target="_blank" rel="noopener">web de la Federación Española de Pádel</a>.</p>

@@ -6,14 +6,16 @@ namespace Fpc;
 /** Envío por el MTA del hosting (Exim firma con DKIM y el SPF ya incluye el servidor). */
 final class Correo
 {
-    public static function enviar(string $para, string $asunto, string $texto, string $html): bool
+    public static function enviar(string $para, string $asunto, string $texto, string $html, ?string $responderA = null): bool
     {
         if (!filter_var($para, FILTER_VALIDATE_EMAIL)) {
             return false;
         }
         $de = (string) Config::get('correo.remitente');
         $nombre = (string) Config::get('correo.nombre_remitente');
-        $responder = (string) Config::get('correo.responder_a', $de);
+        $responder = $responderA !== null && filter_var($responderA, FILTER_VALIDATE_EMAIL)
+            ? $responderA
+            : (string) Config::get('correo.responder_a', $de);
         $limite = 'fpc-' . bin2hex(random_bytes(12));
 
         $cabeceras = implode("\r\n", [
@@ -59,5 +61,33 @@ final class Correo
 </td></tr></table></td></tr></table></body></html>
 HTML;
         return self::enviar($para, 'Tu enlace de acceso · Federación de Pádel de Ceuta', $texto, $html);
+    }
+
+    /** Mensaje del formulario de contacto. Responder al correo contesta directamente a quien escribió. */
+    public static function contacto(string $para, array $d): bool
+    {
+        $filas = [
+            'Nombre' => $d['nombre'],
+            'Marca o empresa' => $d['empresa'],
+            'Teléfono' => $d['telefono'],
+            'Email' => $d['email'],
+            'Mensaje' => $d['mensaje'],
+        ];
+        $texto = "Nuevo mensaje desde la página de contacto de fpadelceuta.com\n\n";
+        $html = '';
+        foreach ($filas as $k => $v) {
+            $texto .= "{$k}: {$v}\n";
+            $html .= '<tr><th align="left" valign="top" style="padding:8px 12px 8px 0;color:#165599;white-space:nowrap">'
+                . htmlspecialchars($k, ENT_QUOTES) . '</th><td style="padding:8px 0">'
+                . nl2br(htmlspecialchars($v, ENT_QUOTES)) . '</td></tr>';
+        }
+        $html = '<!doctype html><html lang="es"><body style="margin:0;background:#EFF5FC;font-family:Arial,sans-serif;color:#0b1f3a">'
+            . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">'
+            . '<table role="presentation" width="100%" style="max-width:600px;background:#fff" cellpadding="0" cellspacing="0">'
+            . '<tr><td style="background:#165599;color:#fff;padding:20px 28px;font-size:18px;font-weight:bold">Nuevo mensaje desde la página de contacto</td></tr>'
+            . '<tr><td style="padding:24px 28px"><table role="presentation" cellpadding="0" cellspacing="0">' . $html . '</table>'
+            . '<p style="margin:24px 0 0;font-size:13px;color:#4a5b75">Responde a este correo para contestar directamente a ' . htmlspecialchars($d['nombre'], ENT_QUOTES) . '.</p>'
+            . '</td></tr></table></td></tr></table></body></html>';
+        return self::enviar($para, 'NUEVO MENSAJE RECIBIDO DESDE LA PÁGINA DE CONTACTO', $texto, $html, $d['email']);
     }
 }

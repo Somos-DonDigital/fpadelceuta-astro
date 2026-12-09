@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import Encabezado from '../components/Encabezado.astro';
+import IframeFep from '../components/IframeFep.astro';
+import TorneosAbiertos from '../components/TorneosAbiertos.astro';
+import { SITIO } from '../data/sitio';
+---
+<Base titulo="Inscripciones Abiertas" descripcion="Torneos de pádel en Ceuta con la inscripción abierta. Inscríbete por parejas y paga con tarjeta.">
+  <Encabezado titulo="Inscripciones abiertas"
+    texto="<strong>Consulta los torneos disponibles, elige el que mejor se adapte a tu nivel y formaliza tu inscripción en pocos pasos.</strong>"
+    texto2="Inscripción por parejas: paga uno de los dos el importe de la pareja y la plaza queda confirmada al momento." />
+
+  <section class="pb-14" aria-labelledby="t-online">
+    <div class="contenedor">
+      <h2 id="t-online" class="mb-6 text-2xl sm:text-3xl">Inscripción online</h2>
+      <TorneosAbiertos />
+    </div>
+  </section>
+
+  <section class="bg-fpc-50 py-14" aria-labelledby="t-fep">
+    <div class="contenedor" data-anim="sube">
+      <h2 id="t-fep" class="mb-6 text-2xl sm:text-3xl">Pruebas abiertas en la Federación Española de Pádel</h2>
+      <IframeFep src={SITIO.inscripcionesFEP} titulo="Pruebas con inscripción abierta en Ceuta (Federación Española de Pádel)" />
+    </div>
+  </section>
+</Base>

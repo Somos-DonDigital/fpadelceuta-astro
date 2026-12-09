@@ -1,20 +1,17 @@
 ---
 import Base from '../layouts/Base.astro';
-import TorneoPasado from '../components/TorneoPasado.astro';
+import AnuncioTorneos from '../components/AnuncioTorneos.astro';
+import GaleriaTorneos from '../components/GaleriaTorneos.astro';
 import Patrocinadores from '../components/Patrocinadores.astro';
-import { GALERIA, TORNEOS_PASADOS } from '../data/sitio';
-import { enlaceAlbum } from '../lib/albumes';
+import { TORNEOS_PASADOS } from '../data/sitio';
 import { img, url } from '../lib/url';
 
 const VIDEO = 'https://customer-iwcqzcjajc9h6jae.cloudflarestream.com/4f9d7c972dc76d616f4b83e5af47e1bd/downloads/default.mp4';
 const accesos = [
   { titulo: 'Calendario', img: 'acceso-calendario.webp', href: 'campeonatos-torneos-padel-ceuta/#calendario' },
-  { titulo: 'Inscripciones abiertas', img: 'acceso-inscripciones.webp', href: 'campeonatos-torneos-padel-ceuta/' },
-  { titulo: 'Torneos', img: 'acceso-torneos.webp', href: 'campeonatos-torneos-padel-ceuta/' },
+  { titulo: 'Inscripciones abiertas', img: 'acceso-inscripciones.webp', href: 'inscripciones-abiertas/' },
+  { titulo: 'Torneos', img: 'acceso-torneos.webp', href: 'campeonatos-torneos-padel-ceuta/#finalizados' },
 ];
-// Páginas de 5 fotos, como el carrusel original
-const paginas: (typeof GALERIA)[] = [];
-for (let i = 0; i < GALERIA.length; i += 5) paginas.push(GALERIA.slice(i, i + 5));
 const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-de-la-federacion-de-padel-de-ceuta/');
 ---
 <Base lcp="hero.avif">
@@ -35,26 +32,9 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
       <h2 id="recorrido" class="titulo-seccion">Un recorrido por nuestros torneos y eventos</h2>
       <p class="mx-auto mt-4 max-w-3xl"><strong>Un recorrido por los mejores momentos de nuestras competiciones.</strong><br />Descubre las imágenes que reflejan el esfuerzo, la emoción y el ambiente vivido en cada evento organizado por la Federación.</p>
     </div>
-    <div class="contenedor mt-8">
-      <div class="carrusel flex snap-x snap-mandatory gap-6 overflow-x-auto pb-4" tabindex="0" role="region" aria-label="Galerías de torneos (desplázate en horizontal)">
-        {paginas.map((p) => (
-          <ul class="grid w-full shrink-0 snap-start grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-[2fr_1fr_1fr] lg:grid-rows-[17rem_17rem]">
-            {p.map((g, i) => (
-              <li class:list={['min-h-0', i === 0 && 'col-span-2 lg:col-span-1 lg:row-span-2']}>
-                <a href={enlaceAlbum(g.href)} class="group flex h-full flex-col overflow-hidden border border-fpc-700/40 bg-fpc-700 text-white">
-                  <img src={img(g.img)} alt="" width="768" height="577" loading="lazy" decoding="async"
-                       class="aspect-[4/3] min-h-0 w-full flex-1 object-cover transition-transform duration-500 group-hover:scale-[1.04] lg:aspect-auto" />
-                  <span class="flex items-center justify-between gap-2 p-2.5 sm:gap-3 sm:p-3">
-                    <span class="text-xs sm:text-sm"><span class="block font-bold">{g.titulo}</span>{g.fecha && <span class="block font-bold">{g.fecha}</span>}{g.nota && <span class="mt-1 block text-xs opacity-90">{g.nota}</span>}</span>
-                    <span aria-hidden="true">→</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        ))}
-      </div>
-      <p class="mt-2 text-center text-sm">{paginas.length} páginas · desliza para ver más · <a class="font-bold underline" href={url('galeria-fotografica/')}>Ver galería completa</a></p>
+    <div class="contenedor mt-10" data-anim="sube">
+      <GaleriaTorneos />
+      <p class="mt-4 text-center"><a class="font-bold underline underline-offset-4" href={url('galeria-fotografica/')}>Ver toda la galería fotográfica</a></p>
     </div>
   </section>
 
@@ -71,8 +51,8 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
           <a class="btn-azul shrink-0" href={url('jugador/')}>Entrar en mi área →</a>
         </div>
       </div>
-      <div class="mt-8 grid gap-8">
-        {TORNEOS_PASADOS.map((t) => <TorneoPasado t={t} />)}
+      <div class="mt-10 xl:px-16" data-anim="sube">
+        <AnuncioTorneos torneos={TORNEOS_PASADOS} etiqueta="Torneos de la Federación" />
       </div>
     </div>
   </section>

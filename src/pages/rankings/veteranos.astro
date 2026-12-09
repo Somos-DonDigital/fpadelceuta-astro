@@ -1,20 +1,27 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Encabezado from '../../components/Encabezado.astro';
+import IframeFep from '../../components/IframeFep.astro';
+import { SITIO } from '../../data/sitio';
 import { url } from '../../lib/url';
-const FEP = 'https://padelfederacion.es/Paginas/Ceuta/Rnk_Veteranos_RF.asp';
 ---
-<Base titulo="Ranking de Veteranos de Pádel Ceuta" descripcion="Clasificación oficial de veteranos, masculina y femenina. Datos de la Federación Española de Pádel.">
-  <section class="py-10">
-    <div class="contenedor">
-      <div class="marco p-6 sm:p-8">
-        <h1 class="text-4xl sm:text-5xl">Ranking de Veteranos</h1>
-        <p class="mt-3">Clasificación oficial de veteranos, masculina y femenina. Puedes filtrar por categoría y buscar por apellido.</p>
+<Base titulo="Ranking de Veteranos de Pádel Ceuta" descripcion="Clasificación oficial de veteranos, masculina y femenina, de la Federación de Pádel de Ceuta. Datos de la Federación Española de Pádel.">
+  <Encabezado titulo="Ranking de Veteranos"
+    texto="Clasificación oficial de la categoría de veteranos, masculina y femenina, de la Federación de Pádel de Ceuta."
+    texto2="Filtra por categoría y busca por apellido para consultar la posición y los puntos de cada jugador." />
+  <section class="pb-16">
+    <div class="contenedor grid gap-8">
+      <div data-anim="sube"><IframeFep src={SITIO.rankingVeteranos} titulo="Ranking de Veteranos de Pádel Ceuta" respaldo="Si el ranking no se muestra correctamente, puedes consultarlo en la" /></div>
+      <div class="flex flex-wrap justify-center gap-4">
+        <a class="btn border border-fpc-700 bg-white text-fpc-700 hover:bg-fpc-50" href={url('rankings/')}><span aria-hidden="true">←</span> Volver a rankings</a>
+        <a class="btn-azul" href={url('rankings/absoluto/')}>Ver ranking absoluto <span aria-hidden="true">→</span></a>
       </div>
-      <iframe src={FEP} title="Ranking de Veteranos publicado por la Federación Española de Pádel" loading="lazy" class="mt-6 h-[80dvh] min-h-[36rem] w-full border border-fpc-700/40 bg-white"></iframe>
-      <p class="mt-3 text-sm">¿No se ve el ranking? <a class="font-bold underline" href={FEP} rel="noopener" target="_blank">Ábrelo en la web de la Federación Española de Pádel</a>.</p>
-      <div class="mt-6 flex flex-col items-start gap-4 bg-fpc-700 p-6 text-white sm:flex-row sm:items-center sm:justify-between">
-        <div><h2 class="text-xl text-white">¿Todavía no estás federado?</h2><p class="text-sm">Necesitas una licencia federativa en vigor para aparecer en los rankings.</p></div>
-        <a class="btn-blanco" href={url('alta-nueva-licencia-federativa-de-jugador/')}>Fedérate →</a>
+      <div class="flex flex-col items-start gap-4 border border-fpc-700 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8" data-anim="sube">
+        <div>
+          <h2 class="text-[clamp(1.375rem,1.94vw,1.75rem)]">¿Todavía no estás federado?</h2>
+          <p class="mt-1.5 text-[clamp(1rem,1.25vw,1.125rem)]">Para aparecer en el ranking necesitas tu licencia federativa en vigor.</p>
+        </div>
+        <a class="btn-azul shrink-0" href={url('alta-nueva-licencia-federativa-de-jugador/')}>Fedérate <span aria-hidden="true">→</span></a>
       </div>
     </div>
   </section>

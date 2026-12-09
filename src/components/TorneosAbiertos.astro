@@ -1,0 +1,25 @@
+---
+/** Torneos con la inscripción online abierta (los crea la Federación en el panel de administración). */
+---
+<ul id="lista-abiertos" class="grid gap-6 md:grid-cols-2 xl:grid-cols-3" aria-live="polite"><li class="text-sm">Cargando torneos…</li></ul>
+<script>
+  import { api, h, eur, fecha, rango } from '../scripts/api';
+  import { url } from '../lib/url';
+  import type { Torneo } from '../scripts/tipos';
+
+  const lista = document.querySelector<HTMLElement>('#lista-abiertos')!;
+  api.get<Torneo[]>('torneos').then((ts) => {
+    const abiertos = ts.filter((t) => t.abierto).sort((a, b) => a.inicio.localeCompare(b.inicio));
+    lista.innerHTML = abiertos.length ? abiertos.map((t) => `<li class="flex flex-col gap-3 border border-fpc-700 bg-white p-6">
+      <p class="text-xs font-bold uppercase tracking-[0.06em]">Inscripción abierta</p>
+      <h3 class="text-2xl leading-tight">${h(t.nombre)}</h3>
+      <p class="font-bold">${h(rango(t.inicio, t.fin))}${t.sede ? ' · ' + h(t.sede) : ''}</p>
+      <p class="text-[2.25rem] font-black leading-none tracking-tight">${h(eur(t.precio_cent))} <span class="text-base font-medium">por pareja</span></p>
+      <p class="text-sm">Fecha límite: ${h(fecha(t.cierre, true))}</p>
+      ${t.premios ? `<p class="text-sm">${h(t.premios)}</p>` : ''}
+      <p class="mt-auto pt-2"><a class="btn-azul w-full justify-between" href="${url('jugador/?inscribir=' + t.id)}">Inscribirse <span aria-hidden="true">→</span></a></p></li>`).join('')
+      : '<li class="border border-fpc-700 bg-white p-6 md:col-span-2 xl:col-span-3">Ahora mismo no hay torneos con la inscripción online abierta. Consulta abajo las pruebas publicadas por la Federación Española de Pádel.</li>';
+  }).catch(() => {
+    lista.innerHTML = '<li class="text-sm">No se han podido cargar los torneos. Recarga la página en unos minutos.</li>';
+  });
+</script>

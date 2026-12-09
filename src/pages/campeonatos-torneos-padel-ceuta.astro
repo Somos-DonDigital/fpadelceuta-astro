@@ -1,55 +1,28 @@
 ---
 import Base from '../layouts/Base.astro';
 import Encabezado from '../components/Encabezado.astro';
-import TorneoPasado from '../components/TorneoPasado.astro';
-import { TORNEOS_PASADOS } from '../data/sitio';
+import IframeFep from '../components/IframeFep.astro';
+import AnuncioTorneos from '../components/AnuncioTorneos.astro';
+import { SITIO, TORNEOS_PASADOS } from '../data/sitio';
+import { url } from '../lib/url';
 ---
-<Base titulo="Campeonatos / Torneos Pádel Ceuta" descripcion="Campeonatos y torneos de pádel organizados por la Federación de Pádel de Ceuta: calendario, inscripciones y resultados.">
-  <Encabezado titulo="Campeonatos y torneos" texto="Consulta los torneos disponibles, elige el que mejor se adapte a tu nivel y formaliza tu inscripción en pocos pasos." />
+<Base titulo="Campeonatos / Torneos Pádel Ceuta" descripcion="Campeonatos y torneos de pádel de la Federación de Pádel de Ceuta: calendario de pruebas, inscripciones y resultados.">
+  <Encabezado titulo="Campeonatos y torneos"
+    texto="Calendario oficial de pruebas de la Federación de Pádel de Ceuta, publicado por la Federación Española de Pádel."
+    texto2={`¿Quieres jugar? Consulta las <a class="font-bold underline underline-offset-2" href="${url('inscripciones-abiertas/')}">inscripciones abiertas</a> y apúntate con tu pareja en pocos pasos.`} />
 
-  <section class="py-14" aria-labelledby="abiertos">
-    <div class="contenedor">
-      <h2 id="abiertos" class="titulo-seccion">Inscripciones abiertas</h2>
-      <p class="mt-2 text-sm">Inscripción por parejas. Paga uno de los dos el importe de la pareja y la plaza queda confirmada al momento.</p>
-      <ul id="lista-abiertos" class="mt-8 grid gap-6 md:grid-cols-3" aria-live="polite"><li class="text-sm">Cargando torneos…</li></ul>
+  <section id="calendario" class="scroll-mt-24 pb-16" aria-label="Calendario de pruebas">
+    <div class="contenedor" data-anim="sube">
+      <IframeFep src={SITIO.torneosFEP} titulo="Calendario de pruebas de pádel en Ceuta (Federación Española de Pádel)" />
     </div>
   </section>
 
-  <section id="calendario" class="bg-fpc-50 py-14" aria-labelledby="cal">
+  <section id="finalizados" class="scroll-mt-24 bg-fpc-50 py-16" aria-labelledby="t-finalizados">
     <div class="contenedor">
-      <h2 id="cal" class="titulo-seccion">Calendario</h2>
-      <div id="tabla-calendario" class="mt-8"></div>
-    </div>
-  </section>
-
-  <section class="py-14" aria-labelledby="finalizados">
-    <div class="contenedor">
-      <h2 id="finalizados" class="titulo-seccion">Torneos finalizados</h2>
-      <div class="mt-8 grid gap-8">{TORNEOS_PASADOS.map((t) => <TorneoPasado t={t} />)}</div>
+      <h2 id="t-finalizados" class="titulo-seccion text-center" data-anim="sube">Últimos torneos</h2>
+      <div class="mt-10 xl:px-16" data-anim="sube">
+        <AnuncioTorneos torneos={TORNEOS_PASADOS} etiqueta="Últimos torneos" titulo="h3" />
+      </div>
     </div>
   </section>
 </Base>
-<script>
-  import { api, h, eur, fecha, rango, chip, tabla, ESTADO_TORNEO } from '../scripts/api';
-  import { url } from '../lib/url';
-  import type { Torneo } from '../scripts/tipos';
-
-  const lista = document.querySelector<HTMLElement>('#lista-abiertos')!;
-  const cal = document.querySelector<HTMLElement>('#tabla-calendario')!;
-  api.get<Torneo[]>('torneos').then((ts) => {
-    const abiertos = ts.filter((t) => t.abierto).sort((a, b) => a.inicio.localeCompare(b.inicio));
-    lista.innerHTML = abiertos.length ? abiertos.map((t) => `<li class="marco flex flex-col gap-3 p-6">
-      <h3 class="text-xl">${h(t.nombre)}</h3>
-      <p class="text-sm font-bold">${h(rango(t.inicio, t.fin))}${t.sede ? ' · ' + h(t.sede) : ''}</p>
-      <p class="text-sm">Inscripción: <strong>${h(eur(t.precio_cent))} por pareja</strong> · cierre ${h(fecha(t.cierre, true))}</p>
-      ${t.premios ? `<p class="text-sm">${h(t.premios)}</p>` : ''}
-      <p class="mt-auto pt-2"><a class="btn-azul" href="${url('jugador/?inscribir=' + t.id)}">Inscribirse →</a></p></li>`).join('')
-      : '<li class="text-sm">Ahora mismo no hay torneos con la inscripción abierta.</li>';
-    const orden = [...ts].sort((a, b) => b.inicio.localeCompare(a.inicio));
-    cal.innerHTML = tabla(['Torneo', 'Fechas', 'Inscripción', 'Estado'], orden.map((t) => `<tr><th scope="row">${h(t.nombre)}</th>
-      <td data-label="Fechas">${h(rango(t.inicio, t.fin))}</td><td data-label="Inscripción">${h(eur(t.precio_cent))} / pareja</td>
-      <td data-label="Estado">${chip(ESTADO_TORNEO, t.abierto ? 'abierto' : t.estado === 'abierto' ? 'cerrado' : t.estado)}</td></tr>`), 'El calendario se publicará en breve.');
-  }).catch(() => {
-    lista.innerHTML = '<li class="text-sm">No se han podido cargar los torneos. Recarga la página en unos minutos.</li>';
-  });
-</script>

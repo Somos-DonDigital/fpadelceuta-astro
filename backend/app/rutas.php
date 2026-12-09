@@ -8,6 +8,7 @@ $r = new Enrutador();
 
 // Público
 $r->add('GET',  '/torneos', [Publico::class, 'torneos']);
+$r->add('POST', '/contacto', [Publico::class, 'contacto']);
 
 // Acceso con enlace mágico
 $r->add('POST', '/acceso', [Acceso::class, 'solicitar']);

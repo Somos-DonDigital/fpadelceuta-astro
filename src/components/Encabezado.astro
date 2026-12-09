@@ -1,12 +1,21 @@
 ---
-interface Props { titulo: string; antetitulo?: string; texto?: string }
-const { titulo, antetitulo, texto } = Astro.props;
+/**
+ * Cabecera de página con la composición de la web original: título grande a todo el ancho y,
+ * debajo, uno o dos párrafos en columnas (50 % / 50 %).
+ */
+interface Props { titulo: string; antetitulo?: string; texto?: string; texto2?: string; fondo?: boolean }
+const { titulo, antetitulo, texto, texto2, fondo = false } = Astro.props;
 ---
-<section class="bg-fpc-900 text-white">
-  <div class="contenedor py-14 sm:py-20" data-anim-hero>
-    {antetitulo && <p class="antetitulo text-lima">{antetitulo}</p>}
-    <h1 class="max-w-4xl text-4xl text-white sm:text-5xl">{titulo}</h1>
-    {texto && <p class="mt-4 max-w-3xl text-lg text-slate-200">{texto}</p>}
+<section class:list={[fondo && 'bg-fpc-50']}>
+  <div class="contenedor pb-10 pt-14 sm:pb-14 sm:pt-20" data-anim-hero>
+    {antetitulo && <p class="mb-3 text-sm font-bold uppercase tracking-[0.08em] text-fpc-700/80">{antetitulo}</p>}
+    <h1 class="max-w-5xl text-[clamp(2.2rem,4.44vw,4rem)] leading-[1.02]">{titulo}</h1>
+    {(texto || texto2) && (
+      <div class="mt-6 grid gap-4 text-[clamp(1.125rem,1.44vw,1.3rem)] leading-snug md:mt-8 md:grid-cols-2 md:gap-8">
+        {texto && <p set:html={texto} />}
+        {texto2 && <p set:html={texto2} />}
+      </div>
+    )}
     <slot />
   </div>
 </section>

@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace Fpc\Controladores;
 
-use Fpc\{Db, Peticion, Respuesta, Torneos};
+use Fpc\{Config, Correo, Db, ErrorHttp, Formato, Limite, Peticion, Respuesta, Torneos};
 
 final class Publico
 {
@@ -12,5 +12,42 @@ final class Publico
         $filas = Db::todos("SELECT * FROM torneos WHERE estado <> 'borrador' ORDER BY inicio DESC LIMIT 100");
         header('Cache-Control: public, max-age=60');
         Respuesta::json(array_map([Torneos::class, 'publico'], $filas));
+    }
+
+    /** Formulario de contacto: llega a presidencia (y copia a soporte, como el formulario original). */
+    public static function contacto(Peticion $p): never
+    {
+        // Campo trampa: las personas no lo ven; si viene relleno es un robot.
+        if ($p->texto('web', 200) !== '') {
+            Respuesta::json(['mensaje' => 'Mensaje enviado.']);
+        }
+        $d = [
+            'nombre' => $p->texto('nombre', 120),
+            'empresa' => $p->texto('empresa', 120),
+            'telefono' => $p->texto('telefono', 30),
+            'email' => Formato::email($p->texto('email', 190)),
+            'mensaje' => $p->texto('mensaje', 5000),
+        ];
+        foreach (['nombre' => 'tu nombre', 'empresa' => 'tu marca o empresa', 'telefono' => 'tu teléfono', 'mensaje' => 'tu mensaje'] as $campo => $nombre) {
+            if ($d[$campo] === '') {
+                throw new ErrorHttp(422, "Escribe {$nombre}.");
+            }
+        }
+        if (!filter_var($d['email'], FILTER_VALIDATE_EMAIL)) {
+            throw new ErrorHttp(422, 'Escribe un correo válido.');
+        }
+        if (!preg_match('/^[+0-9 ().-]{6,30}$/', $d['telefono'])) {
+            throw new ErrorHttp(422, 'Escribe un teléfono válido.');
+        }
+        Limite::comprobar('contacto-ip', Peticion::ip(), 5, 3600);
+
+        $ok = false;
+        foreach ((array) Config::get('correo.contacto', ['presidencia@fpadelceuta.com', 'soporte@dondigital.es']) as $para) {
+            $ok = Correo::contacto((string) $para, $d) || $ok;
+        }
+        if (!$ok) {
+            throw new ErrorHttp(502, 'No hemos podido enviar el mensaje. Escríbenos a presidencia@fpadelceuta.com.');
+        }
+        Respuesta::json(['mensaje' => 'Mensaje enviado. Te responderemos a la mayor brevedad posible.']);
     }
 }

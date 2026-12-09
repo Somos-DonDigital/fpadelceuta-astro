@@ -1,0 +1,90 @@
+---
+/**
+ * Réplica del widget original «Galerías de torneos» (dd-galerias-torneos): carrusel por páginas de 5,
+ * con una foto destacada a la izquierda (44 %) y una rejilla 2 × 2 a la derecha; barra azul con
+ * título | fecha y flecha, y la nota en una franja blanca debajo.
+ */
+import { img } from '../lib/url';
+import { enlaceAlbum } from '../lib/albumes';
+import { GALERIA } from '../data/sitio';
+
+const paginas: (typeof GALERIA)[] = [];
+for (let i = 0; i < GALERIA.length; i += 5) paginas.push(GALERIA.slice(i, i + 5));
+const flecha = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+---
+<div class="ddtg" data-carrusel role="region" aria-roledescription="carrusel" aria-label="Galerías de torneos" tabindex="0">
+  <div class="c-viewport">
+    <div class="c-track">
+      {paginas.map((p, n) => (
+        <div class:list={['c-slide', n === 0 && 'is-active']} role="group" aria-roledescription="diapositiva" aria-label={`${n + 1} de ${paginas.length}`}>
+          {[p.slice(0, 1), p.slice(1)].map((grupo, g) => (
+            <div class={g === 0 ? 'ddtg-destacado' : 'ddtg-grid'}>
+              {grupo.map((it) => (
+                <a href={enlaceAlbum(it.href)} class:list={['ddtg-item', g === 0 ? 'ddtg-item--featured' : 'ddtg-item--grid']} aria-label={`Ver galería: ${it.titulo}${it.fecha ? ' – ' + it.fecha : ''}`}>
+                  <span class="ddtg-media"><img class="ddtg-img" src={img(it.img)} alt="" width="768" height="577" loading="lazy" decoding="async" /></span>
+                  <span class="ddtg-bar">
+                    <span class="ddtg-bar-text">
+                      <span class="ddtg-title">{it.titulo}</span>
+                      {it.fecha && <span class="ddtg-sep" aria-hidden="true"></span>}
+                      {it.fecha && <span class="ddtg-title">{it.fecha}</span>}
+                    </span>
+                    <span class="ddtg-bar-arrow" set:html={flecha} />
+                  </span>
+                  {it.nota && <span class="ddtg-sub">{it.nota}</span>}
+                </a>
+              ))}
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+  <div class="ddtg-nav">
+    <button type="button" class="ddtg-arrow" data-c-prev aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <p class="c-live text-sm font-bold" aria-live="polite">1 de {paginas.length}</p>
+    <button type="button" class="ddtg-arrow" data-c-next aria-label="Siguiente"><Fragment set:html={flecha} /></button>
+  </div>
+</div>
+
+<script>
+  import '../scripts/carrusel';
+</script>
+
+<style is:global>
+  .ddtg { position: relative; --ddtg-gap: 24px; }
+  .ddtg:focus-visible { outline: 2px solid var(--color-fpc-600); outline-offset: 4px; }
+  .ddtg .c-viewport { overflow: hidden; }
+  .ddtg .c-track { display: flex; transition: transform 0.5s cubic-bezier(0.33, 1, 0.68, 1); touch-action: pan-y; }
+  .ddtg .c-track.is-dragging { transition: none; cursor: grabbing; }
+  .ddtg .c-slide { flex: 0 0 100%; min-width: 100%; display: flex; gap: var(--ddtg-gap); align-items: stretch; }
+  .ddtg-destacado { flex: 0 0 44%; max-width: 44%; display: flex; }
+  .ddtg-grid { flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ddtg-gap); }
+  .ddtg-item { display: flex; flex: 1; flex-direction: column; min-width: 0; overflow: hidden; color: inherit; }
+  .ddtg-item:focus-visible { outline: 2px solid var(--color-fpc-600); outline-offset: 2px; }
+  .ddtg-media { position: relative; display: block; overflow: hidden; background: #e9eef5; flex: 1 1 auto; }
+  .ddtg-item--featured .ddtg-media { min-height: 380px; }
+  .ddtg-item--grid .ddtg-media { min-height: 130px; }
+  .ddtg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.45s ease; }
+  .ddtg-item:hover .ddtg-img, .ddtg-item:focus-visible .ddtg-img { transform: scale(1.06); }
+  .ddtg-bar { display: flex; align-items: center; gap: 0.75em; background: var(--color-fpc-600); padding: 10px 14px; line-height: 1.25; color: #fff; }
+  .ddtg-bar-text { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.6em; row-gap: 0.1em; min-width: 0; }
+  .ddtg-title { font-weight: 700; }
+  .ddtg-sep { align-self: stretch; width: 1px; background: rgb(255 255 255 / 0.7); }
+  .ddtg-bar-arrow { margin-inline-start: auto; display: inline-flex; flex: none; transition: transform 0.25s; }
+  .ddtg-bar-arrow svg { width: 20px; height: 20px; }
+  .ddtg-item:hover .ddtg-bar-arrow { transform: translateX(4px); }
+  .ddtg-sub { display: block; background: #fff; color: #3a3a3a; font-size: 0.8em; padding: 5px 14px; }
+  .ddtg-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 24px; }
+  .ddtg-arrow { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: var(--color-fpc-600); color: #fff; cursor: pointer; transition: background-color 0.2s, opacity 0.2s, transform 0.2s; }
+  .ddtg-arrow svg { width: 22px; height: 22px; pointer-events: none; }
+  .ddtg-arrow:hover:not(:disabled) { transform: scale(1.06); background: var(--color-fpc-950); }
+  .ddtg-arrow:disabled { opacity: 0.35; cursor: default; }
+  @media (max-width: 1024px) { .ddtg { --ddtg-gap: 14px; } .ddtg-bar { font-size: 0.875rem; } }
+  @media (max-width: 767px) {
+    .ddtg .c-slide { flex-direction: column; }
+    .ddtg-destacado { flex-basis: auto; max-width: 100%; }
+    .ddtg-item--featured .ddtg-media { min-height: 0; aspect-ratio: 4 / 3; }
+    .ddtg-item--grid .ddtg-media { min-height: 0; aspect-ratio: 4 / 3; }
+    .ddtg-bar { padding: 8px 10px; font-size: 0.8125rem; }
+  }
+</style>
