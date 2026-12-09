@@ -13,7 +13,7 @@ const esActual = (href: string) => {
       <img src={img('logo.png')} alt="" width="200" height="56" class="h-9 w-auto" fetchpriority="high" decoding="async" />
     </a>
     <nav class="site-nav" aria-label="Principal">
-      <button type="button" class="menu-button flex min-h-11 items-center gap-2 rounded px-3 font-semibold uppercase lg:hidden" popovertarget="site-menu" aria-controls="site-menu">
+      <button type="button" class="menu-button flex min-h-11 items-center gap-2 px-4 font-semibold uppercase lg:hidden" popovertarget="site-menu" aria-controls="site-menu">
         <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         <span>Menú</span>
       </button>
@@ -49,12 +49,16 @@ const esActual = (href: string) => {
     box-shadow: 0 20px 40px rgb(0 0 0 / 0.35);
   }
   .site-menu:is(:popover-open, .\:popover-open) { display: grid; gap: 0.25rem; }
-  .menu-link { display: flex; min-block-size: 2.75rem; align-items: center; padding-inline: 0.875rem; font-size: 0.9375rem; font-weight: 500; text-transform: uppercase; }
-  .menu-link:hover { color: var(--color-fpc-950); }
-  .menu-link[aria-current='page'] { box-shadow: inset 0 -2px 0 var(--color-lima-600); }
-  .menu-destacado { color: var(--color-fpc-950); background: var(--color-lima); border-radius: 0.25rem; }
-  .cta-federate { display: inline-flex; min-block-size: 2.5rem; align-items: center; padding-inline: 0.75rem; margin-inline-start: 0.5rem; border-radius: 0.25rem; background: var(--color-fpc-700); color: white; font-weight: 500; text-transform: uppercase; }
+  /* Menú en píldoras, como el resto de botones de la web */
+  .menu-link { display: flex; min-block-size: 2.75rem; align-items: center; padding-inline: 1rem; border-radius: 999px; font-size: 0.9375rem; font-weight: 500; text-transform: uppercase; transition: background-color 0.2s, color 0.2s; }
+  .menu-link:hover { color: var(--color-fpc-950); background: var(--color-fpc-50); }
+  .menu-link[aria-current='page'] { background: var(--color-fpc-100); color: var(--color-fpc-950); font-weight: 600; }
+  .menu-destacado { color: var(--color-fpc-950); background: var(--color-lima); }
+  .menu-destacado:hover, .menu-destacado[aria-current='page'] { background: var(--color-lima-600); }
+  .cta-federate { display: inline-flex; min-block-size: 2.5rem; align-items: center; min-block-size: 2.75rem; justify-content: center; inline-size: 100%; margin-block-start: 0.25rem; padding-inline: 1.125rem; border-radius: 999px; background: var(--color-fpc-700); color: white; font-weight: 600; text-transform: uppercase; transition: background-color 0.2s; }
   .cta-federate:hover { background: var(--color-fpc-950); }
+  .menu-link:focus-visible, .cta-federate:focus-visible { outline: 2px solid var(--color-fpc-600); outline-offset: 2px; }
+  .menu-button { border-radius: 999px; }
   @media (width >= 64rem) {
     .site-menu {
       position: static; display: flex; align-items: center; gap: 0.25rem;
@@ -62,7 +66,9 @@ const esActual = (href: string) => {
       background: transparent; box-shadow: none;
     }
     .site-menu::backdrop { display: none; }
-    .menu-link { padding-inline: 0.75rem; }
+    .menu-link { min-block-size: 2.5rem; padding-inline: 0.875rem; }
+    .cta-federate { inline-size: auto; min-block-size: 2.5rem; margin: 0 0 0 0.5rem; }
   }
   @media (forced-colors: active) { .menu-link[aria-current='page'] { text-decoration: underline; } }
+  @media (prefers-reduced-motion: reduce) { .menu-link, .cta-federate { transition: none; } }
 </style>
