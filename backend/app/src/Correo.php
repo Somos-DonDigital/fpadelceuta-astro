@@ -90,4 +90,30 @@ HTML;
             . '</td></tr></table></td></tr></table></body></html>';
         return self::enviar($para, 'NUEVO MENSAJE RECIBIDO DESDE LA PÁGINA DE CONTACTO', $texto, $html, $d['email']);
     }
+
+    /** Acuse de recibo para quien escribe desde el formulario de contacto, con copia de su mensaje. */
+    public static function acuseContacto(array $d): bool
+    {
+        $nombre = $d['nombre'];
+        $texto = "Hola {$nombre}:\n\nHemos recibido tu mensaje en la Federación de Pádel de Ceuta. "
+            . "Nuestro equipo atenderá tu solicitud a la mayor brevedad posible.\n\n"
+            . "Este es el mensaje que nos has enviado:\n\n{$d['mensaje']}\n\n"
+            . "Si necesitas añadir algo, responde a este correo.\n\nFederación de Pádel de Ceuta\n";
+        $n = htmlspecialchars($nombre, ENT_QUOTES);
+        $m = nl2br(htmlspecialchars($d['mensaje'], ENT_QUOTES));
+        $html = <<<HTML
+<!doctype html><html lang="es"><body style="margin:0;background:#EFF5FC;font-family:Arial,sans-serif;color:#0b1f3a">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
+<table role="presentation" width="100%" style="max-width:560px;background:#fff" cellpadding="0" cellspacing="0">
+<tr><td style="background:#165599;color:#fff;padding:20px 28px;font-size:18px;font-weight:bold">Federación de Pádel de Ceuta</td></tr>
+<tr><td style="padding:28px">
+<p style="margin:0 0 16px">Hola {$n}:</p>
+<p style="margin:0 0 16px">Hemos recibido tu mensaje. Nuestro equipo atenderá tu solicitud a la mayor brevedad posible.</p>
+<p style="margin:0 0 8px;font-size:13px;color:#4a5b75">Este es el mensaje que nos has enviado:</p>
+<div style="margin:0 0 20px;padding:14px 16px;border-left:3px solid #165599;background:#EFF5FC">{$m}</div>
+<p style="margin:0;font-size:13px;color:#4a5b75">Si necesitas añadir algo, responde a este correo.</p>
+</td></tr></table></td></tr></table></body></html>
+HTML;
+        return self::enviar($d['email'], 'Hemos recibido tu mensaje · Federación de Pádel de Ceuta', $texto, $html);
+    }
 }

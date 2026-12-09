@@ -14,7 +14,7 @@ final class Publico
         Respuesta::json(array_map([Torneos::class, 'publico'], $filas));
     }
 
-    /** Formulario de contacto: llega a presidencia (y copia a soporte, como el formulario original). */
+    /** Formulario de contacto: el mensaje llega a presidencia y quien escribe recibe un acuse con copia de su mensaje. */
     public static function contacto(Peticion $p): never
     {
         // Campo trampa: las personas no lo ven; si viene relleno es un robot.
@@ -42,11 +42,14 @@ final class Publico
         Limite::comprobar('contacto-ip', Peticion::ip(), 5, 3600);
 
         $ok = false;
-        foreach ((array) Config::get('correo.contacto', ['presidencia@fpadelceuta.com', 'soporte@dondigital.es']) as $para) {
+        foreach ((array) Config::get('correo.contacto', ['presidencia@fpadelceuta.com']) as $para) {
             $ok = Correo::contacto((string) $para, $d) || $ok;
         }
         if (!$ok) {
             throw new ErrorHttp(502, 'No hemos podido enviar el mensaje. Escríbenos a presidencia@fpadelceuta.com.');
+        }
+        if (!Correo::acuseContacto($d)) {
+            error_log('[contacto] No se pudo enviar el acuse a ' . $d['email']);
         }
         Respuesta::json(['mensaje' => 'Mensaje enviado. Te responderemos a la mayor brevedad posible.']);
     }
