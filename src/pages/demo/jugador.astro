@@ -101,18 +101,20 @@ import { JUGADORES } from '../../data/demo';
           <thead><tr>${cols.map((c) => `<th scope="col">${h(c)}</th>`).join('')}</tr></thead><tbody>${filas.join('')}</tbody></table></div>`
       : '<p class="text-sm">Todavía no hay nada aquí.</p>';
 
-    document.querySelector('#t-ins')!.innerHTML = tabla('cap-ins', 'Mis inscripciones confirmadas', ['Torneo', 'Fechas', 'Categoría', 'Pareja', 'Inscrita el', 'Inscrita por', 'Pagada por', 'Importe', 'Estado'],
+    document.querySelector('#t-ins')!.innerHTML = tabla('cap-ins', 'Mis inscripciones confirmadas', ['Torneo', 'Fechas', 'Categoría', 'Pareja', 'Inscrita el', 'Inscrita por', 'Pagada por', 'Importe', 'Pago'],
       proximas.map((i) => { const t = torneo(i.torneoId)!; const p = pagoOk(i);
         return `<tr><th scope="row">${h(t.nombre)}</th><td data-label="Fechas">${h(rangoFechas(t))}</td><td data-label="Categoría">${h(i.categoria)}</td><td data-label="Pareja">${h(pareja(i))}</td>
         <td data-label="Inscrita el">${h(fecha(i.fecha, true))}</td><td data-label="Inscrita por">${h(quien(i.inscritoPor))}</td><td data-label="Pagada por">${h(quien(p?.pagadorId))} · ${h(fecha(p!.fecha, true))}</td>
-        <td data-label="Importe">${h(eur(p!.importe))}</td><td data-label="Estado"><span class="estado-pagado">Confirmada</span></td></tr>`; }));
+        <td data-label="Importe">${h(eur(p!.importe))}</td><td data-label="Pago"><span class="estado-pagado">✓ Pagada</span>
+        <a class="mt-1 block whitespace-nowrap text-xs font-bold underline" href="${url('demo/justificante/?ins=' + i.id)}">Justificante</a></td></tr>`; }));
 
-    document.querySelector('#t-hist')!.innerHTML = tabla('cap-hist', 'Historial de torneos y clasificación', ['Torneo', 'Categoría', 'Pareja', 'Clasificación', 'Puntos', 'Inscrita por', 'Pagada por'],
+    document.querySelector('#t-hist')!.innerHTML = tabla('cap-hist', 'Historial de torneos y clasificación', ['Torneo', 'Categoría', 'Pareja', 'Clasificación', 'Puntos', 'Inscrita por', 'Pago'],
       historial.map((i) => { const t = torneo(i.torneoId)!; const p = pagoOk(i);
         const top = /Campe/.test(i.resultado?.ronda ?? '');
         return `<tr><th scope="row">${h(t.nombre)}<span class="block text-xs font-normal">${h(rangoFechas(t))}</span></th><td data-label="Categoría">${h(i.categoria)}</td><td data-label="Pareja">${h(pareja(i))}</td>
         <td data-label="Clasificación">${top ? '🏆 ' : ''}<strong>${h(i.resultado?.ronda ?? '—')}</strong></td><td data-label="Puntos">${h(i.resultado?.puntos ?? 0)}</td>
-        <td data-label="Inscrita por">${h(quien(i.inscritoPor))} · ${h(fecha(i.fecha))}</td><td data-label="Pagada por">${h(quien(p?.pagadorId))}</td></tr>`; }));
+        <td data-label="Inscrita por">${h(quien(i.inscritoPor))} · ${h(fecha(i.fecha))}</td><td data-label="Pago"><span class="estado-pagado">✓ Pagada</span><span class="block text-xs">por ${h(quien(p?.pagadorId))} · ${h(eur(p!.importe))}</span>
+        <a class="block text-xs font-bold underline" href="${url('demo/justificante/?ins=' + i.id)}">Justificante</a></td></tr>`; }));
 
     const ocupados = new Set(mias.map((i) => i.torneoId));
     const libres = TORNEOS.filter((t) => t.estado === 'abierto' && !ocupados.has(t.id));
@@ -128,7 +130,7 @@ import { JUGADORES } from '../../data/demo';
   if (tipo && ins) {
     const t = torneo(ins.torneoId)!;
     aviso.innerHTML = tipo === 'pagado'
-      ? `<p class="border-l-4 border-ok bg-green-50 p-4"><strong>Inscripción confirmada.</strong> ${h(nombre(ins.jugadores[0]))} y ${h(nombre(ins.jugadores[1]))} ya estáis en el ${h(t.nombre)}.</p>`
+      ? `<p class="border-l-4 border-ok bg-green-50 p-4"><strong>Inscripción pagada y confirmada.</strong> ${h(nombre(ins.jugadores[0]))} y ${h(nombre(ins.jugadores[1]))} ya estáis en el ${h(t.nombre)}. <a class="font-bold underline" href="${url('demo/justificante/?ins=' + ins.id)}">Ver e imprimir justificante</a></p>`
       : `<p class="border-l-4 border-amber-500 bg-amber-50 p-4"><strong>Solicitud enviada.</strong> Hemos avisado a ${h(nombre(ins.pagadorPrevisto))} para que pague. La pareja quedará inscrita cuando pague. Para probarlo, cambia «Ver como» a ${h(nombre(ins.pagadorPrevisto))}.</p>`;
     aviso.classList.remove('hidden');
     history.replaceState(null, '', location.pathname);

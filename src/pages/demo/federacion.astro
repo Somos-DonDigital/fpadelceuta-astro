@@ -27,6 +27,7 @@ import { TORNEOS } from '../../data/demo';
 <script>
   import { cargar, nombre, torneo, h, type Pago } from '../../scripts/demo-store';
   import { TORNEOS, eur, fecha, rangoFechas } from '../../data/demo';
+  import { url } from '../../lib/url';
 
   const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
   const fT = $<HTMLSelectElement>('#f-torneo'), fE = $<HTMLSelectElement>('#f-estado'), fO = $<HTMLSelectElement>('#f-orden'), fB = $<HTMLInputElement>('#f-buscar');
@@ -68,7 +69,8 @@ import { TORNEOS } from '../../data/demo';
           <td data-label="Pagado por"><strong>${h(nombre(p.pagadorId))}</strong></td><td data-label="Pareja">${h(i.jugadores.map(nombre).join(' / '))}</td>
           <td data-label="Inscrita por">${h(nombre(i.inscritoPor))}<span class="block text-xs">${h(fecha(i.fecha, true))}</span></td>
           <td data-label="Categoría">${h(i.categoria)}</td><td data-label="Importe">${h(eur(p.importe))}</td>
-          <td data-label="Estado"><span class="estado-${etiqueta[p.estado]}">${h(p.estado)}</span><span class="block font-mono text-xs">${h(p.respuesta)}${p.autorizacion ? ' · ' + h(p.autorizacion) : ''}</span></td></tr>`; }).join('');
+          <td data-label="Estado"><span class="estado-${etiqueta[p.estado]}">${p.estado === 'autorizado' ? '✓ Pagada' : h(p.estado)}</span><span class="block font-mono text-xs">${h(p.respuesta)}${p.autorizacion ? ' · ' + h(p.autorizacion) : ''}</span>
+          ${p.estado === 'autorizado' ? `<a class="block text-xs font-bold underline" href="${url('demo/justificante/?ins=' + i.id)}">Justificante</a>` : ''}</td></tr>`; }).join('');
       const totalVis = pagosT.filter((p) => p.estado === 'autorizado').reduce((s, p) => s + p.importe, 0);
       return `<section aria-labelledby="h-${t.id}" class="grid gap-4">
         <header class="flex flex-wrap items-end justify-between gap-3 border-b-2 border-fpc-700 pb-3">

@@ -87,7 +87,8 @@ import { COMERCIO } from '../../data/demo';
         pintarResultado(`<p class="text-sm font-bold uppercase text-ok">Operación autorizada</p>
           <h1 tabindex="-1" class="mt-1 text-2xl text-slate-900">¡Pago completado! La pareja ya está inscrita.</h1>
           <p class="mt-3 text-slate-700">${h(nombre(i.jugadores[0]))} y ${h(nombre(i.jugadores[1]))} · ${h(t.nombre)} · ${h(i.categoria)}</p>${comun}
-          <p class="mt-8"><a class="btn bg-[#0a3a6b] text-white" href="${url('demo/jugador/?aviso=pagado&ins=' + i.id)}">Volver al comercio →</a></p>`);
+          <p class="mt-8 flex flex-wrap gap-3"><a class="btn bg-[#0a3a6b] text-white" href="${url('demo/jugador/?aviso=pagado&ins=' + i.id)}">Volver al comercio →</a>
+          <a class="btn border border-slate-300 text-slate-800" href="${url('demo/justificante/?ins=' + i.id)}">Justificante de pago</a></p>`);
       } else {
         pintarResultado(`<p class="text-sm font-bold uppercase text-ko">${pago.estado === 'cancelado' ? 'Operación cancelada' : 'Operación denegada'}</p>
           <h1 tabindex="-1" class="mt-1 text-2xl text-slate-900">El pago no se ha completado</h1>
