@@ -73,7 +73,7 @@ const columnas = [
   <!-- Logotipo grande -->
   <div class="contenedor">
     <a class="pie-marca" href={url('')} aria-label={SITIO.nombre}>
-      <span class="pie-gigante" aria-hidden="true"><span class="block">Federación de Pádel</span><span class="block text-fpc-200">de Ceuta</span></span>
+      <img src={img('logo-oscuro.png')} alt="" width="1600" height="402" loading="lazy" decoding="async" class="pie-logo" />
     </a>
   </div>
 
@@ -101,7 +101,6 @@ const columnas = [
   <div class="border-t border-white/15">
     <div class="contenedor flex flex-col gap-3 py-6 text-sm text-fpc-200 sm:flex-row sm:items-center sm:justify-between">
       <div class="flex items-center gap-4">
-        <img src={img('logo-blanco.png')} alt="" width="800" height="201" loading="lazy" class="h-7 w-auto" />
         <span>© {anio} {SITIO.nombre}</span>
       </div>
       <span>Diseñada y desarrollada por <a class="pie-enlace" href="https://dondigital.es/" target="_blank" rel="noopener">DonDigital</a></span>
@@ -121,6 +120,6 @@ const columnas = [
   .pie-red { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.55rem 1rem; border-radius: 999px; border: 1px solid rgb(255 255 255 / 0.3); background: rgb(255 255 255 / 0.06); font-size: 0.9rem; font-weight: 600; transition: background-color 0.25s, border-color 0.25s; }
   .pie-red:hover { background: rgb(255 255 255 / 0.14); border-color: rgb(255 255 255 / 0.55); }
   .pie-marca { display: block; padding-block: 0 clamp(2rem, 4vw, 3rem); }
-  .pie-gigante { display: block; font-weight: 900; font-size: clamp(2rem, 9.8vw, 12.5rem); line-height: 0.92; letter-spacing: -0.045em; white-space: nowrap; }
+  .pie-logo { display: block; width: min(100%, 72rem); height: auto; background: transparent; }
   @media (prefers-reduced-motion: reduce) { .pie-enlace, .pie-red { transition: none; } }
 </style>
