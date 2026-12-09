@@ -9,7 +9,7 @@ import Base from '../../layouts/Base.astro';
   </section>
 </Base>
 <script>
-  import { api, aviso, h } from '../../scripts/api';
+  import { api, aviso, h, destinoTrasAcceso } from '../../scripts/api';
   import { url } from '../../lib/url';
 
   // El token viaja en el fragmento (#t=…): no llega a los registros del servidor ni a terceros.
@@ -17,6 +17,6 @@ import Base from '../../layouts/Base.astro';
   history.replaceState(null, '', location.pathname);
   const caja = document.querySelector<HTMLElement>('#aviso')!;
   api.post('acceso/verificar', { token })
-    .then(() => location.replace(url('jugador/')))
+    .then(() => location.replace(destinoTrasAcceso()))
     .catch((e) => aviso(caja, 'error', `${h(e.message)} <a class="font-bold underline" href="${url('acceso/')}">Pedir un enlace nuevo</a>`));
 </script>

@@ -1,4 +1,5 @@
 ---
+import SiguientePaso from '../../components/SiguientePaso.astro';
 import Base from '../../layouts/Base.astro';
 import { img, url } from '../../lib/url';
 ---
@@ -23,4 +24,5 @@ import { img, url } from '../../lib/url';
       </div>
     </div>
   </article>
+  <SiguientePaso titulo="¿Te apuntas al próximo torneo?" texto="Consulta los torneos con la inscripción abierta y apúntate con tu pareja." boton={{ texto: 'Ver inscripciones abiertas', href: 'inscripciones-abiertas/' }} secundario={{ texto: 'Fedérate', href: 'alta-nueva-licencia-federativa-de-jugador/' }} />
 </Base>

@@ -45,6 +45,15 @@ import Base from '../../layouts/Base.astro';
     <section class="py-10" aria-labelledby="h-nueva">
       <div class="contenedor">
         <h2 id="h-nueva" class="text-2xl">Inscribirme en un torneo</h2>
+        <div id="pasos" class="pasos mt-4" aria-label="Pasos de la inscripción">
+          <div class="pasos-barra" aria-hidden="true"><span id="pasos-progreso"></span></div>
+          <ol class="pasos-lista">
+            <li data-paso="1"><span class="pasos-num">1</span><span>Torneo y categoría</span></li>
+            <li data-paso="2"><span class="pasos-num">2</span><span>Tu pareja</span></li>
+            <li data-paso="3"><span class="pasos-num">3</span><span>Pago</span></li>
+          </ol>
+          <p id="pasos-estado" class="visually-hidden" aria-live="polite"></p>
+        </div>
         <form id="f-ins" class="marco mt-4 grid gap-5 p-6 md:grid-cols-2" novalidate>
           <div class="campo">
             <label for="i-torneo">Torneo</label>
@@ -65,7 +74,7 @@ import Base from '../../layouts/Base.astro';
           <div class="campo content-end">
             <label class="flex items-center gap-2 font-normal"><input id="i-paga" type="checkbox" class="size-4 accent-fpc-700 !min-h-0 !w-4" /> Paga mi pareja</label>
           </div>
-          <p class="md:col-span-2"><button class="btn-azul" type="submit">Crear solicitud</button></p>
+          <p class="md:col-span-2"><button class="btn-azul" type="submit">Crear solicitud y pasar al pago <span aria-hidden="true">→</span></button></p>
         </form>
         <p id="sin-abiertos" class="mt-4 text-sm" hidden>Ahora mismo no hay torneos con la inscripción abierta.</p>
       </div>
@@ -79,6 +88,20 @@ import Base from '../../layouts/Base.astro';
     </section>
   </div>
 </Base>
+<style>
+  .pasos { max-width: 40rem; }
+  .pasos-barra { height: 6px; border-radius: 999px; background: var(--color-fpc-100); overflow: hidden; }
+  .pasos-barra span { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--color-fpc-700); transition: width 0.5s cubic-bezier(0.33, 1, 0.68, 1); }
+  .pasos-lista { margin: 0.75rem 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; font-size: 0.875rem; }
+  .pasos-lista li { display: flex; align-items: center; gap: 0.5rem; color: rgb(22 85 153 / 0.6); }
+  .pasos-num { flex: none; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 999px; border: 2px solid currentColor; font-weight: 800; font-size: 0.8125rem; transition: background-color 0.3s, color 0.3s; }
+  .pasos-lista li.actual { color: var(--color-fpc-700); font-weight: 700; }
+  .pasos-lista li.hecho { color: var(--color-fpc-700); }
+  .pasos-lista li.hecho .pasos-num { background: var(--color-fpc-700); border-color: var(--color-fpc-700); color: #fff; }
+  .resaltado { animation: resalta 1.6s ease-out; }
+  @keyframes resalta { 0%, 30% { box-shadow: 0 0 0 4px var(--color-lima); } 100% { box-shadow: 0 0 0 0 transparent; } }
+  @media (prefers-reduced-motion: reduce) { .pasos-barra span, .pasos-num { transition: none; } .resaltado { animation: none; } }
+</style>
 <script>
   import { api, exigirSesion, salir, irAlTpv, aviso, h, eur, fecha, rango, chip, tabla, ESTADO_INS, ESTADO_PAGO } from '../../scripts/api';
   import type { PanelJugador, Yo, FormTpv } from '../../scripts/tipos';
@@ -139,17 +162,40 @@ import Base from '../../layouts/Base.astro';
     const ocupados = new Set(inscripciones.filter((i) => i.estado !== 'cancelada').map((i) => i.torneo_id));
     const libres = abiertos.filter((t) => !ocupados.has(t.id));
     $('#f-ins').hidden = !libres.length;
+    $('#pasos').hidden = !libres.length;
     $('#sin-abiertos').hidden = !!libres.length;
     const sel = $<HTMLSelectElement>('#i-torneo');
     sel.innerHTML = libres.map((t) => `<option value="${t.id}">${h(t.nombre)} · ${h(eur(t.precio_cent))}/pareja · cierra ${h(fecha(t.cierre))}</option>`).join('');
     const pedido = new URLSearchParams(location.search).get('inscribir');
-    if (pedido && libres.some((t) => String(t.id) === pedido)) { sel.value = pedido; $('#h-nueva').scrollIntoView(); }
     pintarCategorias();
+    if (pedido && libres.some((t) => String(t.id) === pedido)) {
+      sel.value = pedido;
+      pintarCategorias();
+      history.replaceState(null, '', location.pathname);
+      $('#h-nueva').scrollIntoView({ block: 'start' });
+      $('#f-ins').classList.add('resaltado');
+      $<HTMLSelectElement>('#i-cat').focus({ preventScroll: true });
+    }
+  }
+
+  /** Pasos: 1 torneo y categoría elegidos · 2 pareja comprobada · 3 pago (solicitud creada). */
+  function pintarPasos(pago = false) {
+    const p1 = !!$<HTMLSelectElement>('#i-torneo').value && !!$<HTMLSelectElement>('#i-cat').value;
+    const hechos = pago ? 3 : p1 ? (companeroId ? 2 : 1) : 0;
+    document.querySelectorAll<HTMLElement>('[data-paso]').forEach((li) => {
+      const n = Number(li.dataset.paso);
+      li.classList.toggle('hecho', n <= hechos);
+      li.classList.toggle('actual', n === Math.min(hechos + 1, 3) && !pago);
+      if (n === Math.min(hechos + 1, 3) && !pago) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+    });
+    $('#pasos-progreso').style.width = `${Math.max(8, (hechos / 3) * 100)}%`;
+    $('#pasos-estado').textContent = pago ? 'Solicitud creada: falta el pago.' : `Paso ${Math.min(hechos + 1, 3)} de 3`;
   }
 
   function pintarCategorias() {
     const t = datos.abiertos.find((x) => String(x.id) === $<HTMLSelectElement>('#i-torneo').value);
     $<HTMLSelectElement>('#i-cat').innerHTML = (t?.categorias ?? []).map((c) => `<option>${h(c)}</option>`).join('');
+    pintarPasos();
   }
 
   async function buscarCompanero() {
@@ -160,6 +206,7 @@ import Base from '../../layouts/Base.astro';
       const c = await api.post<{ id: number; nombre: string }>('jugador/companero', { dni });
       companeroId = c.id;
       p.innerHTML = `Pareja: <strong>${h(c.nombre)}</strong>`;
+      pintarPasos();
     } catch (e) {
       p.innerHTML = `<span class="text-ko">${h((e as Error).message)}</span>`;
     }
@@ -167,7 +214,8 @@ import Base from '../../layouts/Base.astro';
 
   $('#i-torneo').addEventListener('change', pintarCategorias);
   $('#b-buscar').addEventListener('click', buscarCompanero);
-  $('#i-dni').addEventListener('input', () => { companeroId = 0; $('#i-companero').textContent = 'Pulsa «Buscar» para comprobarlo.'; });
+  $('#i-dni').addEventListener('input', () => { companeroId = 0; $('#i-companero').textContent = 'Pulsa «Buscar» para comprobarlo.'; pintarPasos(); });
+  $('#i-cat').addEventListener('change', () => pintarPasos());
   $('#f-ins').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!companeroId) await buscarCompanero();
@@ -182,7 +230,12 @@ import Base from '../../layouts/Base.astro';
       $<HTMLFormElement>('#f-ins').reset();
       companeroId = 0;
       await cargar();
-      aviso(caja, 'ok', '<strong>Solicitud creada.</strong> Queda pendiente de pago: la plaza se confirma cuando paguéis.');
+      pintarPasos(true);
+      aviso(caja, 'ok', '<strong>Solicitud creada.</strong> Último paso: el pago. La plaza se confirma cuando paguéis.');
+      // Lleva al pago pendiente y lo resalta.
+      const pend = document.querySelector<HTMLElement>('#pendientes > li');
+      $('#h-pend').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      pend?.classList.remove('resaltado'); void pend?.offsetWidth; pend?.classList.add('resaltado');
     } catch (err) {
       aviso(caja, 'error', h((err as Error).message));
     }

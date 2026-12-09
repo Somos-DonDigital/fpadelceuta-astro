@@ -52,7 +52,7 @@ const esPages = import.meta.env.BASE_URL !== '/';
   <body class="flex min-h-dvh flex-col">
     <a href="#contenido" class="visually-hidden z-50 rounded bg-lima px-4 py-2 font-semibold text-fpc-950 focus:fixed focus:left-4 focus:top-4">Ir al contenido</a>
     <Cabecera />
-    <main id="contenido" class="flex-1">
+    <main id="contenido" class="flex-1" data-auto-anim={privada ? undefined : true}>
       <slot />
     </main>
     <Pie />

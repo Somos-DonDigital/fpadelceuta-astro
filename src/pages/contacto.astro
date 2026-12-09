@@ -1,4 +1,5 @@
 ---
+import SiguientePaso from '../components/SiguientePaso.astro';
 import Base from '../layouts/Base.astro';
 import Encabezado from '../components/Encabezado.astro';
 ---
@@ -22,6 +23,7 @@ import Encabezado from '../components/Encabezado.astro';
       </form>
     </div>
   </section>
+  <SiguientePaso titulo="¿Buscas un torneo?" texto="Consulta los torneos con la inscripción abierta y apúntate con tu pareja." boton={{ texto: 'Ver inscripciones abiertas', href: 'inscripciones-abiertas/' }} />
 </Base>
 <script>
   import { activarValidacion } from '../scripts/validacion';

@@ -4,6 +4,8 @@ import AnuncioTorneos from '../components/AnuncioTorneos.astro';
 import GaleriaTorneos from '../components/GaleriaTorneos.astro';
 import Patrocinadores from '../components/Patrocinadores.astro';
 import { TORNEOS_PASADOS } from '../data/sitio';
+import { ALBUMES } from '../lib/albumes';
+import SiguientePaso from '../components/SiguientePaso.astro';
 import { img, url } from '../lib/url';
 
 const VIDEO = 'https://customer-iwcqzcjajc9h6jae.cloudflarestream.com/4f9d7c972dc76d616f4b83e5af47e1bd/downloads/default.mp4';
@@ -12,6 +14,13 @@ const accesos = [
   { titulo: 'Inscripciones abiertas', img: 'acceso-inscripciones.webp', href: 'inscripciones-abiertas/' },
   { titulo: 'Torneos', img: 'acceso-torneos.webp', href: 'campeonatos-torneos-padel-ceuta/#finalizados' },
 ];
+const principales = [
+  { titulo: 'Inscribirme en un torneo', texto: 'Por parejas y con pago con tarjeta', href: 'inscripciones-abiertas/', icono: 'M8 2v4M16 2v4M3.5 9.5h17M5 4h14a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5v-13A1.5 1.5 0 0 1 5 4Zm4 10 2 2 4-4' },
+  { titulo: 'Federarme', texto: 'Licencia federativa de jugador', href: 'alta-nueva-licencia-federativa-de-jugador/', icono: 'M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6l-8-3Zm-3.5 9 2.5 2.5L15.5 10' },
+  { titulo: 'Resultados y fotos', texto: 'Rankings, torneos y galería', href: 'galeria-fotografica/', icono: 'M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5v-11ZM4 15l4.5-4.5 4 4 2.5-2.5L20 17M15.5 9.5h.01' },
+];
+const albumes = Object.values(ALBUMES);
+const totalFotos = albumes.reduce((n, a) => n + a.fotos.length, 0);
 const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-de-la-federacion-de-padel-de-ceuta/');
 ---
 <Base lcp="hero.avif">
@@ -20,10 +29,29 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
     <img src={img('hero.avif')} alt="" width="1600" height="1067" fetchpriority="high" decoding="async" class="absolute inset-0 -z-20 size-full object-cover" />
     <video class="hero-video absolute inset-0 -z-10 size-full object-cover" muted loop playsinline preload="none" poster={img('hero.avif')} data-src={VIDEO} aria-hidden="true"></video>
     <div class="absolute inset-0 -z-10 bg-gradient-to-t from-fpc-950/80 via-fpc-700/40 to-fpc-700/20"></div>
-    <div class="contenedor flex min-h-[min(80dvh,46rem)] flex-wrap items-end justify-between gap-6 py-12" data-anim-hero>
+    <div class="contenedor flex min-h-[min(80dvh,46rem)] flex-col justify-end gap-8 pb-10 pt-24" data-anim-hero>
       <h1 class="text-5xl leading-[1.02] text-[#fafafa] drop-shadow-sm sm:text-6xl lg:text-7xl">Federación<br />de padel de Ceuta</h1>
-      <a class="btn bg-fpc-700 text-white hover:bg-fpc-950" href={url('alta-nueva-licencia-federativa-de-jugador/')}>Fedérate <span aria-hidden="true">⟶</span></a>
+      <ul class="accesos-hero grid gap-3 md:grid-cols-3" aria-label="¿Qué quieres hacer?">
+        {principales.map((a, i) => (
+          <li>
+            <a href={url(a.href)} class:list={['acceso-hero', i === 0 && 'acceso-hero--lima']}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={a.icono} /></svg>
+              <span class="grow"><strong class="block text-lg leading-tight">{a.titulo}</strong><span class="block text-sm opacity-80">{a.texto}</span></span>
+              <span class="acceso-flecha" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
+  </section>
+
+  <!-- Cifras -->
+  <section class="border-b border-fpc-100 bg-white" aria-label="La Federación en cifras">
+    <ul class="contenedor grid grid-cols-1 gap-6 py-8 text-center sm:grid-cols-3" data-anim-grupo>
+      <li><p class="cifra"><span data-contar={albumes.length}>{albumes.length}</span></p><p class="text-sm">torneos y eventos con galería</p></li>
+      <li><p class="cifra"><span data-contar={totalFotos}>{totalFotos.toLocaleString('es-ES')}</span></p><p class="text-sm">fotos de nuestras competiciones</p></li>
+      <li><p class="cifra">100 %</p><p class="text-sm">inscripción y pago online</p></li>
+    </ul>
   </section>
 
   <!-- Galería de torneos -->
@@ -64,7 +92,7 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
     <ul class="contenedor grid gap-6 md:grid-cols-3" data-anim-grupo>
       {accesos.map((a) => (
         <li>
-          <a href={url(a.href)} class="group flex h-full flex-col bg-fpc-50 transition-shadow hover:shadow-lg">
+          <a href={url(a.href)} class="tarjeta-eleva group flex h-full flex-col bg-fpc-50">
             <span class="block overflow-hidden border-b-4 border-fpc-700"><img src={img(a.img)} alt="" width="600" height="560" loading="lazy" decoding="async" class="aspect-[4/3] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" /></span>
             <span class="block p-4">
               <h3 class="text-lg">{a.titulo}</h3>
@@ -91,7 +119,24 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
       </article>
     </div>
   </section>
+
+  <SiguientePaso titulo="¿Juegas el próximo torneo?" texto="Mira qué torneos tienen la inscripción abierta y apúntate con tu pareja en un par de minutos."
+    boton={{ texto: 'Ver inscripciones abiertas', href: 'inscripciones-abiertas/' }} secundario={{ texto: 'Fedérate', href: 'alta-nueva-licencia-federativa-de-jugador/' }} />
 </Base>
+
+<style>
+  .acceso-hero { display: flex; align-items: center; gap: 0.9rem; height: 100%; padding: 1rem 1.25rem; border-radius: 1.25rem; background: rgb(255 255 255 / 0.12); border: 1px solid rgb(255 255 255 / 0.28); color: #fff; backdrop-filter: blur(8px); transition: background-color 0.25s, transform 0.3s cubic-bezier(0.33, 1, 0.68, 1), border-color 0.25s; }
+  .acceso-hero:hover { background: rgb(255 255 255 / 0.2); border-color: rgb(255 255 255 / 0.5); transform: translateY(-3px); }
+  .acceso-hero svg { flex: none; width: 2.25rem; height: 2.25rem; }
+  .acceso-hero--lima { background: var(--color-lima); border-color: var(--color-lima); color: var(--color-fpc-950); backdrop-filter: none; }
+  .acceso-hero--lima:hover { background: var(--color-lima-600); border-color: var(--color-lima-600); }
+  .acceso-flecha { flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 999px; background: rgb(255 255 255 / 0.18); transition: transform 0.25s; }
+  .acceso-hero--lima .acceso-flecha { background: var(--color-fpc-950); color: #fff; }
+  .acceso-hero:hover .acceso-flecha { transform: translateX(3px); }
+  .acceso-hero:focus-visible { outline: 3px solid var(--color-lima); outline-offset: 3px; }
+  .cifra { color: var(--color-fpc-700); font-weight: 900; font-size: clamp(2.25rem, 4vw, 3rem); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { .acceso-hero, .acceso-flecha { transition: none; } .acceso-hero:hover { transform: none; } }
+</style>
 
 <script>
   // Carga el vídeo del hero solo si el usuario no pide menos movimiento y no ahorra datos.

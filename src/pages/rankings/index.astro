@@ -1,4 +1,5 @@
 ---
+import SiguientePaso from '../../components/SiguientePaso.astro';
 import Base from '../../layouts/Base.astro';
 import { img, url } from '../../lib/url';
 const tarjetas = [
@@ -37,4 +38,5 @@ const tarjetas = [
       </div>
     </div>
   </section>
+  <SiguientePaso titulo="Sube en el ranking" texto="Cada torneo de la Federación cuenta. Mira cuáles tienen la inscripción abierta." boton={{ texto: 'Ver inscripciones abiertas', href: 'inscripciones-abiertas/' }} secundario={{ texto: 'Fedérate', href: 'alta-nueva-licencia-federativa-de-jugador/' }} />
 </Base>

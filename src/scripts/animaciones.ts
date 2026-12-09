@@ -4,6 +4,8 @@
 //   data-anim="escala"       → aparece con un leve zoom (imágenes)
 //   data-anim-grupo          → sus hijos directos aparecen uno detrás de otro
 //   data-anim-hero           → entrada del titular de portada
+//   data-contar="n"          → la cifra cuenta desde 0 hasta n al aparecer
+//   main[data-auto-anim]     → en las páginas públicas, cada bloque sin animación propia aparece al bajar
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -27,6 +29,24 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
 
   gsap.utils.toArray<HTMLElement>('[data-anim-grupo]').forEach((g) => {
     gsap.from(g.children, { y: 28, autoAlpha: 0, stagger: 0.08, duration: 0.7, scrollTrigger: { trigger: g, start: 'top 88%', once: true } });
+  });
+
+  // Mismo efecto en todas las páginas públicas: los bloques sin animación propia aparecen al bajar.
+  const auto = gsap.utils.toArray<HTMLElement>('main[data-auto-anim] > section > .contenedor')
+    .filter((el) => !el.matches('[data-anim],[data-anim-grupo],[data-anim-hero]') && !el.querySelector('[data-anim],[data-anim-grupo],[data-anim-hero]') && el.getBoundingClientRect().top > innerHeight * 0.9);
+  auto.forEach((el) => {
+    gsap.from(el, { y: 28, autoAlpha: 0, duration: 0.7, scrollTrigger: { trigger: el, start: 'top 90%', once: true } });
+  });
+
+  // Cifras que cuentan hasta su valor.
+  gsap.utils.toArray<HTMLElement>('[data-contar]').forEach((el) => {
+    const fin = Number(el.dataset.contar) || 0;
+    const o = { n: 0 };
+    gsap.to(o, {
+      n: fin, duration: 1.6, ease: 'power2.out',
+      scrollTrigger: { trigger: el, start: 'top 92%', once: true },
+      onUpdate: () => { el.textContent = Math.round(o.n).toLocaleString('es-ES'); },
+    });
   });
 
   // Las imágenes diferidas cambian la altura de la página: recalcula los puntos de disparo.

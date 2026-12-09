@@ -26,6 +26,10 @@ export const api = {
 /** Si la sesión no vale, manda a la página de acceso. */
 export function exigirSesion(e: unknown, destino: 'jugador' | 'admin' = 'jugador'): never {
   if (e instanceof ErrorApi && e.estado === 401) {
+    // Recuerda a dónde iba (p. ej. «Inscribirme» en un torneo concreto) para volver tras entrar.
+    if (destino === 'jugador') {
+      try { localStorage.setItem('fpc-volver', JSON.stringify({ a: location.pathname + location.search, t: Date.now() })); } catch {}
+    }
     location.href = url(destino === 'admin' ? 'admin/acceso/' : 'acceso/');
   }
   throw e;
@@ -106,4 +110,14 @@ export function aviso(el: HTMLElement, tipo: 'ok' | 'error' | 'info', html: stri
     el.hidden = true;
   }
   return notificar(tipo, html);
+}
+
+/** Página a la que volver tras entrar con el enlace mágico (solo dentro del área de jugador y durante 1 h). */
+export function destinoTrasAcceso(): string {
+  try {
+    const v = JSON.parse(localStorage.getItem('fpc-volver') ?? 'null');
+    localStorage.removeItem('fpc-volver');
+    if (v && Date.now() - v.t < 3600_000 && typeof v.a === 'string' && v.a.startsWith(url('jugador/'))) return v.a;
+  } catch {}
+  return url('jugador/');
 }

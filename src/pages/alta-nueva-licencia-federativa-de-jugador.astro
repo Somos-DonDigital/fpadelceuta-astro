@@ -1,4 +1,5 @@
 ---
+import SiguientePaso from '../components/SiguientePaso.astro';
 import Base from '../layouts/Base.astro';
 import Encabezado from '../components/Encabezado.astro';
 import IframeFep from '../components/IframeFep.astro';
@@ -13,4 +14,5 @@ import { SITIO } from '../data/sitio';
       <IframeFep src={SITIO.licenciaFEP} titulo="Formulario de solicitud de licencia de la Federación Española de Pádel" alto="1500px" respaldo="Si el formulario no se muestra correctamente, puedes rellenarlo en la" />
     </div>
   </section>
+  <SiguientePaso titulo="Con tu licencia, ya puedes competir" texto="Cuando tengas la licencia, entra en tu área con tu correo e inscríbete por parejas en los torneos abiertos." boton={{ texto: 'Ver inscripciones abiertas', href: 'inscripciones-abiertas/' }} secundario={{ texto: 'Entrar en mi área', href: 'jugador/' }} />
 </Base>
