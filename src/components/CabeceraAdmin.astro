@@ -19,6 +19,6 @@ const { titulo, antetitulo = 'Administración' } = Astro.props;
   </div>
 </section>
 <script>
-  import { salir } from '../scripts/api';
-  document.querySelector('[data-salir]')?.addEventListener('click', salir);
+  import { salirGestion } from '../scripts/api';
+  document.querySelector('[data-salir]')?.addEventListener('click', salirGestion);
 </script>

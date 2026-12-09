@@ -26,7 +26,7 @@ final class Redsys
     /** Campos del formulario que el navegador envía a Redsys. */
     public static function formulario(string $pedido, int $importeCent, string $descripcion, string $titular): array
     {
-        $base = rtrim((string) Config::get('url_sitio'), '/');
+        $base = Config::url('web');
         $params = [
             'DS_MERCHANT_AMOUNT'             => (string) $importeCent,
             'DS_MERCHANT_ORDER'              => $pedido,

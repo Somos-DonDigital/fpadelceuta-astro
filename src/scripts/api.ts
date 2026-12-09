@@ -26,7 +26,7 @@ export const api = {
 /** Si la sesión no vale, manda a la página de acceso. */
 export function exigirSesion(e: unknown, destino: 'jugador' | 'admin' = 'jugador'): never {
   if (e instanceof ErrorApi && e.estado === 401) {
-    location.href = url(destino === 'admin' ? 'acceso/?admin' : 'acceso/');
+    location.href = url(destino === 'admin' ? 'admin/acceso/' : 'acceso/');
   }
   throw e;
 }
@@ -34,6 +34,12 @@ export function exigirSesion(e: unknown, destino: 'jugador' | 'admin' = 'jugador
 export async function salir() {
   await api.post('acceso/salir').catch(() => {});
   location.href = url('');
+}
+
+/** Cierra la sesión de administración (gestion.fpadelceuta.com) y vuelve a su página de acceso. */
+export async function salirGestion() {
+  await api.post('gestion/salir').catch(() => {});
+  location.href = url('admin/acceso/');
 }
 
 /** Envía al navegador a la pasarela de Redsys con el formulario firmado por el servidor. */

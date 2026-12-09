@@ -15,7 +15,8 @@ final class Guardia
         if (in_array($p->metodo, ['GET', 'HEAD', 'OPTIONS'], true)) {
             return;
         }
-        $esperado = rtrim((string) Config::get('url_sitio'), '/');
+        // Cada zona (web y gestión) solo acepta peticiones de su propio dominio.
+        $esperado = Config::url(Config::zonaActual());
         $origen = $_SERVER['HTTP_ORIGIN'] ?? '';
         if ($origen !== $esperado) {
             throw new ErrorHttp(403, 'Origen no permitido');
@@ -25,8 +26,17 @@ final class Guardia
         }
     }
 
+    /** La API de cada panel solo responde en su subdominio. */
+    public static function zona(string $zona): void
+    {
+        if (Config::zonaActual() !== $zona) {
+            throw new ErrorHttp(404, 'No encontrado');
+        }
+    }
+
     public static function sesion(): Sesion
     {
+        self::zona('web');
         return Sesion::actual() ?? throw new ErrorHttp(401, 'Tu sesión ha caducado. Vuelve a entrar.');
     }
 
@@ -45,12 +55,9 @@ final class Guardia
         return $j;
     }
 
-    public static function admin(): Sesion
+    public static function admin(): SesionAdmin
     {
-        $s = self::sesion();
-        if (!$s->esAdmin) {
-            throw new ErrorHttp(403, 'Solo para administración.');
-        }
-        return $s;
+        self::zona('gestion');
+        return SesionAdmin::actual() ?? throw new ErrorHttp(401, 'Tu sesión ha caducado. Vuelve a entrar.');
     }
 }

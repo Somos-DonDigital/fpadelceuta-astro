@@ -1,0 +1,46 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base titulo="Acceso de gestión" privada>
+  <section class="bg-fpc-700 text-white">
+    <div class="contenedor py-10">
+      <p id="antetitulo" class="antetitulo text-lima">Gestión · Federación de Pádel de Ceuta</p>
+      <h1 class="text-4xl text-white sm:text-5xl">Acceso de administración</h1>
+      <p class="mt-2 max-w-2xl text-fpc-100">Sin contraseñas: te enviamos un enlace a tu correo de administración. Vale 15 minutos y solo se puede usar una vez.</p>
+    </div>
+  </section>
+  <section class="py-12">
+    <div class="contenedor max-w-xl">
+      <form id="f-acceso" class="marco grid gap-5 p-6" novalidate>
+        <div class="campo">
+          <label for="email">Correo electrónico</label>
+          <input id="email" name="email" type="email" required autocomplete="email" inputmode="email" enterkeyhint="send" />
+          <p class="pista">Solo los correos dados de alta como administración reciben el enlace.</p>
+        </div>
+        <button class="btn-azul justify-self-start" type="submit">Enviarme el enlace</button>
+        <div id="aviso" hidden tabindex="-1" role="status"></div>
+      </form>
+    </div>
+  </section>
+</Base>
+<script>
+  import { api, aviso, h } from '../../scripts/api';
+
+  const form = document.querySelector<HTMLFormElement>('#f-acceso')!;
+  const caja = document.querySelector<HTMLElement>('#aviso')!;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = (form.email as HTMLInputElement).value.trim();
+    if (!form.checkValidity()) { aviso(caja, 'error', 'Escribe un correo válido.'); return; }
+    const b = form.querySelector('button')!;
+    b.disabled = true;
+    try {
+      const r = await api.post<{ mensaje: string }>('gestion/acceso', { email });
+      aviso(caja, 'ok', h(r.mensaje));
+    } catch (err) {
+      aviso(caja, 'error', h((err as Error).message));
+    } finally {
+      setTimeout(() => (b.disabled = false), 5000);
+    }
+  });
+</script>

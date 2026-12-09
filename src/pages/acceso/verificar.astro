@@ -16,7 +16,7 @@ import Base from '../../layouts/Base.astro';
   const token = new URLSearchParams(location.hash.slice(1)).get('t') ?? '';
   history.replaceState(null, '', location.pathname);
   const caja = document.querySelector<HTMLElement>('#aviso')!;
-  api.post<{ destino: 'jugador' | 'admin' }>('acceso/verificar', { token })
-    .then((r) => location.replace(url(r.destino === 'admin' ? 'admin/' : 'jugador/')))
+  api.post('acceso/verificar', { token })
+    .then(() => location.replace(url('jugador/')))
     .catch((e) => aviso(caja, 'error', `${h(e.message)} <a class="font-bold underline" href="${url('acceso/')}">Pedir un enlace nuevo</a>`));
 </script>

@@ -5,34 +5,32 @@ namespace Fpc\Controladores;
 
 use Fpc\{Auditoria, Config, Correo, Db, ErrorHttp, Formato, Guardia, Limite, Peticion, Respuesta, Sesion};
 
-/** Acceso sin contraseña: enlace mágico de un solo uso enviado al correo de la ficha. */
+/** Acceso de JUGADORES sin contraseña (fpadelceuta.com/acceso/): enlace mágico de un solo uso al correo de la ficha. */
 final class Acceso
 {
     private const MENSAJE = 'Si ese correo está registrado, te hemos enviado un enlace para entrar. Revisa también la carpeta de spam.';
 
     public static function solicitar(Peticion $p): never
     {
+        Guardia::zona('web');
         $email = Formato::email($p->texto('email', 190));
-        $destino = $p->texto('destino', 10) === 'admin' ? 'admin' : 'jugador';
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             throw new ErrorHttp(422, 'Escribe un correo válido.');
         }
         Limite::comprobar('enlace-ip', Peticion::ip(), 10, 900);
         Limite::comprobar('enlace-email', $email, 3, 900);
 
-        $valido = $destino === 'admin'
-            ? Config::esAdmin($email)
-            : (bool) Db::valor('SELECT 1 FROM jugadores WHERE email = ? AND activo = 1 LIMIT 1', [$email]);
+        $valido = (bool) Db::valor('SELECT 1 FROM jugadores WHERE email = ? AND activo = 1 LIMIT 1', [$email]);
 
         // Misma respuesta exista o no, para no revelar quién está registrado.
         if ($valido) {
             $token = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
             Db::ejecutar(
-                'INSERT INTO accesos_enlace (email, token_hash, destino, expira_en, ip) VALUES (?, ?, ?, ?, ?)',
-                [$email, hash('sha256', $token), $destino, gmdate('Y-m-d H:i:s', time() + Config::ENLACE_MINUTOS * 60), Peticion::ip()],
+                'INSERT INTO accesos_enlace (email, token_hash, expira_en, ip) VALUES (?, ?, ?, ?)',
+                [$email, hash('sha256', $token), gmdate('Y-m-d H:i:s', time() + Config::ENLACE_MINUTOS * 60), Peticion::ip()],
             );
-            $enlace = rtrim((string) Config::get('url_sitio'), '/') . '/acceso/verificar/#t=' . $token;
-            if (!Correo::enlaceAcceso($email, $enlace, $destino === 'admin')) {
+            $enlace = Config::url('web') . '/acceso/verificar/#t=' . $token;
+            if (!Correo::enlaceAcceso($email, $enlace, false)) {
                 error_log("[acceso] No se pudo enviar el enlace a {$email}");
             }
         }
@@ -41,6 +39,7 @@ final class Acceso
 
     public static function verificar(Peticion $p): never
     {
+        Guardia::zona('web');
         Limite::comprobar('verificar-ip', Peticion::ip(), 20, 900);
         $token = $p->texto('token', 100);
         if (!preg_match('/^[A-Za-z0-9_-]{43}$/', $token)) {
@@ -58,15 +57,14 @@ final class Acceso
             // Un enlace nuevo invalida los anteriores pendientes del mismo correo.
             Db::ejecutar('UPDATE accesos_enlace SET usado_en = UTC_TIMESTAMP() WHERE email = ? AND usado_en IS NULL', [$a['email']]);
 
-            $esAdmin = $a['destino'] === 'admin' && Config::esAdmin($a['email']);
             $fichas = Db::todos('SELECT id FROM jugadores WHERE email = ? AND activo = 1 ORDER BY id', [$a['email']]);
-            if (!$esAdmin && !$fichas) {
+            if (!$fichas) {
                 throw new ErrorHttp(403, 'Este correo ya no tiene una ficha activa.');
             }
-            return Sesion::crear($a['email'], count($fichas) === 1 ? (int) $fichas[0]['id'] : null, $esAdmin);
+            return Sesion::crear($a['email'], count($fichas) === 1 ? (int) $fichas[0]['id'] : null);
         });
-        Auditoria::anotar($sesion->email, $sesion->esAdmin ? 'acceso_admin' : 'acceso_jugador');
-        Respuesta::json(['destino' => $sesion->esAdmin ? 'admin' : 'jugador']);
+        Auditoria::anotar($sesion->email, 'acceso_jugador');
+        Respuesta::json(['destino' => 'jugador']);
     }
 
     public static function yo(Peticion $p): never
@@ -78,7 +76,6 @@ final class Acceso
         );
         Respuesta::json([
             'email'      => $s->email,
-            'admin'      => $s->esAdmin,
             'jugador_id' => $s->jugadorId,
             'fichas'     => $fichas,
         ]);

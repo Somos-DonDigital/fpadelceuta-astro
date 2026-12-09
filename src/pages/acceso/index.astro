@@ -26,11 +26,6 @@ import Base from '../../layouts/Base.astro';
 <script>
   import { api, aviso, h } from '../../scripts/api';
 
-  const admin = new URLSearchParams(location.search).has('admin');
-  if (admin) {
-    document.querySelector('#antetitulo')!.textContent = 'Administración';
-    document.title = 'Acceso de administración - Federación de Pádel de Ceuta';
-  }
   const form = document.querySelector<HTMLFormElement>('#f-acceso')!;
   const caja = document.querySelector<HTMLElement>('#aviso')!;
   form.addEventListener('submit', async (e) => {
@@ -40,7 +35,7 @@ import Base from '../../layouts/Base.astro';
     const b = form.querySelector('button')!;
     b.disabled = true;
     try {
-      const r = await api.post<{ mensaje: string }>('acceso', { email, destino: admin ? 'admin' : 'jugador' });
+      const r = await api.post<{ mensaje: string }>('acceso', { email });
       aviso(caja, 'ok', h(r.mensaje));
     } catch (err) {
       aviso(caja, 'error', h((err as Error).message));

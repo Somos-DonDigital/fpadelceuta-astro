@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Fpc;
 
 /**
+ * Sesiones de JUGADORES (las de administración van aparte, en SesionAdmin y sus propias tablas).
  * Sesiones propias en BBDD. La cookie es __Host- (solo HTTPS, sin dominio, ruta /),
  * HttpOnly y SameSite=Strict; en la tabla solo se guarda su hash.
  */
@@ -15,17 +16,16 @@ final class Sesion
         public readonly string $idHash,
         public readonly string $email,
         public ?int $jugadorId,
-        public readonly bool $esAdmin,
     ) {}
 
-    public static function crear(string $email, ?int $jugadorId, bool $esAdmin): self
+    public static function crear(string $email, ?int $jugadorId): self
     {
         $token = bin2hex(random_bytes(32));
         $hash = hash('sha256', $token);
-        $segundos = $esAdmin ? Config::SESION_HORAS_ADMIN * 3600 : Config::SESION_DIAS_JUGADOR * 86400;
+        $segundos = Config::SESION_DIAS_JUGADOR * 86400;
         Db::ejecutar(
-            'INSERT INTO sesiones (id_hash, email, jugador_id, es_admin, expira_en, ip, agente) VALUES (?, ?, ?, ?, ?, ?, ?)',
-            [$hash, $email, $jugadorId, $esAdmin ? 1 : 0, gmdate('Y-m-d H:i:s', time() + $segundos), Peticion::ip(), mb_substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 255)],
+            'INSERT INTO sesiones (id_hash, email, jugador_id, expira_en, ip, agente) VALUES (?, ?, ?, ?, ?, ?)',
+            [$hash, $email, $jugadorId, gmdate('Y-m-d H:i:s', time() + $segundos), Peticion::ip(), mb_substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 255)],
         );
         setcookie(self::COOKIE, $token, [
             'expires'  => time() + $segundos,
@@ -34,7 +34,7 @@ final class Sesion
             'httponly' => true,
             'samesite' => 'Strict',
         ]);
-        return new self($hash, $email, $jugadorId, $esAdmin);
+        return new self($hash, $email, $jugadorId);
     }
 
     public static function actual(): ?self
@@ -48,16 +48,10 @@ final class Sesion
         if (!$f) {
             return null;
         }
-        // El rol de admin se vuelve a comprobar contra la lista fija en cada petición.
-        $esAdmin = (bool) $f['es_admin'] && Config::esAdmin($f['email']);
-        if ((bool) $f['es_admin'] && !$esAdmin) {
-            self::cerrarHash($hash);
-            return null;
-        }
         if (strtotime($f['visto_en'] . ' UTC') < time() - 300) {
             Db::ejecutar('UPDATE sesiones SET visto_en = UTC_TIMESTAMP() WHERE id_hash = ?', [$hash]);
         }
-        return new self($hash, $f['email'], $f['jugador_id'] !== null ? (int) $f['jugador_id'] : null, $esAdmin);
+        return new self($hash, $f['email'], $f['jugador_id'] !== null ? (int) $f['jugador_id'] : null);
     }
 
     public function elegirJugador(int $jugadorId): void
@@ -82,5 +76,6 @@ final class Sesion
         Db::ejecutar('DELETE FROM sesiones WHERE expira_en < UTC_TIMESTAMP()');
         Db::ejecutar('DELETE FROM accesos_enlace WHERE expira_en < UTC_TIMESTAMP() - INTERVAL 1 DAY');
         Db::ejecutar('DELETE FROM limites WHERE ventana < UTC_TIMESTAMP() - INTERVAL 1 DAY');
+        SesionAdmin::limpiarCaducadas();
     }
 }

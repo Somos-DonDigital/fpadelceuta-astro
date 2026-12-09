@@ -5,15 +5,6 @@ namespace Fpc;
 
 final class Config
 {
-    /**
-     * Únicos administradores de la plataforma. Se comprueba en cada petición,
-     * así que quitar a alguien de aquí le corta el acceso al momento.
-     */
-    public const ADMINS = [
-        'presidencia@fpadelceuta.com',
-        'soporte@dondigital.es',
-    ];
-
     /** Minutos que vale un enlace mágico. */
     public const ENLACE_MINUTOS = 15;
     /** Días que dura una sesión sin actividad. */
@@ -39,8 +30,23 @@ final class Config
         return $v;
     }
 
-    public static function esAdmin(string $email): bool
+    /**
+     * Dirección pública de cada zona: la web (con el área de jugadores en /jugador/ y su acceso en /acceso/)
+     * y el panel de gestión (administración), que vive aparte en su propio subdominio, con su cookie y su entrada.
+     */
+    public static function url(string $zona = 'web'): string
     {
-        return in_array(strtolower(trim($email)), self::ADMINS, true);
+        $web = rtrim((string) self::get('url_sitio', 'https://fpadelceuta.com'), '/');
+        return match ($zona) {
+            'gestion'   => rtrim((string) self::get('url_gestion', preg_replace('#^https://#', 'https://gestion.', $web)), '/'),
+            default     => $web,
+        };
+    }
+
+    /** Zona que se está sirviendo según el nombre de dominio de la petición. */
+    public static function zonaActual(): string
+    {
+        $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+        return $host === parse_url(self::url('gestion'), PHP_URL_HOST) ? 'gestion' : 'web';
     }
 }

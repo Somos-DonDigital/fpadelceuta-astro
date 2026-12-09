@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use Fpc\Controladores\{Acceso, Admin, Jugador, Pagos, Publico};
+use Fpc\Controladores\{Acceso, AccesoGestion, Admin, Jugador, Pagos, Publico};
 use Fpc\Enrutador;
 
 $r = new Enrutador();
@@ -29,7 +29,13 @@ $r->add('GET',  '/pagos/{pedido}', [Pagos::class, 'estado']);
 $r->add('POST', '/pagos/retorno', [Pagos::class, 'retorno']);
 $r->add('POST', '/redsys/notificacion', [Pagos::class, 'notificacion']);
 
-// Administración
+// Acceso de administración (solo en gestion.fpadelceuta.com)
+$r->add('POST', '/gestion/acceso', [AccesoGestion::class, 'solicitar']);
+$r->add('POST', '/gestion/acceso/verificar', [AccesoGestion::class, 'verificar']);
+$r->add('POST', '/gestion/salir', [AccesoGestion::class, 'salir']);
+$r->add('GET',  '/gestion/yo', [AccesoGestion::class, 'yo']);
+
+// Administración (solo en gestion.fpadelceuta.com)
 $r->add('GET',  '/admin/resumen', [Admin::class, 'resumen']);
 $r->add('GET',  '/admin/buscar', [Admin::class, 'buscar']);
 $r->add('GET',  '/admin/jugadores/{id}', [Admin::class, 'jugador']);
