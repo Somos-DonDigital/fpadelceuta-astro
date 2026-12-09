@@ -217,13 +217,15 @@ foreach ($envios as $envio) {
                 [$d['nombre'], $d['apellidos'], $nuevoDni, $nuevoEmail, $d['telefono'] ?: $e['telefono'], $d['nacimiento'] ?? $e['nacimiento'], $revisar, $revisar, $id]
             );
         } else {
-            $revisar = $dniOk ? 0 : 1;
-            $nota = $dniOk ? '' : mb_substr('Importado de la web antigua sin DNI válido' . ($p['dni'] !== '' ? ' (escrito: ' . $p['dni'] . ')' : '') . '.', 0, 200);
+            $revisar = ($dniOk && $d['email'] !== '') ? 0 : 1;
+            $nota = !$dniOk
+                ? mb_substr('Importado de la web antigua sin DNI válido' . ($p['dni'] !== '' ? ' (escrito: ' . $p['dni'] . ')' : '') . '.', 0, 200)
+                : ($revisar ? 'Sin correo: no podrá entrar con el enlace de acceso.' : '');
             $id = Db::insertar(
                 'INSERT INTO jugadores (nombre, apellidos, dni, email, telefono, nacimiento, revisar, nota_revision) VALUES (?,?,?,?,?,?,?,?)',
                 [$d['nombre'], $d['apellidos'], $dniOk ? $dni : null, $d['email'], $d['telefono'], $d['nacimiento'], $revisar, $nota]
             );
-            $res[$revisar ? 'nuevos_revisar' : 'nuevos']++;
+            $res[$dniOk ? 'nuevos' : 'nuevos_revisar']++;
         }
         $indexar(['id' => $id, 'nombre' => $d['nombre'], 'apellidos' => $d['apellidos'], 'dni' => $dniOk ? $dni : '', 'email' => $d['email']]);
         $ids[$rol] = ['id' => $id, 'nombre' => trim($d['nombre'] . ' ' . $d['apellidos'])];
