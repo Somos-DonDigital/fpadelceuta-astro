@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import { ALBUMES, type Album } from '../../lib/albumes';
+import { url } from '../../lib/url';
+
+export function getStaticPaths() {
+  return Object.entries(ALBUMES).map(([album, datos]) => ({ params: { album }, props: { datos } }));
+}
+const { datos } = Astro.props as { datos: Album };
+const src = (n: string) => url(`media/${n}`);
+---
+<Base titulo={datos.titulo} descripcion={`Fotos: ${datos.titulo}. Federación de Pádel de Ceuta.`}>
+  <section class="py-10">
+    <div class="contenedor">
+      <nav aria-label="Ruta" class="text-sm"><a class="hover:underline" href={url('')}>Inicio</a> / <a class="hover:underline" href={url('galeria-fotografica/')}>Galería</a></nav>
+      <div class="marco mt-4 p-6 sm:p-8">
+        <h1 class="text-3xl sm:text-5xl">{datos.titulo}</h1>
+        <p class="mt-2">{datos.fotos.length} fotos</p>
+      </div>
+      <ul class="mt-6 columns-1 gap-4 sm:columns-2 lg:columns-3">
+        {datos.fotos.map((f, i) => (
+          <li class="mb-4 break-inside-avoid">
+            <a href={src(f.local)} target="_blank" rel="noopener">
+              <img src={src(f.local)} alt={f.alt || `${datos.titulo}, foto ${i + 1}`} width={f.ancho ?? 1024} height={f.alto ?? 768}
+                   loading={i < 3 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} decoding="async" class="h-auto w-full" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>

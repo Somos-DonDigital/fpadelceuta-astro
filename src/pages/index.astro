@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import TorneoPasado from '../components/TorneoPasado.astro';
 import Patrocinadores from '../components/Patrocinadores.astro';
 import { GALERIA, TORNEOS_PASADOS } from '../data/sitio';
+import { enlaceAlbum } from '../lib/albumes';
 import { img, url } from '../lib/url';
 
 const VIDEO = 'https://customer-iwcqzcjajc9h6jae.cloudflarestream.com/4f9d7c972dc76d616f4b83e5af47e1bd/downloads/default.mp4';
@@ -40,7 +41,7 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
           <ul class="grid w-full shrink-0 snap-start gap-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr] lg:grid-rows-2">
             {p.map((g, i) => (
               <li class:list={[i === 0 && 'lg:row-span-2']}>
-                <a href={g.href} class="group flex h-full flex-col overflow-hidden border border-fpc-700/40 bg-fpc-700 text-white">
+                <a href={enlaceAlbum(g.href)} class="group flex h-full flex-col overflow-hidden border border-fpc-700/40 bg-fpc-700 text-white">
                   <img src={img(g.img)} alt="" width="768" height="577" loading="lazy" decoding="async"
                        class:list={['w-full flex-1 object-cover transition-transform duration-300 group-hover:scale-[1.03]', i === 0 ? 'aspect-[4/3] lg:aspect-auto' : 'aspect-[16/9]']} />
                   <span class="flex items-center justify-between gap-3 p-3">

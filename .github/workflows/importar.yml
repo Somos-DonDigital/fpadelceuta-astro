@@ -1,0 +1,35 @@
+# Copia al repositorio las imágenes y álbumes de la web actual en WordPress.
+# Lánzalo a mano desde Actions → "Importar WordPress" → Run workflow.
+name: Importar WordPress
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/importar_wordpress.mjs', '.github/workflows/importar.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: importar
+  cancel-in-progress: false
+
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Imágenes de la portada
+        run: node scripts/descargar_imagenes.mjs
+      - name: Biblioteca de medios y álbumes
+        run: node scripts/importar_wordpress.mjs
+      - name: Guardar en el repositorio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add public/img public/media src/data/wp-media.json src/data/albumes.json
+          git diff --cached --quiet || (git commit -m "Importar imágenes y álbumes de WordPress" && git push)
