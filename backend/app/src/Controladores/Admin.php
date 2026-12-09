@@ -102,6 +102,56 @@ final class Admin
 
     // ── Jugadores ───────────────────────────────────────────────────────
 
+    /** Listado completo con buscador, filtro y páginas de 50. */
+    public static function jugadores(Peticion $p): never
+    {
+        Guardia::admin();
+        $q = $p->query('q', 80);
+        $filtro = $p->query('filtro', 20);
+        $porPagina = 50;
+        $pagina = max(1, (int) $p->query('pagina', 6));
+
+        $cond = [];
+        $args = [];
+        foreach (array_slice(preg_split('/\s+/', $q, -1, PREG_SPLIT_NO_EMPTY) ?: [], 0, 4) as $w) {
+            $l = '%' . Db::like($w) . '%';
+            $t = '%' . Db::like(Formato::telefono($w) ?: $w) . '%';
+            $cond[] = "(j.nombre LIKE ? OR j.apellidos LIKE ? OR j.email LIKE ? OR j.dni LIKE ? OR j.licencia LIKE ? OR REPLACE(REPLACE(j.telefono, ' ', ''), '-', '') LIKE ?)";
+            array_push($args, $l, $l, $l, '%' . Db::like(Formato::dni($w) ?: $w) . '%', $l, $t);
+        }
+        $cond[] = match ($filtro) {
+            'revisar'    => 'j.revisar = 1',
+            'sin_correo' => "j.email = ''",
+            'inactivos'  => 'j.activo = 0',
+            default      => '1 = 1',
+        };
+        $where = implode(' AND ', $cond);
+        $total = (int) Db::valor("SELECT COUNT(*) FROM jugadores j WHERE {$where}", $args);
+        $desde = ($pagina - 1) * $porPagina;
+        $filas = Db::todos("
+            SELECT j.id, j.nombre, j.apellidos, j.dni, j.email, j.telefono, j.licencia, j.activo, j.revisar,
+                   (SELECT COUNT(*) FROM historial_inscripciones h WHERE h.jugador_id = j.id)
+                 + (SELECT COUNT(*) FROM inscripciones i WHERE (i.jugador1_id = j.id OR i.jugador2_id = j.id) AND i.estado <> 'cancelada') AS inscripciones
+            FROM jugadores j WHERE {$where}
+            ORDER BY j.nombre, j.apellidos, j.id LIMIT {$porPagina} OFFSET {$desde}", $args);
+
+        Respuesta::json([
+            'total'      => $total,
+            'pagina'     => $pagina,
+            'por_pagina' => $porPagina,
+            'recuento'   => [
+                'todos'      => (int) Db::valor('SELECT COUNT(*) FROM jugadores'),
+                'revisar'    => (int) Db::valor('SELECT COUNT(*) FROM jugadores WHERE revisar = 1'),
+                'sin_correo' => (int) Db::valor("SELECT COUNT(*) FROM jugadores WHERE email = ''"),
+                'inactivos'  => (int) Db::valor('SELECT COUNT(*) FROM jugadores WHERE activo = 0'),
+            ],
+            'jugadores'  => array_map(static fn($j) => array_merge($j, [
+                'id' => (int) $j['id'], 'dni' => (string) ($j['dni'] ?? ''), 'activo' => (bool) $j['activo'],
+                'revisar' => (bool) $j['revisar'], 'inscripciones' => (int) $j['inscripciones'],
+            ]), $filas),
+        ]);
+    }
+
     public static function jugador(Peticion $p): never
     {
         Guardia::admin();
@@ -112,10 +162,14 @@ final class Admin
             SELECT p.pedido, p.importe_cent, p.estado, p.ds_response, p.autorizacion, p.entorno, p.creado_en, p.resuelto_en, t.nombre AS torneo
             FROM pagos p JOIN inscripciones i ON i.id = p.inscripcion_id JOIN torneos t ON t.id = i.torneo_id
             WHERE p.pagador_id = ? ORDER BY p.creado_en DESC", [$id]);
+        $historial = Db::todos('SELECT torneo, categoria, pareja, fecha FROM historial_inscripciones WHERE jugador_id = ? ORDER BY fecha DESC, id DESC', [$id]);
         $j['id'] = (int) $j['id'];
+        $j['dni'] = (string) ($j['dni'] ?? '');
         $j['activo'] = (bool) $j['activo'];
+        $j['revisar'] = (bool) $j['revisar'];
         Respuesta::json([
             'jugador'       => $j,
+            'historial'     => array_map(static fn($x) => array_merge($x, ['fecha' => Formato::fechaIso($x['fecha'])]), $historial),
             'inscripciones' => array_map(static fn($i) => Torneos::inscripcionDe($i, $id), $ins),
             'pagos'         => array_map(static fn($x) => array_merge($x, ['importe_cent' => (int) $x['importe_cent'], 'creado_en' => Formato::fechaIso($x['creado_en']), 'resuelto_en' => Formato::fechaIso($x['resuelto_en'])]), $pagos),
         ]);
@@ -136,19 +190,29 @@ final class Admin
             'licencia'   => $p->texto('licencia', 30),
             'activo'     => ($p->cuerpo()['activo'] ?? true) ? 1 : 0,
         ];
-        if ($d['nombre'] === '' || !Formato::dniValido($d['dni']) || !filter_var($d['email'], FILTER_VALIDATE_EMAIL)) {
+        // DNI y correo pueden quedar vacíos solo en fichas por revisar (importadas de la web antigua).
+        $actual = $id ? (Db::uno('SELECT revisar FROM jugadores WHERE id = ?', [$id]) ?? throw new ErrorHttp(404, 'Jugador no encontrado.')) : null;
+        $completa = Formato::dniValido($d['dni']) && filter_var($d['email'], FILTER_VALIDATE_EMAIL);
+        if ($d['nombre'] === ''
+            || ($d['dni'] !== '' && !Formato::dniValido($d['dni']))
+            || ($d['email'] !== '' && !filter_var($d['email'], FILTER_VALIDATE_EMAIL))
+            || (!$completa && !($actual['revisar'] ?? false))) {
             throw new ErrorHttp(422, 'Revisa nombre, DNI/NIE y correo.');
         }
-        $dup = Db::valor('SELECT id FROM jugadores WHERE dni = ? AND id <> ?', [$d['dni'], $id]);
-        if ($dup) {
-            throw new ErrorHttp(409, 'Ya existe otro jugador con ese DNI.');
+        if ($d['dni'] !== '') {
+            $dup = Db::valor('SELECT id FROM jugadores WHERE dni = ? AND id <> ?', [$d['dni'], $id]);
+            if ($dup) {
+                throw new ErrorHttp(409, 'Ya existe otro jugador con ese DNI.');
+            }
         }
+        $d['dni'] = $d['dni'] !== '' ? $d['dni'] : null;
+        $d['revisar'] = $completa ? 0 : 1;
         if ($id) {
-            Db::ejecutar('UPDATE jugadores SET nombre=?, apellidos=?, dni=?, email=?, telefono=?, genero=?, nacimiento=?, licencia=?, activo=? WHERE id=?', [...array_values($d), $id]);
+            Db::ejecutar('UPDATE jugadores SET nombre=?, apellidos=?, dni=?, email=?, telefono=?, genero=?, nacimiento=?, licencia=?, activo=?, revisar=? WHERE id=?', [...array_values($d), $id]);
             // Si cambia el correo, se cierran sus sesiones abiertas.
             Db::ejecutar('DELETE FROM sesiones WHERE jugador_id = ? AND email <> ?', [$id, $d['email']]);
         } else {
-            $id = Db::insertar('INSERT INTO jugadores (nombre, apellidos, dni, email, telefono, genero, nacimiento, licencia, activo) VALUES (?,?,?,?,?,?,?,?,?)', array_values($d));
+            $id = Db::insertar('INSERT INTO jugadores (nombre, apellidos, dni, email, telefono, genero, nacimiento, licencia, activo, revisar) VALUES (?,?,?,?,?,?,?,?,?,?)', array_values($d));
         }
         Auditoria::anotar($s->email, 'guardar_jugador', ['id' => $id]);
         Respuesta::json(['id' => $id]);

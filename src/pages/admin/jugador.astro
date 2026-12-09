@@ -1,10 +1,15 @@
 ---
 import Base from '../../layouts/Base.astro';
 import CabeceraAdmin from '../../components/CabeceraAdmin.astro';
+import { url } from '../../lib/url';
 ---
 <Base titulo="Jugador · Administración" privada>
   <CabeceraAdmin titulo="Nuevo jugador" antetitulo="Administración · Jugador" />
   <div id="aviso" class="contenedor mt-6" hidden tabindex="-1" role="status"></div>
+  <div class="contenedor mt-6"><a class="underline" href={url('admin/jugadores/')}>← Volver a jugadores</a></div>
+  <div id="revisar" class="contenedor mt-4" hidden>
+    <p class="border-l-4 border-amber-500 bg-amber-50 p-4 text-sm"><strong>Ficha para revisar.</strong> <span id="nota"></span> Completa el DNI/NIE y el correo y guarda: así podrá entrar con el enlace e inscribirse.</p>
+  </div>
 
   <section class="py-8" aria-labelledby="h-datos">
     <div class="contenedor">
@@ -12,8 +17,8 @@ import CabeceraAdmin from '../../components/CabeceraAdmin.astro';
       <form id="f" class="marco mt-4 grid gap-5 p-6 md:grid-cols-2" novalidate>
         <div class="campo"><label for="nombre">Nombre</label><input id="nombre" required maxlength="80" autocomplete="off" /></div>
         <div class="campo"><label for="apellidos">Apellidos</label><input id="apellidos" maxlength="120" autocomplete="off" /></div>
-        <div class="campo"><label for="dni">DNI/NIE</label><input id="dni" required maxlength="12" autocapitalize="characters" spellcheck="false" autocomplete="off" /></div>
-        <div class="campo"><label for="email">Correo (para el enlace de acceso)</label><input id="email" type="email" required maxlength="190" autocomplete="off" /></div>
+        <div class="campo"><label for="dni">DNI/NIE</label><input id="dni" maxlength="12" autocapitalize="characters" spellcheck="false" autocomplete="off" /></div>
+        <div class="campo"><label for="email">Correo (para el enlace de acceso)</label><input id="email" type="email" maxlength="190" autocomplete="off" /></div>
         <div class="campo"><label for="telefono">Teléfono</label><input id="telefono" type="tel" maxlength="25" autocomplete="off" /></div>
         <div class="campo"><label for="licencia">Licencia</label><input id="licencia" maxlength="30" autocomplete="off" /></div>
         <div class="campo"><label for="genero">Género</label><select id="genero"><option value="">—</option><option value="M">Masculino</option><option value="F">Femenino</option></select></div>
@@ -26,7 +31,10 @@ import CabeceraAdmin from '../../components/CabeceraAdmin.astro';
 
   <div id="detalle" hidden>
     <section class="bg-fpc-50 py-10" aria-labelledby="h-ins">
-      <div class="contenedor"><h2 id="h-ins" class="text-2xl">Inscripciones</h2><div id="t-ins" class="mt-4"></div></div>
+      <div class="contenedor"><h2 id="h-ins" class="text-2xl">Inscripciones en la web nueva</h2><div id="t-ins" class="mt-4"></div></div>
+    </section>
+    <section class="py-10" aria-labelledby="h-hist">
+      <div class="contenedor"><h2 id="h-hist" class="text-2xl">Torneos anteriores (web antigua)</h2><div id="t-hist" class="mt-4"></div></div>
     </section>
     <section class="py-10" aria-labelledby="h-pagos">
       <div class="contenedor"><h2 id="h-pagos" class="text-2xl">Pagos hechos</h2><div id="t-pagos" class="mt-4"></div></div>
@@ -41,7 +49,8 @@ import CabeceraAdmin from '../../components/CabeceraAdmin.astro';
   import type { InscripcionJugador } from '../../scripts/tipos';
 
   interface Detalle {
-    jugador: { id: number; nombre: string; apellidos: string; dni: string; email: string; telefono: string; genero: string | null; nacimiento: string | null; licencia: string; activo: boolean };
+    jugador: { id: number; nombre: string; apellidos: string; dni: string; email: string; telefono: string; genero: string | null; nacimiento: string | null; licencia: string; activo: boolean; revisar: boolean; nota_revision: string };
+    historial: { torneo: string; categoria: string; pareja: string; fecha: string | null }[];
     inscripciones: InscripcionJugador[];
     pagos: { pedido: string; importe_cent: number; estado: string; entorno: string; resuelto_en: string | null; creado_en: string; torneo: string }[];
   }
@@ -60,6 +69,11 @@ import CabeceraAdmin from '../../components/CabeceraAdmin.astro';
     $<HTMLSelectElement>('#genero').value = j.genero ?? '';
     v('activo').checked = j.activo;
     $('#detalle').hidden = false;
+    $('#revisar').hidden = !j.revisar;
+    $('#nota').textContent = j.nota_revision ?? '';
+    $('#t-hist').innerHTML = tabla(['Torneo', 'Inscrito el', 'Categoría', 'Pareja'], d.historial.map((x) => `<tr>
+      <th scope="row">${h(x.torneo)}</th><td data-label="Inscrito el">${h(fecha(x.fecha))}</td>
+      <td data-label="Categoría">${h(x.categoria || '—')}</td><td data-label="Pareja">${h(x.pareja || '—')}</td></tr>`), 'No aparece en inscripciones de la web antigua.');
     $('#t-ins').innerHTML = tabla(['Torneo', 'Fechas', 'Categoría', 'Pareja', 'Estado', 'Resultado'], d.inscripciones.map((i) => `<tr>
       <th scope="row"><a class="underline" href="${url('admin/torneo/?id=' + i.torneo_id)}">${h(i.torneo)}</a></th><td data-label="Fechas">${h(rango(i.inicio, i.fin))}</td>
       <td data-label="Categoría">${h(i.categoria)}</td><td data-label="Pareja">${h(i.companero)}</td><td data-label="Estado">${chip(ESTADO_INS, i.estado)}</td>

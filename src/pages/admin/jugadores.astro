@@ -1,0 +1,108 @@
+---
+import Base from '../../layouts/Base.astro';
+import CabeceraAdmin from '../../components/CabeceraAdmin.astro';
+import { url } from '../../lib/url';
+---
+<Base titulo="Jugadores · Administración" privada>
+  <CabeceraAdmin titulo="Jugadores" antetitulo="Administración · Jugadores" />
+  <div id="aviso" class="contenedor mt-6" hidden tabindex="-1" role="status"></div>
+
+  <section class="py-8" aria-labelledby="h-lista">
+    <div class="contenedor">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <h2 id="h-lista" class="text-2xl">Todos los jugadores <span id="total" class="text-base font-normal text-fpc-700"></span></h2>
+        <a class="btn-azul" href={url('admin/jugador/')}>Nuevo jugador</a>
+      </div>
+      <form id="f" class="mt-4 grid gap-3 md:grid-cols-[1fr_auto]" role="search">
+        <div class="campo">
+          <label for="q">Buscar</label>
+          <input id="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Nombre, apellidos, DNI, correo, teléfono o licencia" />
+        </div>
+        <div class="campo">
+          <label for="filtro">Mostrar</label>
+          <select id="filtro">
+            <option value="">Todos</option>
+            <option value="revisar">Fichas para revisar (sin DNI o sin correo)</option>
+            <option value="sin_correo">Sin correo</option>
+            <option value="inactivos">Fichas desactivadas</option>
+          </select>
+        </div>
+      </form>
+      <div id="lista" class="mt-4" aria-live="polite"></div>
+      <nav id="paginas" class="mt-4 flex flex-wrap items-center gap-3" aria-label="Páginas" hidden>
+        <button type="button" class="btn-azul" data-ir="-1">Anterior</button>
+        <span id="pag" class="text-sm"></span>
+        <button type="button" class="btn-azul" data-ir="1">Siguiente</button>
+      </nav>
+    </div>
+  </section>
+</Base>
+<script>
+  import { api, aviso, h } from '../../scripts/api';
+  import { exigirAdmin } from '../../scripts/admin';
+  import { url } from '../../lib/url';
+
+  interface Fila { id: number; nombre: string; apellidos: string; dni: string; email: string; telefono: string; licencia: string; activo: boolean; revisar: boolean; inscripciones: number }
+  interface Lista { total: number; pagina: number; por_pagina: number; recuento: Record<string, number>; jugadores: Fila[] }
+
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const q = $<HTMLInputElement>('#q');
+  const filtro = $<HTMLSelectElement>('#filtro');
+  const caja = $('#aviso');
+  const ps = new URLSearchParams(location.search);
+  q.value = ps.get('q') ?? '';
+  filtro.value = ps.get('filtro') ?? '';
+  let pagina = Number(ps.get('pagina') ?? 1) || 1;
+  let ultima = 1;
+  let espera = 0;
+  let control: AbortController | null = null;
+
+  async function cargar() {
+    const qs = new URLSearchParams();
+    if (q.value.trim()) qs.set('q', q.value.trim());
+    if (filtro.value) qs.set('filtro', filtro.value);
+    if (pagina > 1) qs.set('pagina', String(pagina));
+    history.replaceState(null, '', qs.size ? '?' + qs : location.pathname);
+    control?.abort();
+    control = new AbortController();
+    let r: Lista;
+    try {
+      const resp = await fetch(url('api/admin/jugadores?' + qs), { credentials: 'same-origin', signal: control.signal });
+      if (!resp.ok) throw new Error((await resp.json().catch(() => ({}))).error ?? 'No se pudo cargar el listado.');
+      r = await resp.json();
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') aviso(caja, 'error', h((e as Error).message));
+      return;
+    }
+    ultima = Math.max(1, Math.ceil(r.total / r.por_pagina));
+    $('#total').textContent = `(${r.total.toLocaleString('es-ES')}${filtro.value || q.value.trim() ? ' de ' + r.recuento.todos.toLocaleString('es-ES') : ''})`;
+    const opt = filtro.querySelector<HTMLOptionElement>('option[value="revisar"]')!;
+    opt.textContent = `Fichas para revisar (${r.recuento.revisar})`;
+    $('#lista').innerHTML = r.jugadores.length
+      ? `<div class="tabla-wrap bg-white" tabindex="0" role="region" aria-label="Jugadores"><table class="tabla"><thead><tr>
+          <th scope="col">Jugador</th><th scope="col">DNI/NIE</th><th scope="col">Correo</th><th scope="col">Teléfono</th><th scope="col">Inscripciones</th><th scope="col">Estado</th>
+        </tr></thead><tbody>${r.jugadores.map((j) => `<tr>
+          <th scope="row"><a class="underline" href="${url('admin/jugador/?id=' + j.id)}">${h(j.nombre)} ${h(j.apellidos)}</a></th>
+          <td data-label="DNI/NIE">${j.dni ? h(j.dni) : '<span class="estado-pendiente">Sin DNI</span>'}</td>
+          <td data-label="Correo">${j.email ? h(j.email) : '—'}</td>
+          <td data-label="Teléfono">${h(j.telefono || '—')}</td>
+          <td data-label="Inscripciones">${j.inscripciones}</td>
+          <td data-label="Estado">${j.revisar ? '<span class="estado-pendiente">Revisar</span>' : j.activo ? '<span class="estado-pagado">Activa</span>' : '<span class="estado-devuelto">Desactivada</span>'}</td>
+        </tr>`).join('')}</tbody></table></div>`
+      : '<p class="text-sm">No hay jugadores que coincidan.</p>';
+    $('#paginas').hidden = ultima <= 1;
+    $('#pag').textContent = `Página ${r.pagina} de ${ultima}`;
+    $<HTMLButtonElement>('[data-ir="-1"]').disabled = r.pagina <= 1;
+    $<HTMLButtonElement>('[data-ir="1"]').disabled = r.pagina >= ultima;
+  }
+
+  q.addEventListener('input', () => { pagina = 1; clearTimeout(espera); espera = window.setTimeout(cargar, 200); });
+  filtro.addEventListener('change', () => { pagina = 1; cargar(); });
+  $('#f').addEventListener('submit', (e) => { e.preventDefault(); pagina = 1; cargar(); });
+  document.querySelectorAll<HTMLButtonElement>('[data-ir]').forEach((b) => b.addEventListener('click', () => {
+    pagina = Math.min(ultima, Math.max(1, pagina + Number(b.dataset.ir)));
+    cargar().then(() => $('#h-lista').scrollIntoView({ block: 'start' }));
+  }));
+
+  exigirAdmin().then(cargar).catch((e) => aviso(caja, 'error', h(e.message)));
+</script>

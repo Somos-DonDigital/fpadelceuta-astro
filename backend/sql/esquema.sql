@@ -6,20 +6,23 @@ CREATE TABLE IF NOT EXISTS jugadores (
   id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   nombre          VARCHAR(80)  NOT NULL,
   apellidos       VARCHAR(120) NOT NULL DEFAULT '',
-  dni             VARCHAR(16)  NOT NULL,
+  dni             VARCHAR(16)  NULL COMMENT 'NULL solo en fichas importadas sin DNI válido (revisar = 1)',
   email           VARCHAR(190) NOT NULL,
   telefono        VARCHAR(25)  NOT NULL DEFAULT '',
   genero          ENUM('M','F','X') NULL,
   nacimiento      DATE NULL,
   licencia        VARCHAR(30)  NOT NULL DEFAULT '',
   activo          TINYINT(1)   NOT NULL DEFAULT 1,
+  revisar         TINYINT(1)   NOT NULL DEFAULT 0,
+  nota_revision   VARCHAR(200) NOT NULL DEFAULT '',
   creado_en       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   actualizado_en  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uk_jugadores_dni (dni),
   KEY ix_jugadores_email (email),
   KEY ix_jugadores_nombre (nombre, apellidos),
   KEY ix_jugadores_apellidos (apellidos),
-  KEY ix_jugadores_telefono (telefono)
+  KEY ix_jugadores_telefono (telefono),
+  KEY ix_jugadores_revisar (revisar)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS torneos (
@@ -165,3 +168,17 @@ CREATE TABLE IF NOT EXISTS admin_sesiones (
   CONSTRAINT fk_admin_sesiones_admin FOREIGN KEY (admin_id) REFERENCES administradores (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+
+-- Historial de inscripciones de la web antigua (solo lectura)
+CREATE TABLE IF NOT EXISTS historial_inscripciones (
+  id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  jugador_id    INT UNSIGNED NOT NULL,
+  envio_origen  INT UNSIGNED NOT NULL COMMENT 'id del envío de Elementor en la web antigua',
+  torneo        VARCHAR(200) NOT NULL,
+  categoria     VARCHAR(120) NOT NULL DEFAULT '',
+  pareja        VARCHAR(200) NOT NULL DEFAULT '',
+  fecha         DATETIME NULL COMMENT 'UTC',
+  UNIQUE KEY uk_hist_jugador_envio (jugador_id, envio_origen),
+  KEY ix_hist_fecha (fecha),
+  CONSTRAINT fk_hist_jugador FOREIGN KEY (jugador_id) REFERENCES jugadores(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

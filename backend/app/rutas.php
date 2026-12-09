@@ -38,6 +38,7 @@ $r->add('GET',  '/gestion/yo', [AccesoGestion::class, 'yo']);
 // Administración (solo en gestion.fpadelceuta.com)
 $r->add('GET',  '/admin/resumen', [Admin::class, 'resumen']);
 $r->add('GET',  '/admin/buscar', [Admin::class, 'buscar']);
+$r->add('GET',  '/admin/jugadores', [Admin::class, 'jugadores']);
 $r->add('GET',  '/admin/jugadores/{id}', [Admin::class, 'jugador']);
 $r->add('POST', '/admin/jugadores', [Admin::class, 'guardarJugador']);
 $r->add('POST', '/admin/jugadores/{id}', [Admin::class, 'guardarJugador']);

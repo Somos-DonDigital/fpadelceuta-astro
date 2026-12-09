@@ -253,7 +253,7 @@ HTML;
     {
         return self::caja($titulo, [
             'Nombre' => Formato::nombreCompleto($j),
-            'DNI' => $j['dni'],
+            'DNI' => (string) ($j['dni'] ?? ''),
             'Fecha de nacimiento' => $j['nacimiento'] ? date('d/m/Y', strtotime($j['nacimiento'])) : '',
             'Email' => $j['email'],
             'Teléfono' => $j['telefono'],

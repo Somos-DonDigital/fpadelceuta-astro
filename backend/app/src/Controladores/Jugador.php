@@ -28,7 +28,7 @@ final class Jugador
                 'licencia'  => $j['licencia'],
                 'email'     => $j['email'],
                 'telefono'  => $j['telefono'],
-                'dni'       => Formato::enmascararDni($j['dni']),
+                'dni'       => Formato::enmascararDni((string) ($j['dni'] ?? '')),
             ],
             'inscripciones' => array_map(static fn($i) => Torneos::inscripcionDe($i, $yo), $ins),
             'pagos'         => array_map(static fn($x) => [
