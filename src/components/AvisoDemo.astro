@@ -1,0 +1,18 @@
+---
+import { url } from '../lib/url';
+---
+<div class="bg-lima text-fpc-950" role="note">
+  <div class="contenedor flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2 text-sm">
+    <p><strong>DEMO</strong> · Datos ficticios guardados solo en este navegador. Ningún pago es real.</p>
+    <p class="flex gap-4">
+      <a class="underline underline-offset-2" href={url('demo/')}>Inicio demo</a>
+      <button type="button" class="underline underline-offset-2" data-reset-demo>Reiniciar datos</button>
+    </p>
+  </div>
+</div>
+<script>
+  import { reiniciar } from '../scripts/demo-store';
+  document.querySelectorAll('[data-reset-demo]').forEach((b) =>
+    b.addEventListener('click', () => { reiniciar(); location.reload(); }),
+  );
+</script>

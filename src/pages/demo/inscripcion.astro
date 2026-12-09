@@ -1,0 +1,137 @@
+---
+import Base from '../../layouts/Base.astro';
+import Encabezado from '../../components/Encabezado.astro';
+import { TORNEOS, JUGADORES, eur, rangoFechas } from '../../data/demo';
+const abiertos = TORNEOS.filter((t) => t.estado === 'abierto');
+---
+<Base titulo="Inscripción a torneo (demo)" demo>
+  <Encabezado antetitulo="Demo · Paso 1 de 2" titulo="Inscripción en pareja" texto="Rellena los datos de la pareja. La inscripción solo queda confirmada cuando se completa el pago." />
+  <section class="py-12">
+    <div class="contenedor grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+      <form id="form-ins" class="marco grid gap-6 p-6 sm:p-8" novalidate>
+        <fieldset class="grid gap-4">
+          <legend class="mb-2 text-xl font-black">Tus datos</legend>
+          <div class="campo">
+            <label for="yo">Soy</label>
+            <span class="pista" id="yo-pista">En la demo eliges quién eres. En producción, entrarías con tu email o licencia.</span>
+            <select id="yo" name="yo" required aria-describedby="yo-pista" data-error="yo-err">
+              <option value="">Elige jugador/a…</option>
+              {JUGADORES.map((j) => <option value={j.id}>{j.nombre} · {j.licencia}</option>)}
+            </select>
+            <span id="yo-err" class="error-msg">Elige quién eres.</span>
+          </div>
+        </fieldset>
+        <fieldset class="grid gap-4">
+          <legend class="mb-2 text-xl font-black">Torneo</legend>
+          <div class="campo">
+            <label for="torneo">Torneo</label>
+            <select id="torneo" name="torneo" required data-error="torneo-err">
+              <option value="">Elige torneo…</option>
+              {abiertos.map((t) => <option value={t.id} data-precio={t.precio}>{t.nombre} · {rangoFechas(t)}</option>)}
+            </select>
+            <span id="torneo-err" class="error-msg">Elige un torneo.</span>
+          </div>
+          <div class="campo">
+            <label for="categoria">Categoría</label>
+            <select id="categoria" name="categoria" required data-error="cat-err"><option value="">Elige antes el torneo…</option></select>
+            <span id="cat-err" class="error-msg">Elige una categoría.</span>
+          </div>
+        </fieldset>
+        <fieldset class="grid gap-4">
+          <legend class="mb-2 text-xl font-black">Tu pareja</legend>
+          <div class="campo">
+            <label for="companero">Compañero o compañera</label>
+            <span class="pista" id="comp-pista">Debe tener licencia en vigor.</span>
+            <select id="companero" name="companero" required aria-describedby="comp-pista" data-error="comp-err">
+              <option value="">Elige jugador/a…</option>
+              {JUGADORES.map((j) => <option value={j.id}>{j.nombre} · {j.licencia}</option>)}
+            </select>
+            <span id="comp-err" class="error-msg">Elige a tu pareja (distinta de ti).</span>
+          </div>
+        </fieldset>
+        <fieldset class="grid gap-3">
+          <legend class="mb-2 text-xl font-black">¿Quién paga?</legend>
+          <p class="text-sm">Paga una sola persona el importe completo de la pareja.</p>
+          <label class="flex min-h-11 items-center gap-3 border border-fpc-700/40 px-4 py-2"><input type="radio" name="paga" value="yo" checked class="size-5 accent-fpc-700" /> Pago yo ahora</label>
+          <label class="flex min-h-11 items-center gap-3 border border-fpc-700/40 px-4 py-2"><input type="radio" name="paga" value="pareja" class="size-5 accent-fpc-700" /> Paga mi pareja (le llega un aviso para pagar desde su panel)</label>
+        </fieldset>
+        <label class="flex items-start gap-3 text-sm"><input type="checkbox" required class="mt-0.5 size-5 accent-fpc-700" data-error="acepto-err" id="acepto" /> <span>Acepto el reglamento del torneo y la política de privacidad.</span></label>
+        <span id="acepto-err" class="error-msg -mt-4">Debes aceptar para continuar.</span>
+        <p id="ins-error" tabindex="-1" class="hidden bg-red-50 p-4 text-sm font-semibold text-ko" role="alert"></p>
+        <p><button class="btn-azul" type="submit" id="btn-enviar">Continuar al pago →</button></p>
+      </form>
+
+      <aside class="grid content-start gap-4" aria-label="Resumen">
+        <div class="marco p-6">
+          <h2 class="text-xl">Resumen</h2>
+          <dl class="mt-4 grid gap-2 text-sm">
+            <div class="flex justify-between gap-4"><dt>Torneo</dt><dd id="r-torneo" class="text-right font-bold">—</dd></div>
+            <div class="flex justify-between gap-4"><dt>Importe por pareja</dt><dd id="r-precio" class="font-bold">—</dd></div>
+            <div class="flex justify-between gap-4"><dt>Paga</dt><dd id="r-paga" class="text-right font-bold">—</dd></div>
+          </dl>
+        </div>
+        <div class="bg-fpc-50 p-6 text-sm">
+          <p class="font-bold">Importante</p>
+          <p class="mt-2">La pareja no queda inscrita hasta que el banco confirma el pago. Mientras tanto verás la solicitud como «pendiente de pago».</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+<script>
+  import { TORNEOS, eur } from '../../data/demo';
+  import { cargar, crearInscripcion, setSesion, nombre } from '../../scripts/demo-store';
+  import { activarValidacion } from '../../scripts/validacion';
+  import { url } from '../../lib/url';
+
+  const f = document.querySelector<HTMLFormElement>('#form-ins')!;
+  const yo = f.querySelector<HTMLSelectElement>('#yo')!;
+  const torneo = f.querySelector<HTMLSelectElement>('#torneo')!;
+  const cat = f.querySelector<HTMLSelectElement>('#categoria')!;
+  const comp = f.querySelector<HTMLSelectElement>('#companero')!;
+  const err = f.querySelector<HTMLElement>('#ins-error')!;
+  const btn = f.querySelector<HTMLButtonElement>('#btn-enviar')!;
+  activarValidacion(f);
+
+  const est = cargar();
+  if (est.sesion) yo.value = est.sesion;
+  const q = new URLSearchParams(location.search).get('torneo');
+  if (q && TORNEOS.some((t) => t.id === q && t.estado === 'abierto')) torneo.value = q;
+
+  const pintarCategorias = () => {
+    const t = TORNEOS.find((x) => x.id === torneo.value);
+    cat.replaceChildren(new Option(t ? 'Elige categoría…' : 'Elige antes el torneo…', ''), ...(t?.categorias.map((c) => new Option(c, c)) ?? []));
+  };
+  const resumen = () => {
+    const t = TORNEOS.find((x) => x.id === torneo.value);
+    const pagaPareja = (f.elements.namedItem('paga') as RadioNodeList).value === 'pareja';
+    document.querySelector('#r-torneo')!.textContent = t?.nombre ?? '—';
+    document.querySelector('#r-precio')!.textContent = t ? eur(t.precio) : '—';
+    document.querySelector('#r-paga')!.textContent = pagaPareja ? (comp.value ? nombre(comp.value) : 'Tu pareja') : (yo.value ? nombre(yo.value) : 'Tú');
+    btn.textContent = pagaPareja ? 'Enviar solicitud de pago a mi pareja →' : 'Continuar al pago →';
+  };
+  // Validación cruzada: la pareja no puede ser uno mismo
+  const cruzada = () => comp.setCustomValidity(comp.value && comp.value === yo.value ? 'Elige a una persona distinta de ti.' : '');
+  pintarCategorias(); resumen();
+  torneo.addEventListener('change', () => { pintarCategorias(); resumen(); });
+  f.addEventListener('change', () => { cruzada(); resumen(); });
+
+  f.addEventListener('submit', (e) => {
+    e.preventDefault();
+    err.classList.add('hidden');
+    cruzada();
+    if (!f.checkValidity()) { f.reportValidity(); return; }
+    const pagaPareja = (f.elements.namedItem('paga') as RadioNodeList).value === 'pareja';
+    try {
+      setSesion(yo.value);
+      const i = crearInscripcion({ torneoId: torneo.value, categoria: cat.value, inscritoPor: yo.value, companero: comp.value, pagaCompanero: pagaPareja });
+      location.href = pagaPareja
+        ? url(`demo/jugador/?aviso=solicitud&ins=${i.id}`)
+        : url(`demo/pasarela/?ins=${i.id}&pagador=${yo.value}`);
+    } catch (x) {
+      err.textContent = (x as Error).message;
+      err.classList.remove('hidden');
+      err.focus();
+    }
+  });
+</script>

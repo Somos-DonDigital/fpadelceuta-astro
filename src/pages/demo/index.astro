@@ -1,0 +1,49 @@
+---
+import Base from '../../layouts/Base.astro';
+import Encabezado from '../../components/Encabezado.astro';
+import { url } from '../../lib/url';
+const cards = [
+  { t: '1. Inscribirse en pareja', d: 'Rellena el formulario, elige pareja y quién paga. Sin pago no hay plaza.', href: 'demo/inscripcion/', cta: 'Abrir formulario' },
+  { t: '2. Panel del jugador', d: 'Mis inscripciones, torneos, clasificación, quién inscribió y quién pagó.', href: 'demo/jugador/', cta: 'Ver panel del jugador' },
+  { t: '3. Panel de la federación', d: 'Pagos ordenados y agrupados por torneo, con totales y exportación CSV.', href: 'demo/federacion/', cta: 'Ver panel de la federación' },
+];
+---
+<Base titulo="Demo de inscripciones" demo>
+  <Encabezado antetitulo="Demo" titulo="Inscripciones online con pago" texto="Prototipo para enseñar cómo funcionarían las inscripciones a torneos por parejas con pago por el TPV Virtual de CaixaBank. Los jugadores, torneos y pagos son ficticios." />
+  <section class="py-14">
+    <ul class="contenedor grid gap-6 md:grid-cols-3">
+      {cards.map((c) => (
+        <li class="marco flex flex-col gap-3 p-6">
+          <h2 class="text-2xl">{c.t}</h2>
+          <p>{c.d}</p>
+          <p class="mt-auto pt-2"><a class="btn-azul" href={url(c.href)}>{c.cta} →</a></p>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <section class="bg-fpc-50 py-14" aria-labelledby="flujo">
+    <div class="contenedor grid gap-8 lg:grid-cols-2">
+      <div>
+        <h2 id="flujo" class="titulo-seccion">Cómo funciona</h2>
+        <ol class="mt-6 list-decimal space-y-3 pl-5">
+          <li>Un jugador rellena el formulario: torneo, categoría, su pareja y <strong>quién de los dos paga</strong>.</li>
+          <li>La solicitud queda <strong>pendiente de pago</strong>. Todavía no está inscrita ni ocupa plaza en el cuadro.</li>
+          <li>Paga <strong>uno solo</strong> de los dos, el importe completo de la pareja, en la pasarela de CaixaBank. Si paga la pareja, le llega un aviso y paga desde su panel.</li>
+          <li>Cuando el banco confirma el pago, la inscripción pasa a <strong>confirmada</strong> y aparece en ambos paneles y en el de la federación.</li>
+          <li>Un pago denegado o cancelado queda registrado para la federación, pero no inscribe a nadie.</li>
+        </ol>
+      </div>
+      <div class="marco p-6">
+        <h2 class="text-xl">En producción</h2>
+        <ul class="mt-4 list-disc space-y-2 pl-5 text-sm">
+          <li>TPV Virtual CaixaBank (Redsys) por redirección, con firma HMAC-SHA256 generada en el servidor.</li>
+          <li>La inscripción se confirma con la <strong>notificación online</strong> del banco (servidor a servidor), nunca solo con la vuelta del navegador.</li>
+          <li>Acceso de jugadores con su email o número de licencia; panel de federación con usuario propio.</li>
+          <li>Reserva de plaza caducada si no se paga en el plazo que fije la federación.</li>
+          <li>Base de datos real, avisos por email y exportación a Excel.</li>
+        </ul>
+        <p class="mt-4 text-sm">En esta demo todo se guarda solo en tu navegador. Usa «Reiniciar datos» en la barra superior para empezar de cero.</p>
+      </div>
+    </div>
+  </section>
+</Base>

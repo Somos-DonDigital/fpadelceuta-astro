@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITIO } from '../data/sitio';
+---
+<Base titulo="Alta Nueva Licencia Federativa de Jugador(a)" descripcion="Tramita tu licencia federativa de jugador o jugadora de pádel en Ceuta.">
+  <section class="py-10">
+    <div class="contenedor grid gap-6">
+      <div class="marco p-6 sm:p-8">
+        <h1 class="text-4xl sm:text-5xl">Alta de nueva licencia federativa</h1>
+        <p class="mt-4 max-w-3xl">La licencia federativa te permite competir en los torneos oficiales y aparecer en los rankings. La solicitud se tramita en el formulario oficial de la Federación Española de Pádel para Ceuta.</p>
+        <p class="mt-6"><a class="btn-azul" href={SITIO.licenciaFEP} rel="noopener" target="_blank">Ir al formulario de solicitud →</a></p>
+      </div>
+      <iframe src={SITIO.licenciaFEP} title="Formulario de solicitud de licencia de la Federación Española de Pádel" loading="lazy" class="h-[80dvh] min-h-[36rem] w-full border border-fpc-700/40 bg-white"></iframe>
+    </div>
+  </section>
+</Base>

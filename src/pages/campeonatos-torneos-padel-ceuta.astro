@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import Encabezado from '../components/Encabezado.astro';
+import TorneoPasado from '../components/TorneoPasado.astro';
+import { TORNEOS_PASADOS } from '../data/sitio';
+import { TORNEOS, eur, rangoFechas, fecha } from '../data/demo';
+import { url } from '../lib/url';
+const abiertos = TORNEOS.filter((t) => t.estado === 'abierto');
+const calendario = [...TORNEOS].sort((a, b) => a.inicio.localeCompare(b.inicio));
+---
+<Base titulo="Campeonatos / Torneos Pádel Ceuta" descripcion="Campeonatos y torneos de pádel organizados por la Federación de Pádel de Ceuta: calendario, inscripciones y resultados.">
+  <Encabezado titulo="Campeonatos y torneos" texto="Consulta los torneos disponibles, elige el que mejor se adapte a tu nivel y formaliza tu inscripción en pocos pasos." />
+
+  <section class="py-14" aria-labelledby="abiertos">
+    <div class="contenedor">
+      <h2 id="abiertos" class="titulo-seccion">Inscripciones abiertas</h2>
+      <p class="mt-2 text-sm"><span class="estado bg-lima text-fpc-950">Demo</span> Torneos de ejemplo para enseñar la inscripción online con pago.</p>
+      <ul class="mt-8 grid gap-6 md:grid-cols-3">
+        {abiertos.map((t) => (
+          <li class="marco flex flex-col gap-3 p-6">
+            <h3 class="text-xl">{t.nombre}</h3>
+            <p class="text-sm font-bold">{rangoFechas(t)}</p>
+            <p class="text-sm">Inscripción: <strong>{eur(t.precio)} por pareja</strong> · cierre {fecha(t.cierre)}</p>
+            <p class="text-sm">{t.premios}</p>
+            <p class="mt-auto pt-2"><a class="btn-azul" href={url(`demo/inscripcion/?torneo=${t.id}`)}>Inscribirse →</a></p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section id="calendario" class="bg-fpc-50 py-14" aria-labelledby="cal">
+    <div class="contenedor">
+      <h2 id="cal" class="titulo-seccion">Calendario</h2>
+      <div class="tabla-wrap mt-8 bg-white" tabindex="0" role="region" aria-labelledby="cal-cap">
+        <table class="tabla">
+          <caption id="cal-cap">Calendario de torneos (los torneos abiertos son de ejemplo)</caption>
+          <thead><tr><th scope="col">Torneo</th><th scope="col">Fechas</th><th scope="col">Inscripción</th><th scope="col">Estado</th></tr></thead>
+          <tbody>
+            {calendario.map((t) => (
+              <tr>
+                <th scope="row">{t.nombre}</th>
+                <td data-label="Fechas">{rangoFechas(t)}</td>
+                <td data-label="Inscripción">{eur(t.precio)} / pareja</td>
+                <td data-label="Estado">{t.estado === 'abierto' ? <span class="estado-pagado">Abierto</span> : <span class="estado-devuelto">Finalizado</span>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-14" aria-labelledby="finalizados">
+    <div class="contenedor">
+      <h2 id="finalizados" class="titulo-seccion">Torneos finalizados</h2>
+      <div class="mt-8 grid gap-16">{TORNEOS_PASADOS.map((t) => <TorneoPasado t={t} />)}</div>
+    </div>
+  </section>
+</Base>

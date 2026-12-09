@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITIO } from '../data/sitio';
+---
+<Base titulo="Contacto" descripcion="Ponte en contacto con la Federación de Pádel de Ceuta.">
+  <section class="py-10">
+    <div class="contenedor grid gap-6 lg:grid-cols-[1fr_1.3fr]">
+      <div class="marco p-6 sm:p-8">
+        <h1 class="text-4xl sm:text-5xl">Ponte en contacto con nosotros</h1>
+        <p class="mt-4">Usa el formulario para escribir a la Federación de Pádel de Ceuta y te responderemos a la mayor brevedad posible.</p>
+        <h2 class="mt-8 text-lg">Encuéntranos</h2>
+        <address class="mt-2 not-italic">{SITIO.direccion}</address>
+      </div>
+      <form class="marco grid gap-5 p-6 sm:p-8" id="form-contacto" novalidate>
+        <div class="campo"><label for="c-nombre">Tu nombre completo</label><input id="c-nombre" name="nombre" autocomplete="name" required data-error="c-nombre-err" /><span id="c-nombre-err" class="error-msg">Escribe tu nombre.</span></div>
+        <div class="campo"><label for="c-empresa">Marca o empresa <span class="font-normal">(opcional)</span></label><input id="c-empresa" name="empresa" autocomplete="organization" /></div>
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div class="campo"><label for="c-tel">Teléfono</label><input id="c-tel" name="telefono" type="tel" autocomplete="tel" /></div>
+          <div class="campo"><label for="c-email">Email</label><input id="c-email" name="email" type="email" autocomplete="email" required data-error="c-email-err" /><span id="c-email-err" class="error-msg">Escribe un email válido.</span></div>
+        </div>
+        <div class="campo"><label for="c-msg">Mensaje</label><textarea id="c-msg" name="mensaje" rows="5" placeholder="Escribe aquí lo que necesitas" required data-error="c-msg-err"></textarea><span id="c-msg-err" class="error-msg">Escribe tu mensaje.</span></div>
+        <p><button class="btn-azul" type="submit">Enviar</button></p>
+        <p id="c-ok" class="hidden bg-fpc-50 p-4 text-sm" role="status"></p>
+      </form>
+    </div>
+  </section>
+</Base>
+<script>
+  import { activarValidacion } from '../scripts/validacion';
+  const f = document.querySelector<HTMLFormElement>('#form-contacto')!;
+  activarValidacion(f);
+  f.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!f.checkValidity()) { (f.querySelector(':invalid') as HTMLElement)?.focus(); f.reportValidity(); return; }
+    const ok = f.querySelector<HTMLElement>('#c-ok')!;
+    ok.textContent = 'Versión de prueba: el formulario funciona, pero todavía no envía el mensaje. Al pasar a producción se conectará al correo de la federación.';
+    ok.classList.remove('hidden');
+  });
+</script>

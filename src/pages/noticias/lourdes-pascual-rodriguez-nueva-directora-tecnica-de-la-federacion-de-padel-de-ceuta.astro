@@ -1,0 +1,26 @@
+---
+import Base from '../../layouts/Base.astro';
+import { img, url } from '../../lib/url';
+---
+<Base titulo="Lourdes Pascual Rodríguez, nueva directora técnica" imagen="noticia-directora-tecnica.webp" lcp="noticia-directora-tecnica.webp" descripcion="Lourdes Pascual Rodríguez se incorpora como directora técnica de la Federación de Pádel de Ceuta.">
+  <article class="py-10">
+    <div class="contenedor max-w-4xl">
+      <nav aria-label="Ruta" class="text-sm"><a class="hover:underline" href={url('')}>Inicio</a> / Noticias / Nueva dirección técnica</nav>
+      <p class="mt-6 text-xs font-black uppercase tracking-widest">Federación</p>
+      <h1 class="mt-2 text-4xl sm:text-5xl">Lourdes Pascual Rodríguez, nueva directora técnica de la Federación de Pádel de Ceuta</h1>
+      <p class="mt-4 text-sm"><time datetime="2026-07-30">Publicado el 30 de julio de 2026</time> · Federación de Pádel de Ceuta · 3 min de lectura</p>
+      <img src={img('noticia-directora-tecnica.webp')} alt="Lourdes Pascual Rodríguez en la pista" width="1000" height="750" fetchpriority="high" class="mt-8 w-full object-cover" />
+      <div class="mt-8 space-y-5 text-lg text-fpc-950/90">
+        <p>La Federación de Pádel de Ceuta incorpora a Lourdes Pascual Rodríguez como directora técnica, lo que abre una nueva etapa para el organismo.</p>
+        <p>Pascual ha sido jugadora profesional en World Padel Tour y Premier Padel, donde llegó al puesto 58 del ranking. Suma más de 14 años como entrenadora, especializada en la formación de jugadores de todos los niveles, y ha dirigido su propia escuela durante cuatro años.</p>
+        <p>Ya trabaja con las selecciones ceutíes de menores, masculina y femenina, de cara al Campeonato de España de Selecciones Autonómicas de Menores, en el que Ceuta participa por primera vez.</p>
+        <p class="text-base italic">Texto provisional para la maqueta: al publicar se sustituirá por la noticia completa de la web actual.</p>
+      </div>
+      <div class="mt-8 grid gap-4 sm:grid-cols-3">
+        {['noticia-directora-2.webp', 'noticia-directora-3.webp', 'noticia-directora-4.webp'].map((f, i) => (
+          <img src={img(f)} alt={['Primera sesión de trabajo con los jugadores', 'Selecciones de menores en preparación', 'Sesión de tecnificación en pista'][i]} width="600" height="450" loading="lazy" class="aspect-[4/3] w-full object-cover" />
+        ))}
+      </div>
+    </div>
+  </article>
+</Base>

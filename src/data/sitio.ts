@@ -1,0 +1,77 @@
+export const SITIO = {
+  nombre: 'Federación de Pádel de Ceuta',
+  corto: 'F.P.C',
+  descripcion:
+    'Descubre la web oficial de la Federación de Pádel de Ceuta: noticias, competiciones, rankings, licencias y toda la actualidad del pádel ceutí.',
+  direccion: 'C/ Pepe Remigio, 1 (Edificio Florencia), Ceuta',
+  facebook: 'https://www.facebook.com/fpadelceuta/',
+  instagram: 'https://www.instagram.com/fpadelceuta/',
+  licenciaFEP: 'https://padelfederacion.es/Paginas/Ceuta/Solicitudlicencia.asp',
+  rankingAbsoluto: 'https://padelfederacion.es/Paginas/Ceuta/Rnk_Abs_RF.asp',
+  rankingVeteranos: 'https://padelfederacion.es/Paginas/Ceuta/Rnk_Vet_RF.asp',
+};
+
+export const MENU = [
+  { texto: 'Inicio', href: '' },
+  { texto: 'Torneos', href: 'campeonatos-torneos-padel-ceuta/' },
+  { texto: 'Rankings', href: 'rankings/' },
+  { texto: 'Galería', href: 'galeria-fotografica/' },
+  { texto: 'Contacto', href: 'contacto/' },
+  { texto: 'Demo inscripciones', href: 'demo/', demo: true },
+];
+
+export const PATROCINADORES = [
+  { nombre: 'Baleària', img: 'patro-balearia.webp' },
+  { nombre: 'ICD Ceuta', img: 'patro-icd.webp' },
+  { nombre: 'Kareena Electronics', img: 'patro-kareena.webp' },
+  { nombre: 'Don Digital', img: 'patro-dondigital.webp' },
+  { nombre: 'HEAD, pelota oficial de la Federación de Pádel de Ceuta', img: 'patro-head.webp' },
+];
+
+// Mismo orden que el carrusel de la portada actual
+export const GALERIA = [
+  { titulo: 'Fotos Campeonato de Ceuta 2026', fecha: 'Del 24 al 28 de noviembre', nota: '(Partidos)', img: 'hero.avif', href: 'https://fpadelceuta.com/fotos-campeonato-de-ceuta-2026/' },
+  { titulo: 'Fotos III Torneo Pádel F.P.C 2026', fecha: 'Del 21 al 25 de octubre', nota: '(Premios y partidos)', img: 'iii-torneo-2026-premios.avif', href: 'https://fpadelceuta.com/fotos-iii-torneo-padel-fpc-2026/' },
+  { titulo: 'Fotos Final Torneo FIP Silver 2025', fecha: '', nota: '', img: 'fip-final-domingo.webp', href: 'https://fpadelceuta.com/fotos-final-torneo-fip-silver-2025-domingo-14-09/' },
+  { titulo: 'Fotos Torneo FIP Silver 2025', fecha: 'Sábado 13-09', nota: '(Por la tarde)', img: 'fip-sabado-tarde.webp', href: 'https://fpadelceuta.com/fotos-torneo-fip-silver-padel-ceuta-2025-sabado-13-09-por-la-tarde/' },
+  { titulo: 'Torneo Benéfico Pepemix 2025', fecha: 'José Rodríguez', nota: '', img: 'cartel-pepemix.webp', href: 'https://fpadelceuta.com/torneo-pepe-rodriguez-pepemix-2025/' },
+  { titulo: 'Fotos Torneo FIP Silver 2025', fecha: 'Viernes 12-09', nota: '(Por la tarde)', img: 'fip-viernes-tarde.webp', href: 'https://fpadelceuta.com/fotos-torneo-fip-silver-padel-ceuta-2025-viernes-12-09-por-la-tarde/' },
+  { titulo: 'Fotos Torneo FIP Silver 2025', fecha: 'Sábado 13-09', nota: '(Por la mañana)', img: 'fip-sabado-manana.webp', href: 'https://fpadelceuta.com/fotos_torneo_fip_silver_ceuta_2025_sabado_13-09_por_la_manana/' },
+  { titulo: 'Fotos Torneo FIP Silver 2025', fecha: 'Miércoles 10-09', nota: '', img: 'fip-miercoles.webp', href: 'https://fpadelceuta.com/fotos-torneo-fip-silver-2025-miercoles-10-09/' },
+  { titulo: 'Fotos Torneo FIP Silver 2025', fecha: 'Jueves 11-09', nota: '(Por la mañana)', img: 'fip-jueves-manana.webp', href: 'https://fpadelceuta.com/fotos-torneo-fip-silver-2025-jueves-11-09-por-la-manana/' },
+  { titulo: 'Fotos Torneo FIP Silver 2025', fecha: 'Jueves 11-09', nota: '(Por la tarde)', img: 'fip-jueves-tarde.webp', href: 'https://fpadelceuta.com/fotos-torneo-fip-silver-padel-ceuta-2025-jueves-11-09-por-la-tarde/' },
+  { titulo: 'Fotos Torneo FIP Silver 2025', fecha: 'Viernes 12-09', nota: '(Por la mañana)', img: 'fip-viernes-manana.webp', href: 'https://fpadelceuta.com/fotos-torneo-fip-silver-padel-ceuta-2025-viernes-12-09-por-la-manana/' },
+];
+
+export const TORNEOS_PASADOS = [
+  {
+    titulo: 'Campeonato de Ceuta 2026',
+    fechas: 'Del 24 al 28 de noviembre',
+    texto: 'Enhorabuena a todas las parejas participantes y gracias por el nivel y la deportividad de estos días. Ya puedes ver las fotos de la entrega de trofeos y de los partidos.',
+    img: 'campeonato-2026-premios.avif',
+    alt: 'Entrega de trofeos del Campeonato de Ceuta de Pádel 2026',
+    premios: [
+      ['Campeón', '300 €'],
+      ['Finalista', '150 €'],
+      ['Consolación', 'Material deportivo'],
+    ],
+    nota: 'Mínimo 8 parejas por cuadro',
+    fotos: 'https://fpadelceuta.com/fotos-campeonato-de-ceuta-2026/',
+    textoFotos: 'Ver fotos del campeonato',
+  },
+  {
+    titulo: 'III Torneo Pádel F.P.C 2026',
+    fechas: 'Del 21 al 25 de octubre',
+    texto: 'Enhorabuena a todas las parejas participantes y gracias por el nivel y la deportividad de estos días. Ya puedes ver las fotos de la entrega de premios y de los partidos.',
+    img: 'cartel-iii-torneo-2026.webp',
+    alt: 'Cartel del III Torneo Pádel F.P.C 2026, del 21 al 25 de octubre en Ceuta',
+    premios: [
+      ['Campeón', '160 €'],
+      ['Finalista', '80 €'],
+      ['Consolación', 'Material deportivo'],
+    ],
+    nota: 'Mínimo 8 parejas por cuadro',
+    fotos: 'https://fpadelceuta.com/fotos-iii-torneo-padel-fpc-2026/',
+    textoFotos: 'Ver fotos del torneo',
+  },
+];

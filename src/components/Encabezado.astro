@@ -1,0 +1,12 @@
+---
+interface Props { titulo: string; antetitulo?: string; texto?: string }
+const { titulo, antetitulo, texto } = Astro.props;
+---
+<section class="bg-fpc-900 text-white">
+  <div class="contenedor py-14 sm:py-20">
+    {antetitulo && <p class="antetitulo text-lima">{antetitulo}</p>}
+    <h1 class="max-w-4xl text-4xl text-white sm:text-5xl">{titulo}</h1>
+    {texto && <p class="mt-4 max-w-3xl text-lg text-slate-200">{texto}</p>}
+    <slot />
+  </div>
+</section>

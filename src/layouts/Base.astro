@@ -1,0 +1,61 @@
+---
+import '../styles/global.css';
+import Cabecera from '../components/Cabecera.astro';
+import Pie from '../components/Pie.astro';
+import AvisoDemo from '../components/AvisoDemo.astro';
+import { SITIO } from '../data/sitio';
+import { img, url } from '../lib/url';
+
+interface Props {
+  titulo?: string;
+  descripcion?: string;
+  imagen?: string;
+  demo?: boolean;
+  lcp?: string; // imagen LCP a precargar
+}
+const { titulo, descripcion = SITIO.descripcion, imagen = 'hero.avif', demo = false, lcp } = Astro.props;
+const tituloCompleto = titulo ? `${titulo} - ${SITIO.nombre}` : SITIO.nombre;
+const canonica = new URL(Astro.url.pathname, Astro.site);
+const esPages = import.meta.env.BASE_URL !== '/';
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloCompleto}</title>
+    <meta name="description" content={descripcion} />
+    {(esPages || demo) && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonica} />
+    <link rel="icon" type="image/png" href={img('favicon.png')} />
+    <link rel="sitemap" href={url('sitemap-index.xml')} />
+    <meta name="theme-color" content="#0b1f3a" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:site_name" content={SITIO.nombre} />
+    <meta property="og:title" content={tituloCompleto} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:image" content={new URL(img(imagen), Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {lcp && <link rel="preload" as="image" href={img(lcp)} fetchpriority="high" />}
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'SportsOrganization',
+      name: SITIO.nombre,
+      sport: 'Pádel',
+      url: Astro.site?.toString(),
+      logo: new URL(img('logo.png'), Astro.site).toString(),
+      address: { '@type': 'PostalAddress', streetAddress: 'C/ Pepe Remigio, 1 (Edificio Florencia)', addressLocality: 'Ceuta', addressCountry: 'ES' },
+      sameAs: [SITIO.facebook, SITIO.instagram],
+    })} />
+  </head>
+  <body class="flex min-h-dvh flex-col">
+    <a href="#contenido" class="visually-hidden z-50 rounded bg-lima px-4 py-2 font-semibold text-fpc-950 focus:fixed focus:left-4 focus:top-4">Ir al contenido</a>
+    {demo && <AvisoDemo />}
+    <Cabecera />
+    <main id="contenido" class="flex-1">
+      <slot />
+    </main>
+    <Pie />
+  </body>
+</html>

@@ -1,0 +1,30 @@
+---
+import { PATROCINADORES } from '../data/sitio';
+import { img } from '../lib/url';
+const lista = [...PATROCINADORES, ...PATROCINADORES]; // duplicada para el desplazamiento continuo
+---
+<section class="bg-fpc-700 py-10 text-white" aria-labelledby="patrocinadores">
+  <div class="contenedor grid gap-4 md:grid-cols-[1fr_2fr]">
+    <div class="border border-white/70 p-6">
+      <h2 id="patrocinadores" class="text-2xl text-white sm:text-3xl">Nuestros patrocinadores oficiales</h2>
+      <p class="mt-6 font-semibold">Conoce los colaboradores que apoyan a la Federación de Pádel de Ceuta</p>
+    </div>
+    <div class="marquesina flex items-center overflow-hidden border border-white/70 py-6">
+      <ul class="pista flex w-max items-center gap-14 pl-14">
+        {lista.map((p, i) => (
+          <li aria-hidden={i >= PATROCINADORES.length ? 'true' : undefined}>
+            <img src={img(p.img)} alt={i >= PATROCINADORES.length ? '' : p.nombre} width="160" height="60" loading="lazy" class="h-12 w-auto max-w-40 object-contain" />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .pista { animation: desplazar 28s linear infinite; }
+    .marquesina:hover .pista, .marquesina:focus-within .pista { animation-play-state: paused; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pista { flex-wrap: wrap; width: auto; } }
+  @keyframes desplazar { to { translate: -50% 0; } }
+</style>

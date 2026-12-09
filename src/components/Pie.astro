@@ -1,0 +1,46 @@
+---
+import { SITIO } from '../data/sitio';
+import { url, img } from '../lib/url';
+const anio = new Date().getFullYear();
+---
+<footer class="mt-auto">
+  <section class="bg-fpc-700 text-white" aria-label="Financiación">
+    <div class="contenedor flex flex-col items-center gap-6 py-8 text-center md:flex-row md:justify-between md:text-left">
+      <p class="text-sm md:max-w-2xl">Programa KIT DIGITAL cofinanciado por los fondos NEXT GENERATION (EU) del mecanismo de recuperación y resiliencia</p>
+      <div class="flex flex-col items-center gap-4 md:items-end">
+        <img src={img('kit-digital-ue.webp')} alt="Financiado por la Unión Europea – NextGenerationEU" width="300" height="73" loading="lazy" class="h-9 w-auto" />
+        <img src={img('kit-digital-prtr.webp')} alt="Plan de Recuperación, Transformación y Resiliencia" width="160" height="40" loading="lazy" class="h-9 w-auto" />
+      </div>
+    </div>
+  </section>
+  <div class="bg-white py-12">
+    <div class="contenedor">
+      <div class="border border-fpc-700/60 p-6 sm:p-8">
+        <p class="text-lg font-black">Sé el primero en enterarte de campeonatos y de novedades</p>
+        <div class="mt-10 grid gap-8 sm:grid-cols-3">
+          <div class="border-l border-fpc-700/60 pl-4">
+            <h2 class="text-base">Contacta con nosotros</h2>
+            <address class="mt-4 text-sm not-italic">{SITIO.direccion}</address>
+            <p class="mt-2 text-sm"><a class="underline-offset-2 hover:underline" href={url('contacto/')}>Formulario de contacto</a></p>
+          </div>
+          <div class="border-l border-fpc-700/60 pl-4">
+            <h2 class="text-base">Enlaces</h2>
+            <ul class="mt-4 space-y-1 text-sm">
+              <li><a class="hover:underline" href={url('alta-nueva-licencia-federativa-de-jugador/')}>Fedérate</a></li>
+              <li><a class="hover:underline" href={url('galeria-fotografica/')}>Galería Fotográfica</a></li>
+              <li><a class="hover:underline" href={url('campeonatos-torneos-padel-ceuta/')}>Campeonatos / Torneo</a></li>
+            </ul>
+          </div>
+          <div class="border-l border-fpc-700/60 pl-4">
+            <h2 class="text-base">Encuéntranos</h2>
+            <ul class="mt-4 space-y-1 text-sm">
+              <li><a class="hover:underline" href={SITIO.facebook} rel="noopener" target="_blank">Facebook</a></li>
+              <li><a class="hover:underline" href={SITIO.instagram} rel="noopener" target="_blank">Instagram</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <p class="mt-6 text-center text-sm">©Federación de Padel de Ceuta, {anio} - Diseñada y Desarrollada por <a class="underline" href="https://dondigital.es/" rel="noopener">DonDigital</a></p>
+    </div>
+  </div>
+</footer>

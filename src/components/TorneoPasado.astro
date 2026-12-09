@@ -1,0 +1,31 @@
+---
+import { img, url } from '../lib/url';
+interface Props { t: { titulo: string; fechas: string; texto: string; img: string; alt: string; premios: string[][]; nota: string; fotos: string; textoFotos: string } }
+const { t } = Astro.props;
+---
+<article class="grid gap-3">
+  <div class="marco p-6 sm:p-8">
+    <h3 class="text-3xl sm:text-5xl">{t.titulo}</h3>
+    <p class="mt-3 text-lg font-bold">Torneo finalizado · {t.fechas}</p>
+    <p class="mt-3 max-w-4xl text-fpc-700/90">{t.texto}</p>
+  </div>
+  <div class="grid gap-3 md:grid-cols-[1.4fr_1fr]">
+    <div class="marco flex items-end p-6">
+      <a class="btn-azul w-full justify-between sm:w-auto sm:min-w-72" href={t.fotos}>{t.textoFotos} <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="marco p-5 text-sm">
+      <p class="text-xs font-black uppercase tracking-wide">Premios</p>
+      <dl class="mt-2 divide-y divide-fpc-700/20">
+        {t.premios.map(([k, v]) => (<div class="flex justify-between py-1.5"><dt>{k}</dt><dd class="font-bold">{v}</dd></div>))}
+      </dl>
+      <p class="mt-2 flex items-center gap-2 text-xs">
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5.5"/></svg>
+        {t.nota}
+      </p>
+    </div>
+  </div>
+  <a class="marco flex items-center justify-between px-5 py-3 text-sm" href={url('alta-nueva-licencia-federativa-de-jugador/')}>
+    <span>¿Aún no tienes licencia federativa?</span><span class="font-bold">Fedérate →</span>
+  </a>
+  <img src={img(t.img)} alt={t.alt} width="768" height="1024" loading="lazy" decoding="async" class="mx-auto mt-3 max-h-[34rem] w-auto max-w-full object-contain" />
+</article>

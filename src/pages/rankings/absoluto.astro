@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+const FEP = 'https://padelfederacion.es/Paginas/Ceuta/Rnk_Abs_RF.asp';
+---
+<Base titulo="Ranking Absoluto de Pádel Ceuta" descripcion="Clasificación oficial absoluta, masculina y femenina. Datos de la Federación Española de Pádel.">
+  <section class="py-10">
+    <div class="contenedor">
+      <div class="marco p-6 sm:p-8">
+        <h1 class="text-4xl sm:text-5xl">Ranking Absoluto</h1>
+        <p class="mt-3">Clasificación oficial absoluta, masculina y femenina. Puedes filtrar por categoría y buscar por apellido.</p>
+      </div>
+      <iframe src={FEP} title="Ranking Absoluto publicado por la Federación Española de Pádel" loading="lazy" class="mt-6 h-[80dvh] min-h-[36rem] w-full border border-fpc-700/40 bg-white"></iframe>
+      <p class="mt-3 text-sm">¿No se ve el ranking? <a class="font-bold underline" href={FEP} rel="noopener" target="_blank">Ábrelo en la web de la Federación Española de Pádel</a>.</p>
+      <div class="mt-6 flex flex-col items-start gap-4 bg-fpc-700 p-6 text-white sm:flex-row sm:items-center sm:justify-between">
+        <div><h2 class="text-xl text-white">¿Todavía no estás federado?</h2><p class="text-sm">Necesitas una licencia federativa en vigor para aparecer en los rankings.</p></div>
+        <a class="btn-blanco" href={url('alta-nueva-licencia-federativa-de-jugador/')}>Fedérate →</a>
+      </div>
+    </div>
+  </section>
+</Base>

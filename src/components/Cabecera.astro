@@ -1,0 +1,68 @@
+---
+import { MENU } from '../data/sitio';
+import { url, img } from '../lib/url';
+const actual = Astro.url.pathname;
+const esActual = (href: string) => {
+  const destino = url(href);
+  return destino === url('') ? actual === destino : actual.startsWith(destino);
+};
+---
+<header class="site-header sticky top-0 z-40 bg-white text-fpc-700 shadow-[0_2px_12px_rgb(11_44_82/0.08)]">
+  <div class="contenedor flex h-16 items-center justify-between gap-4">
+    <a href={url('')} class="flex shrink-0 items-center gap-3" aria-label="Federación de Pádel de Ceuta, inicio">
+      <img src={img('logo.png')} alt="" width="200" height="56" class="h-9 w-auto" fetchpriority="high" decoding="async" />
+    </a>
+    <nav class="site-nav" aria-label="Principal">
+      <button type="button" class="menu-button flex min-h-11 items-center gap-2 rounded px-3 font-semibold uppercase xl:hidden" popovertarget="site-menu" aria-controls="site-menu">
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span>Menú</span>
+      </button>
+      <ul id="site-menu" class="site-menu" popover="auto">
+        {MENU.map((m) => (
+          <li>
+            <a href={url(m.href)} aria-current={esActual(m.href) ? 'page' : undefined}
+               class:list={['menu-link', m.demo && 'menu-demo']}>{m.texto}</a>
+          </li>
+        ))}
+        <li><a href={url('alta-nueva-licencia-federativa-de-jugador/')} class="cta-federate">Fedérate</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .menu-button { anchor-name: --menu-button; }
+  .site-menu {
+    position: fixed; inset: auto;
+    inset-block-start: 4.5rem;
+    inset-block-start: anchor(--menu-button bottom);
+    inset-inline-end: 1rem;
+    inline-size: min(80dvw, 22rem);
+    max-block-size: calc(100dvh - 7rem);
+    margin-block-start: 0.5rem;
+    overflow: auto;
+    padding: 0.75rem;
+    border: 0;
+    border-radius: 1rem;
+    background: white;
+    color: var(--color-fpc-700);
+    box-shadow: 0 20px 40px rgb(0 0 0 / 0.35);
+  }
+  .site-menu:is(:popover-open, .\:popover-open) { display: grid; gap: 0.25rem; }
+  .menu-link { display: flex; min-block-size: 2.75rem; align-items: center; padding-inline: 0.875rem; font-size: 0.9375rem; font-weight: 500; text-transform: uppercase; }
+  .menu-link:hover { color: var(--color-fpc-950); }
+  .menu-link[aria-current='page'] { box-shadow: inset 0 -2px 0 var(--color-lima-600); }
+  .menu-demo { color: var(--color-fpc-950); background: var(--color-lima); border-radius: 0.25rem; }
+  .cta-federate { display: inline-flex; min-block-size: 2.5rem; align-items: center; padding-inline: 0.75rem; margin-inline-start: 0.5rem; border-radius: 0.25rem; background: var(--color-fpc-700); color: white; font-weight: 500; text-transform: uppercase; }
+  .cta-federate:hover { background: var(--color-fpc-950); }
+  @media (width >= 80rem) {
+    .site-menu {
+      position: static; display: flex; align-items: center; gap: 0.25rem;
+      inline-size: auto; max-block-size: none; overflow: visible; margin: 0; padding: 0;
+      background: transparent; box-shadow: none;
+    }
+    .site-menu::backdrop { display: none; }
+    .menu-link { padding-inline: 0.75rem; }
+  }
+  @media (forced-colors: active) { .menu-link[aria-current='page'] { text-decoration: underline; } }
+</style>

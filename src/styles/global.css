@@ -1,0 +1,91 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter-tight';
+
+/* Tokens de marca: ajusta aquí los colores para igualarlos al 100 % con la web original */
+@theme {
+  /* Valores tomados de la web actual (Elementor): azul #165599, fondo #EFF5FC, lima #DAF65D, Inter Tight */
+  --font-sans: 'Inter Tight Variable', 'Inter Tight', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --color-fpc-950: #0b2c52;
+  --color-fpc-900: #0f3f73;
+  --color-fpc-800: #134a87;
+  --color-fpc-700: #165599;
+  --color-fpc-600: #17539f;
+  --color-fpc-200: #b9cfe8;
+  --color-fpc-100: #dde9f7;
+  --color-fpc-50: #eff5fc;
+  --color-lima: #daf65d;
+  --color-lima-600: #b9d63a;
+  --color-ok: #137a3a;
+  --color-ko: #b42318;
+  --color-pendiente: #9a5b00;
+}
+
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-2.5 text-base font-medium transition-colors;
+}
+@utility estado {
+  @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide whitespace-nowrap;
+}
+
+@layer base {
+  html { color-scheme: light; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, ::before, ::after { animation: none !important; transition: none !important; } }
+  body { @apply bg-white text-fpc-700 font-sans antialiased; }
+  h1, h2, h3 { text-wrap: balance; @apply text-fpc-700 font-black tracking-tight; }
+  p { text-wrap: pretty; }
+  :focus-visible { outline: 3px solid var(--color-lima-600); outline-offset: 2px; }
+  img { @apply bg-fpc-100; }
+  img[src$='.png'], img[src*='patro-'], img[src*='kit-digital'] { background: transparent; }
+  dialog:modal { overscroll-behavior: contain; }
+  dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: rgb(7 20 40 / 0.6); }
+}
+
+@layer components {
+  .contenedor { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
+  .btn-lima { @apply btn bg-lima text-fpc-950 hover:bg-lima-600; }
+  .btn-blanco { @apply btn bg-white text-fpc-700 hover:bg-fpc-50; }
+  .btn-azul { @apply btn bg-fpc-700 text-white hover:bg-fpc-950; }
+  .btn-borde { @apply btn border-2 border-current hover:bg-white/10; }
+  .titulo-seccion { @apply text-3xl sm:text-[2.375rem] leading-tight; }
+  .marco { @apply border border-fpc-700/60 bg-white; }
+  .antetitulo { @apply mb-2 inline-block text-xs font-bold uppercase tracking-[0.2em] text-fpc-600; }
+  .tarjeta { @apply bg-white border border-fpc-700/50; }
+
+  /* Formularios */
+  .campo { @apply grid gap-1.5; }
+  .campo label { @apply text-sm font-semibold text-fpc-950; }
+  .campo :is(input, select, textarea) { @apply min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900; }
+  .campo :is(input, select, textarea):focus-visible { outline-offset: 0; }
+  .campo :is(input, select, textarea):user-invalid { border-color: var(--color-ko); background: #fdf2f1; }
+  .campo .pista { @apply text-xs text-slate-600; }
+  .error-msg { display: none; @apply text-sm text-ko; }
+  :is(input, select, textarea):user-invalid ~ .error-msg { display: block; }
+
+  /* Tablas responsivas (stacked en contenedores estrechos) */
+  .tabla-wrap { overflow: auto; max-inline-size: 100%; container-type: inline-size; @apply rounded-xl ring-1 ring-slate-200; }
+  .tabla { @apply w-full text-left text-sm; border-collapse: separate; border-spacing: 0; }
+  .tabla caption { @apply px-4 py-3 text-left font-semibold text-fpc-900; }
+  .tabla thead { position: sticky; inset-block-start: 0; z-index: 1; }
+  .tabla th, .tabla td { @apply border-b border-slate-200 px-4 py-3 align-top; }
+  .tabla thead th { @apply bg-fpc-700 text-xs font-semibold uppercase tracking-wide text-white; }
+  .tabla tbody th { @apply bg-white font-semibold text-fpc-900; }
+  .tabla tfoot td, .tabla tfoot th { @apply bg-fpc-50 font-semibold; }
+  @container (width < 720px) {
+    .tabla, .tabla thead, .tabla tbody, .tabla tfoot, .tabla tr, .tabla th, .tabla td { display: block; }
+    .tabla thead { display: none; }
+    .tabla tr { @apply mb-3 rounded-lg ring-1 ring-slate-200; }
+    .tabla tbody th { @apply rounded-t-lg bg-fpc-50; }
+    .tabla td { @apply border-0 py-1.5; }
+    .tabla td[data-label]::before { content: attr(data-label) ': '; @apply font-semibold text-fpc-800; }
+  }
+
+  .estado-pagado { @apply estado bg-green-100 text-ok; }
+  .estado-pendiente { @apply estado bg-amber-100 text-pendiente; }
+  .estado-fallido, .estado-caducado { @apply estado bg-red-100 text-ko; }
+  .estado-devuelto { @apply estado bg-slate-200 text-slate-700; }
+
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important; clip-path: inset(50%) !important; overflow: hidden !important;
+    width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; border: 0 !important; white-space: nowrap !important;
+  }
+}
