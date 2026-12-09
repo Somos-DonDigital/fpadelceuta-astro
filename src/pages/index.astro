@@ -54,17 +54,6 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
     </ul>
   </section>
 
-  <!-- Marquesina -->
-  <div class="marquesina-texto" aria-hidden="true">
-    <div class="mt-pista">
-      {[0, 1].map(() => (
-        <span class="mt-grupo">
-          <span>Compite</span><span class="mt-sep">✦</span><span class="tenue">Fedérate</span><span class="mt-sep">✦</span><span>Pádel en Ceuta</span><span class="mt-sep">✦</span><span class="tenue">Vive la competición</span><span class="mt-sep">✦</span>
-        </span>
-      ))}
-    </div>
-  </div>
-
   <!-- Galería de torneos -->
   <section class="py-16" aria-labelledby="recorrido">
     <div class="contenedor cab-seccion" data-anim="sube">
@@ -171,12 +160,6 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
   .cab-seccion { display: grid; gap: 1.25rem 3rem; align-items: end; }
   @media (min-width: 64rem) { .cab-seccion { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
   .cab-seccion .titulo-seccion { max-width: 20ch; }
-  .marquesina-texto { overflow: hidden; border-block: 1px solid var(--color-fpc-100); background: var(--color-fpc-50); padding-block: 1.1rem; }
-  .mt-pista { display: flex; width: max-content; }
-  .mt-grupo { display: flex; align-items: center; gap: 2rem; padding-right: 2rem; font-weight: 900; font-size: clamp(1.6rem, 3vw, 2.75rem); letter-spacing: -0.02em; white-space: nowrap; color: var(--color-fpc-700); }
-  .mt-sep { font-size: 0.5em; color: var(--color-fpc-600); }
-  @media (prefers-reduced-motion: no-preference) { .mt-pista { animation: mt-desliza 38s linear infinite; } }
-  @keyframes mt-desliza { to { transform: translateX(-50%); } }
   .pasos-home { display: grid; gap: 1rem; counter-reset: ph; }
   @media (min-width: 64rem) { .pasos-home { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; align-items: center; } }
   .pasos-home > li:not(.ph-cta) { display: flex; gap: 1rem; align-items: flex-start; padding: 1.5rem; border-radius: 1.25rem; background: #fff; box-shadow: 0 1px 0 rgb(22 85 153 / 0.08), 0 12px 30px -20px rgb(11 44 82 / 0.35); height: 100%; }
