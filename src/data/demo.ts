@@ -18,6 +18,9 @@ export interface Jugador {
   licencia: string;
   email: string;
   genero: 'M' | 'F';
+  dni: string;
+  nacimiento: string;
+  telefono: string;
   ranking: { categoria: string; posicion: number; puntos: number };
 }
 
@@ -33,6 +36,10 @@ export const TORNEOS: Torneo[] = [
 
 const j = (id: string, nombre: string, genero: 'M' | 'F', categoria: string, posicion: number, puntos: number): Jugador => ({
   id, nombre, genero, licencia: `CE-${id.slice(1).padStart(4, '0')}`,
+  // DNI, fecha y teléfono ficticios (rangos de ejemplo, no corresponden a nadie)
+  dni: `0000${id.slice(1).padStart(4, '0')}T`,
+  nacimiento: `19${80 + ((Number(id.slice(1)) * 7) % 20)}-0${1 + (Number(id.slice(1)) % 9)}-1${Number(id.slice(1)) % 9}`,
+  telefono: `+34 600 000 ${id.slice(1).padStart(3, '0')}`,
   email: `${nombre.split(' ')[0].toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '')}.${id}@ejemplo.test`,
   ranking: { categoria, posicion, puntos },
 });

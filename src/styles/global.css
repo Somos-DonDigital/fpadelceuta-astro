@@ -61,6 +61,25 @@
   .error-msg { display: none; @apply text-sm text-ko; }
   :is(input, select, textarea):user-invalid ~ .error-msg { display: block; }
 
+  /* Formulario con la estética del actual (Elementor): solo línea inferior, etiquetas en azul */
+  .form-fpc { @apply border-x border-fpc-700 bg-transparent px-1; }
+  .form-fpc .grupo { @apply grid gap-x-6 gap-y-5 sm:grid-cols-2; }
+  .form-fpc .cf { @apply grid content-start gap-1; }
+  .form-fpc .cf-full { @apply sm:col-span-2; }
+  .form-fpc label, .form-fpc legend { @apply text-sm font-semibold text-fpc-700; }
+  .form-fpc :is(input:not([type=checkbox], [type=radio]), select, textarea) {
+    @apply min-h-11 w-full rounded-none border-0 border-b border-fpc-700 bg-transparent px-0 py-2 text-sm font-medium text-fpc-700 placeholder:text-fpc-700/60;
+  }
+  .form-fpc select { @apply px-4; }
+  .form-fpc textarea { @apply border border-fpc-700/40 bg-white px-2; }
+  .form-fpc :is(input, select, textarea):read-only:not(select) { @apply text-fpc-950; }
+  .form-fpc :is(input, select, textarea):focus-visible { outline: none; border-bottom-width: 2px; border-color: var(--color-fpc-950); }
+  .form-fpc :is(input, select, textarea):user-invalid { border-color: var(--color-ko); }
+  .form-fpc .check { @apply flex items-start gap-2 text-sm font-normal text-fpc-700; }
+  .form-fpc .check input { @apply mt-1 size-4 shrink-0 accent-fpc-700; }
+  .form-fpc .subtitulo { @apply mt-4 border-b-2 border-fpc-700 pb-2 text-lg font-black text-fpc-700 sm:col-span-2; }
+  .btn-enviar { @apply btn mx-auto min-w-36 bg-[#007aff] uppercase text-white hover:bg-fpc-700; }
+
   /* Tablas responsivas (stacked en contenedores estrechos) */
   .tabla-wrap { overflow: auto; max-inline-size: 100%; container-type: inline-size; @apply rounded-xl ring-1 ring-slate-200; }
   .tabla { @apply w-full text-left text-sm; border-collapse: separate; border-spacing: 0; }
