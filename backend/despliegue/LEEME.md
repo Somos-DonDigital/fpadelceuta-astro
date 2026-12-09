@@ -15,7 +15,7 @@
 3. Copiar `fpc-app/config.example.php` a `fpc-app/config.php`, rellenarlo y `chmod 600`.
 4. Subir el contenido de `public_html/` a la raíz web del dominio (o subdominio de pruebas).
 5. Importar jugadores desde las inscripciones de WordPress (antes de borrar WordPress):
-   `php ~/fpc-app/bin/importar-wordpress.php ~/public_html/wp-config.php --simular` y después sin `--simular`.
+   `php ~/fpc-app/bin/importar-wordpress.php ~/public_html/fpadelceuta.com/wp-config.php --simular` y después sin `--simular`.
    Solo imprime recuentos; los datos no salen del servidor.
    Alternativa con CSV: `php ~/fpc-app/bin/importar-jugadores.php jugadores.csv [--simular]` y borrar el CSV al terminar.
 6. Cron diario: `php ~/fpc-app/bin/mantenimiento.php`.
