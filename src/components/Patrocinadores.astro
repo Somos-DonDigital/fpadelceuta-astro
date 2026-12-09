@@ -3,17 +3,17 @@ import { PATROCINADORES } from '../data/sitio';
 import { img } from '../lib/url';
 const lista = [...PATROCINADORES, ...PATROCINADORES]; // duplicada para el desplazamiento continuo
 ---
-<section class="bg-fpc-700 py-10 text-white" aria-labelledby="patrocinadores">
-  <div class="contenedor grid gap-4 md:grid-cols-[1fr_2fr]">
-    <div class="border border-white/70 p-6">
-      <h2 id="patrocinadores" class="text-2xl text-white sm:text-3xl">Nuestros patrocinadores oficiales</h2>
-      <p class="mt-6 font-semibold">Conoce los colaboradores que apoyan a la Federación de Pádel de Ceuta</p>
+<section class="bg-fpc-700 py-14 text-white" aria-labelledby="patrocinadores">
+  <div class="contenedor grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+    <div>
+      <p class="antetitulo !text-fpc-200">Gracias por vuestro apoyo</p>
+      <h2 id="patrocinadores" class="text-[clamp(1.75rem,2.6vw,2.6rem)] leading-[1.05] text-white">Nuestros patrocinadores <span class="text-fpc-200">oficiales.</span></h2>
     </div>
-    <div class="marquesina flex items-center overflow-hidden border border-white/70 py-6">
-      <ul class="pista flex w-max items-center gap-14 pl-14">
+    <div class="marquesina flex items-center overflow-hidden py-2 [mask-image:linear-gradient(to_right,transparent,#000_8%,#000_92%,transparent)]">
+      <ul class="pista flex w-max items-center gap-16 pl-16">
         {lista.map((p, i) => (
           <li aria-hidden={i >= PATROCINADORES.length ? 'true' : undefined}>
-            <img src={img(p.img)} alt={i >= PATROCINADORES.length ? '' : p.nombre} width="160" height="60" loading="lazy" class="h-12 w-auto max-w-40 object-contain" />
+            <img src={img(p.img)} alt={i >= PATROCINADORES.length ? '' : p.nombre} width="160" height="60" loading="lazy" class="h-14 w-auto max-w-44 object-contain" />
           </li>
         ))}
       </ul>

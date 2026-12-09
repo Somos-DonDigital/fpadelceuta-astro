@@ -59,14 +59,14 @@ const flecha = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusabl
   .ddtg .c-slide { flex: 0 0 100%; min-width: 100%; display: flex; gap: var(--ddtg-gap); align-items: stretch; }
   .ddtg-destacado { flex: 0 0 44%; max-width: 44%; display: flex; }
   .ddtg-grid { flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ddtg-gap); }
-  .ddtg-item { display: flex; flex: 1; flex-direction: column; min-width: 0; overflow: hidden; color: inherit; }
+  .ddtg-item { display: flex; flex: 1; flex-direction: column; min-width: 0; overflow: hidden; color: inherit; border-radius: 1.25rem; }
   .ddtg-item:focus-visible { outline: 2px solid var(--color-fpc-600); outline-offset: 2px; }
   .ddtg-media { position: relative; display: block; overflow: hidden; background: #e9eef5; flex: 1 1 auto; }
-  .ddtg-item--featured .ddtg-media { min-height: 380px; }
-  .ddtg-item--grid .ddtg-media { min-height: 130px; }
+  .ddtg-item--featured .ddtg-media { min-height: 460px; }
+  .ddtg-item--grid .ddtg-media { min-height: 170px; }
   .ddtg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.45s ease; }
   .ddtg-item:hover .ddtg-img, .ddtg-item:focus-visible .ddtg-img { transform: scale(1.06); }
-  .ddtg-bar { display: flex; align-items: center; gap: 0.75em; background: var(--color-fpc-600); padding: 10px 14px; line-height: 1.25; color: #fff; }
+  .ddtg-bar { display: flex; align-items: center; gap: 0.75em; background: var(--color-fpc-700); padding: 14px 18px; line-height: 1.25; color: #fff; }
   .ddtg-bar-text { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.6em; row-gap: 0.1em; min-width: 0; }
   .ddtg-title { font-weight: 700; }
   .ddtg-sep { align-self: stretch; width: 1px; background: rgb(255 255 255 / 0.7); }

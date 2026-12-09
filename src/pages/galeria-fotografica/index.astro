@@ -1,26 +1,27 @@
 ---
 import SiguientePaso from '../../components/SiguientePaso.astro';
 import Base from '../../layouts/Base.astro';
+import Encabezado from '../../components/Encabezado.astro';
 import { GALERIA } from '../../data/sitio';
 import { enlaceAlbum } from '../../lib/albumes';
 import { img } from '../../lib/url';
 ---
 <Base titulo="Galería Fotográfica" descripcion="Galería de fotos de las competiciones y actividades de la Federación de Pádel de Ceuta.">
-  <section class="py-10">
+  <Encabezado antetitulo="Galería" titulo="Galería de fotos," tenue="torneo a torneo."
+    texto="Las competiciones y actividades deportivas de la Federación de Pádel de Ceuta, tanto en la ciudad como fuera de ella dentro del calendario oficial." />
+  <section class="pb-16">
     <div class="contenedor">
-      <div class="marco p-6 sm:p-8">
-        <h1 class="text-4xl sm:text-5xl">Galería de fotos</h1>
-        <p class="lead mt-3">Las competiciones y actividades deportivas de la Federación de Pádel de Ceuta, tanto en la ciudad como fuera de ella dentro del calendario oficial.</p>
-      </div>
-      <ul class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-anim-grupo>
-        {GALERIA.map((g) => (
-          <li>
-            <a href={enlaceAlbum(g.href)} class="group flex h-full flex-col overflow-hidden border border-fpc-700/40 bg-fpc-700 text-white">
-              <img src={img(g.img)} alt="" width="768" height="577" loading="lazy" decoding="async" class="aspect-[4/3] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
-              <span class="flex items-center justify-between gap-3 p-4">
-                <span><span class="block font-bold">{g.titulo}</span>{g.fecha && <span class="block text-sm font-bold">{g.fecha}</span>}{g.nota && <span class="block text-xs">{g.nota}</span>}</span>
-                <span aria-hidden="true">→</span>
+      <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-anim-grupo>
+        {GALERIA.map((g, i) => (
+          <li class:list={[i === 0 && 'sm:col-span-2 lg:row-span-2']}>
+            <a href={enlaceAlbum(g.href)} class:list={['tarjeta-foto', i === 0 ? 'aspect-[4/3] lg:aspect-auto lg:h-full' : 'aspect-[4/3]']}>
+              <img src={img(g.img)} alt="" width="768" height="577" loading="lazy" decoding="async" />
+              <span class="tarjeta-foto-texto">
+                {g.fecha && <span class="antetitulo !mb-1 !text-fpc-100">{g.fecha}</span>}
+                <span class:list={['block font-black leading-tight tracking-tight', i === 0 ? 'text-[clamp(1.6rem,2.6vw,2.6rem)]' : 'text-xl']}>{g.titulo.replace(/^Fotos /, '')}</span>
+                {g.nota && <span class="mt-1 block text-sm text-fpc-100">{g.nota.replace(/[()]/g, '')}</span>}
               </span>
+              <span class="tarjeta-foto-flecha" aria-hidden="true">→</span>
             </a>
           </li>
         ))}

@@ -58,7 +58,7 @@
   }
   .lead { font-size: clamp(17px, 1.25vw, 19px); line-height: 1.6; max-width: 62ch; }
   .titulo-seccion { font-size: clamp(2rem, 3.8vw, 3.5rem); line-height: 1.08; letter-spacing: -0.02em; }
-  .marco { @apply border border-fpc-700/60 bg-white; }
+  .marco { @apply rounded-2xl border border-fpc-700/25 bg-white; }
   .antetitulo { @apply mb-2 inline-block text-xs font-bold uppercase tracking-[0.2em] text-fpc-600; }
   .tarjeta { @apply bg-white border border-fpc-700/50; }
 
@@ -157,4 +157,25 @@ html { scroll-padding-top: 5rem; }
 @keyframes vt-entra { from { opacity: 0; transform: translateY(10px); } }
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }
+}
+
+/* Tarjetas de foto a sangre con texto sobre velo (galería, rankings, accesos) */
+@layer components {
+  .tarjeta-foto { position: relative; isolation: isolate; display: flex; align-items: flex-end; overflow: hidden; border-radius: 1.5rem; background: var(--color-fpc-950); color: #fff; }
+  .tarjeta-foto > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.33, 1, 0.68, 1); }
+  .tarjeta-foto::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(11 44 82 / 0.92) 0%, rgb(11 44 82 / 0.45) 45%, rgb(11 44 82 / 0) 75%); }
+  .tarjeta-foto-texto { display: block; padding: clamp(1.25rem, 2.4vw, 2rem); padding-right: 4.5rem; }
+  .tarjeta-foto-flecha { position: absolute; right: clamp(1rem, 2vw, 1.5rem); bottom: clamp(1.25rem, 2.4vw, 2rem); display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; background: #fff; color: var(--color-fpc-700); font-weight: 700; transition: transform 0.3s cubic-bezier(0.33, 1, 0.68, 1); }
+  .tarjeta-foto:hover > img { transform: scale(1.04); }
+  .tarjeta-foto:hover .tarjeta-foto-flecha { transform: translateX(4px); }
+  .tarjeta-foto:focus-visible { outline: 3px solid var(--color-fpc-600); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { .tarjeta-foto > img, .tarjeta-foto-flecha { transition: none; } .tarjeta-foto:hover > img { transform: none; } }
+
+  /* Ventajas numeradas con línea superior */
+  .ventajas { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+  .ventajas > li { border-top: 1px solid rgb(22 85 153 / 0.25); padding-top: 1.25rem; }
+  .ventaja-num { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.14em; color: var(--color-fpc-600); margin-bottom: 0.75rem; }
+
+  /* Títulos de sección en dos tonos (como la web del puerto) */
+  .tenue { color: rgb(22 85 153 / 0.45); }
 }

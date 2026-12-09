@@ -1,20 +1,26 @@
 ---
 /**
- * Cabecera de página con la composición de la web original: título grande a todo el ancho y,
- * debajo, uno o dos párrafos en columnas (50 % / 50 %).
+ * Cabecera de página: antetítulo, título grande en dos tonos, uno o dos párrafos en columnas
+ * y, si se pasa `foto`, una franja de foto ancha con esquinas redondeadas.
  */
-interface Props { titulo: string; antetitulo?: string; texto?: string; texto2?: string; fondo?: boolean }
-const { titulo, antetitulo, texto, texto2, fondo = false } = Astro.props;
+import { img } from '../lib/url';
+interface Props { titulo: string; tenue?: string; antetitulo?: string; texto?: string; texto2?: string; fondo?: boolean; foto?: string; fotoAlt?: string; fotoPos?: string }
+const { titulo, tenue, antetitulo, texto, texto2, fondo = false, foto, fotoAlt = '', fotoPos = '50% 30%' } = Astro.props;
 ---
-<section class:list={[fondo && 'bg-fpc-50']}>
+<section class:list={['encabezado', fondo && 'bg-fpc-50']}>
   <div class="contenedor pb-10 pt-14 sm:pb-14 sm:pt-20" data-anim-hero>
-    {antetitulo && <p class="mb-3 text-sm font-bold uppercase tracking-[0.08em] text-fpc-700/80">{antetitulo}</p>}
-    <h1 class="max-w-5xl text-[clamp(2.4rem,4.6vw,5rem)] leading-[1.02]">{titulo}</h1>
+    {antetitulo && <p class="antetitulo">{antetitulo}</p>}
+    <h1 class="max-w-[22ch] text-[clamp(2.4rem,4.6vw,5rem)] leading-[1.02]">{titulo}{tenue && <span class="text-fpc-700/45"> {tenue}</span>}</h1>
     {(texto || texto2) && (
       <div class="mt-6 grid gap-4 text-[clamp(1.125rem,1.44vw,1.3rem)] leading-snug md:mt-8 md:grid-cols-2 md:gap-8">
         {texto && <p set:html={texto} />}
         {texto2 && <p set:html={texto2} />}
       </div>
+    )}
+    {foto && (
+      <figure class="enc-foto mt-10 sm:mt-14">
+        <img src={img(foto)} alt={fotoAlt} width="1600" height="600" decoding="async" fetchpriority="high" class="aspect-[16/9] w-full rounded-[1.75rem] object-cover sm:aspect-[21/8]" style={`object-position:${fotoPos}`} />
+      </figure>
     )}
     <slot />
   </div>

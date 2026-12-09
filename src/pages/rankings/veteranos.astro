@@ -7,7 +7,7 @@ import { SITIO } from '../../data/sitio';
 import { url } from '../../lib/url';
 ---
 <Base titulo="Ranking de Veteranos de Pádel Ceuta" descripcion="Clasificación oficial de veteranos, masculina y femenina, de la Federación de Pádel de Ceuta. Datos de la Federación Española de Pádel.">
-  <Encabezado titulo="Ranking de Veteranos"
+  <Encabezado antetitulo="Rankings" titulo="Ranking" tenue="de veteranos." foto="foto-ranking-veteranos.webp" fotoAlt="Parejas de veteranos en la red"
     texto="Clasificación oficial de la categoría de veteranos, masculina y femenina, de la Federación de Pádel de Ceuta."
     texto2="Filtra por categoría y busca por apellido para consultar la posición y los puntos de cada jugador." />
   <section class="pb-16">
@@ -17,7 +17,7 @@ import { url } from '../../lib/url';
         <a class="btn border border-fpc-700 bg-white text-fpc-700 hover:bg-fpc-50" href={url('rankings/')}><span aria-hidden="true">←</span> Volver a rankings</a>
         <a class="btn-azul" href={url('rankings/absoluto/')}>Ver ranking absoluto <span aria-hidden="true">→</span></a>
       </div>
-      <div class="flex flex-col items-start gap-4 border border-fpc-700 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8" data-anim="sube">
+      <div class="flex flex-col items-start gap-4 rounded-2xl bg-fpc-50 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8" data-anim="sube">
         <div>
           <h2 class="text-[clamp(1.375rem,1.94vw,1.75rem)]">¿Todavía no estás federado?</h2>
           <p class="mt-1.5 text-[clamp(1rem,1.25vw,1.125rem)]">Para aparecer en el ranking necesitas tu licencia federativa en vigor.</p>

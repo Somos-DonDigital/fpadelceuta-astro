@@ -1,41 +1,39 @@
 ---
 import SiguientePaso from '../../components/SiguientePaso.astro';
 import Base from '../../layouts/Base.astro';
+import Encabezado from '../../components/Encabezado.astro';
 import { img, url } from '../../lib/url';
 const tarjetas = [
-  { t: 'Ranking Absoluto', d: 'Clasificación masculina y femenina. Consulta la posición y los puntos de cada jugador.', img: 'ranking-absoluto.avif', href: 'rankings/absoluto/' },
-  { t: 'Ranking de Veteranos', d: 'Clasificación masculina y femenina de la categoría de veteranos.', img: 'ranking-veteranos.avif', href: 'rankings/veteranos/' },
+  { t: 'Ranking Absoluto', d: 'Clasificación masculina y femenina. Consulta la posición y los puntos de cada jugador.', foto: 'foto-ranking-absoluto.webp', href: 'rankings/absoluto/' },
+  { t: 'Ranking de Veteranos', d: 'Clasificación masculina y femenina de la categoría de veteranos.', foto: 'foto-ranking-veteranos.webp', href: 'rankings/veteranos/' },
 ];
 ---
 <Base titulo="Rankings de Pádel Ceuta" descripcion="Rankings oficiales de pádel de Ceuta: absoluto y veteranos, publicados por la Federación Española de Pádel.">
-  <section class="py-10">
+  <Encabezado antetitulo="Rankings" titulo="Rankings oficiales" tenue="de pádel en Ceuta."
+    texto="<strong>Clasificación oficial de los jugadores y jugadoras federados en la Federación de Pádel de Ceuta.</strong>"
+    texto2="Los rankings los publica la Federación Española de Pádel y se actualizan con los resultados de cada torneo puntuable." />
+  <section class="pb-16">
     <div class="contenedor">
-      <div class="marco grid gap-6 p-6 sm:p-8 md:grid-cols-2">
-        <h1 class="text-4xl sm:text-5xl md:col-span-2">Rankings</h1>
-        <p class="font-black">Clasificación oficial de los jugadores y jugadoras federados en la Federación de Pádel de Ceuta.</p>
-        <p>Los rankings los publica la Federación Española de Pádel y se actualizan con los resultados de cada torneo puntuable.</p>
-      </div>
-      <ul class="mt-6 grid gap-6 md:grid-cols-2" data-anim-grupo>
+      <ul class="grid gap-6 md:grid-cols-2" data-anim-grupo>
         {tarjetas.map((c) => (
-          <li class="marco flex flex-col">
-            <img src={img(c.img)} alt="" width="800" height="600" loading="lazy" class="aspect-[4/3] w-full object-cover" />
-            <div class="flex flex-1 flex-col gap-3 p-6">
-              <h2 class="text-2xl">{c.t}</h2>
-              <p>{c.d}</p>
-              <p class="mt-auto"><a class="btn-azul" href={url(c.href)}>Ver ranking →</a></p>
-            </div>
+          <li>
+            <a class="tarjeta-foto aspect-[4/3] md:aspect-[16/11]" href={url(c.href)}>
+              <img src={img(c.foto)} alt="" width="1536" height="1153" loading="lazy" decoding="async" />
+              <span class="tarjeta-foto-texto">
+                <span class="antetitulo !text-fpc-100">Ranking oficial</span>
+                <span class="block text-[clamp(1.75rem,2.6vw,2.6rem)] font-black leading-none tracking-tight">{c.t}</span>
+                <span class="mt-3 block max-w-[44ch] text-fpc-100">{c.d}</span>
+              </span>
+              <span class="tarjeta-foto-flecha" aria-hidden="true">→</span>
+            </a>
           </li>
         ))}
       </ul>
-      <ul class="mt-6 grid gap-4 sm:grid-cols-3" data-anim-grupo>
-        <li class="marco p-5"><h2 class="text-lg">Ranking oficial</h2><p class="mt-1 text-sm">Datos publicados por la Federación Española de Pádel.</p></li>
-        <li class="marco p-5"><h2 class="text-lg">Siempre actualizado</h2><p class="mt-1 text-sm">Se actualiza tras cada torneo puntuable.</p></li>
-        <li class="marco p-5"><h2 class="text-lg">Busca tu posición</h2><p class="mt-1 text-sm">Filtra por categoría y apellido en cada ranking.</p></li>
+      <ul class="ventajas mt-14" data-anim-grupo>
+        <li><p class="ventaja-num">01</p><h2 class="text-xl">Ranking oficial</h2><p class="mt-2">Datos publicados por la Federación Española de Pádel.</p></li>
+        <li><p class="ventaja-num">02</p><h2 class="text-xl">Siempre actualizado</h2><p class="mt-2">Se actualiza tras cada torneo puntuable.</p></li>
+        <li><p class="ventaja-num">03</p><h2 class="text-xl">Busca tu posición</h2><p class="mt-2">Filtra por categoría y apellido en cada ranking.</p></li>
       </ul>
-      <div class="mt-6 flex flex-col items-start gap-4 bg-fpc-700 p-6 text-white sm:flex-row sm:items-center sm:justify-between">
-        <div><h2 class="text-xl text-white">¿Todavía no estás federado?</h2><p class="text-sm">Necesitas una licencia federativa en vigor para aparecer en los rankings.</p></div>
-        <a class="btn-blanco" href={url('alta-nueva-licencia-federativa-de-jugador/')}>Fedérate →</a>
-      </div>
     </div>
   </section>
   <SiguientePaso titulo="Sube en el ranking" texto="Cada torneo de la Federación cuenta. Mira cuáles tienen la inscripción abierta." boton={{ texto: 'Ver inscripciones abiertas', href: 'inscripciones-abiertas/' }} secundario={{ texto: 'Fedérate', href: 'alta-nueva-licencia-federativa-de-jugador/' }} />
