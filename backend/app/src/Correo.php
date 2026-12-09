@@ -3,9 +3,18 @@ declare(strict_types=1);
 
 namespace Fpc;
 
-/** Envío por el MTA del hosting (Exim firma con DKIM y el SPF ya incluye el servidor). */
+/**
+ * Correos de la Federación. Envío por el MTA del hosting (Exim firma con DKIM y el SPF ya incluye el servidor).
+ *
+ * Todos usan la misma plantilla HTML: cabecera azul con el logotipo hecho en HTML (texto, no imagen,
+ * para que se vea aunque el lector de correo bloquee las imágenes) y cajas de color para cada bloque de datos.
+ */
 final class Correo
 {
+    private const AZUL = '#165599';
+    private const FONDO = '#EFF5FC';
+    private const LIMA = '#DAF65D';
+
     public static function enviar(string $para, string $asunto, string $texto, string $html, ?string $responderA = null): bool
     {
         if (!filter_var($para, FILTER_VALIDATE_EMAIL)) {
@@ -39,81 +48,279 @@ final class Correo
         return mail($para, mb_encode_mimeheader($asunto, 'UTF-8', 'Q'), $cuerpo, $cabeceras, '-f' . $de);
     }
 
+    /* ------------------------------------------------------------------ plantilla */
+
+    private static function e(string $s): string
+    {
+        return htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    }
+
+    private static function web(string $ruta = ''): string
+    {
+        return rtrim((string) Config::get('url_sitio', 'https://fpadelceuta.com'), '/') . '/' . ltrim($ruta, '/');
+    }
+
+    /** Plantilla común. $cuerpo ya es HTML seguro; $previa es el texto que muestran los lectores junto al asunto. */
+    public static function plantilla(string $previa, string $cuerpo): string
+    {
+        $a = self::AZUL; $f = self::FONDO; $l = self::LIMA;
+        $p = self::e($previa);
+        $web = self::e(self::web());
+        $anio = date('Y');
+        return <<<HTML
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Federación de Pádel de Ceuta</title></head>
+<body style="margin:0;padding:0;background:{$f};font-family:Arial,Helvetica,sans-serif;color:#0b1f3a;-webkit-text-size-adjust:100%">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">{$p}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{$f}"><tr><td align="center" style="padding:28px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border:1px solid #c9d9ee;border-radius:8px">
+<tr><td style="background:{$a};border-radius:8px 8px 0 0;padding:20px 24px">
+  <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+    <td valign="middle" style="padding-right:14px;border-right:2px solid {$l}">
+      <span style="font-family:'Arial Black',Arial,Helvetica,sans-serif;font-size:34px;line-height:34px;font-weight:900;color:#ffffff;letter-spacing:-1px">FPC</span>
+    </td>
+    <td valign="middle" style="padding-left:14px;font-family:Arial,Helvetica,sans-serif;color:#ffffff;line-height:16px">
+      <span style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:{$l}">Federación de</span><br>
+      <span style="font-size:17px;font-weight:bold">Pádel de Ceuta</span>
+    </td>
+  </tr></table>
+</td></tr>
+<tr><td style="padding:26px 24px 8px;font-size:15px;line-height:22px;color:#0b1f3a">
+{$cuerpo}
+<p style="margin:22px 0 0">Un saludo,<br><strong style="color:{$a}">Federación de Pádel de Ceuta</strong></p>
+</td></tr>
+<tr><td style="padding:18px 24px 22px;border-top:1px solid #e3ecf7;font-size:12px;line-height:18px;color:#4a5b75">
+C/ Pepe Remigio, 1 (Edificio Florencia), Ceuta · <a href="{$web}" style="color:{$a}">fpadelceuta.com</a><br>
+© {$anio} Federación de Pádel de Ceuta
+</td></tr>
+</table></td></tr></table>
+</body></html>
+HTML;
+    }
+
+    /** Caja de color con título y filas «Etiqueta: valor» (o HTML libre si $filas es string). */
+    private static function caja(string $titulo, array|string $filas, string $tono = 'azul'): string
+    {
+        [$bg, $borde, $color] = match ($tono) {
+            'aviso' => ['#fff7ed', '#fed7aa', '#7c2d12'],
+            'ok'    => ['#f0fdf4', '#bbf7d0', '#14532d'],
+            'gris'  => ['#f9fafb', '#e5e7eb', '#111827'],
+            'lila'  => ['#f5f3ff', '#ddd6fe', '#111827'],
+            default => ['#eff6ff', '#bfdbfe', '#111827'],
+        };
+        if (is_array($filas)) {
+            $html = '';
+            foreach ($filas as $k => $v) {
+                if ((string) $v === '') {
+                    continue;
+                }
+                $html .= '<strong>' . self::e((string) $k) . ':</strong> ' . nl2br(self::e((string) $v)) . '<br>';
+            }
+            $filas = preg_replace('/<br>$/', '', $html) ?? $html;
+        }
+        $t = $titulo !== '' ? '<strong>' . self::e($titulo) . '</strong><br><br>' : '';
+        return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:14px 0"><tr>'
+            . "<td style=\"background:{$bg};border:1px solid {$borde};padding:14px;border-radius:6px;color:{$color};font-size:14px;line-height:20px\">"
+            . $t . $filas . '</td></tr></table>';
+    }
+
+    private static function boton(string $texto, string $url): string
+    {
+        $a = self::AZUL;
+        return '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:18px 0"><tr>'
+            . "<td style=\"background:{$a};border-radius:999px\"><a href=\"" . self::e($url) . '" '
+            . 'style="display:inline-block;padding:13px 26px;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px">'
+            . self::e($texto) . ' &rarr;</a></td></tr></table>';
+    }
+
+    private static function p(string $html): string
+    {
+        return '<p style="margin:0 0 14px">' . $html . '</p>';
+    }
+
+    /** Texto plano a partir del HTML del cuerpo (respaldo para lectores sin HTML). */
+    private static function textoPlano(string $html): string
+    {
+        $t = preg_replace(['/<br\s*\/?>/i', '/<\/(p|td|tr|table)>/i'], ["\n", "\n"], $html) ?? $html;
+        $t = html_entity_decode(strip_tags($t), ENT_QUOTES, 'UTF-8');
+        $t = preg_replace("/[ \t]+/", ' ', $t) ?? $t;
+        return trim(preg_replace("/\n\s*\n+/", "\n\n", $t) ?? $t) . "\n\nFederación de Pádel de Ceuta\n";
+    }
+
+    private static function mandar(string $para, string $asunto, string $previa, string $cuerpo, ?string $responderA = null): bool
+    {
+        return self::enviar($para, $asunto, self::textoPlano($cuerpo), self::plantilla($previa, $cuerpo), $responderA);
+    }
+
+    /* ------------------------------------------------------------------ acceso */
+
     public static function enlaceAcceso(string $para, string $enlace, bool $admin): bool
     {
         $min = Config::ENLACE_MINUTOS;
         $zona = $admin ? 'el panel de administración' : 'tu área de jugador';
-        $texto = "Hola:\n\nPara entrar en {$zona} de la Federación de Pádel de Ceuta, abre este enlace:\n\n{$enlace}\n\n"
-            . "El enlace vale {$min} minutos y solo se puede usar una vez. Si no lo has pedido tú, ignora este correo.\n\n"
-            . "Federación de Pádel de Ceuta\n";
-        $e = htmlspecialchars($enlace, ENT_QUOTES);
-        $html = <<<HTML
-<!doctype html><html lang="es"><body style="margin:0;background:#EFF5FC;font-family:Arial,sans-serif;color:#0b1f3a">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
-<table role="presentation" width="100%" style="max-width:520px;background:#fff;border-radius:12px" cellpadding="0" cellspacing="0">
-<tr><td style="background:#165599;color:#fff;padding:20px 28px;border-radius:12px 12px 0 0;font-size:18px;font-weight:bold">Federación de Pádel de Ceuta</td></tr>
-<tr><td style="padding:28px">
-<p style="margin:0 0 16px">Hola:</p>
-<p style="margin:0 0 24px">Pulsa el botón para entrar en {$zona}.</p>
-<p style="margin:0 0 24px"><a href="{$e}" style="display:inline-block;background:#DAF65D;color:#0b1f3a;text-decoration:none;font-weight:bold;padding:14px 24px;border-radius:8px">Entrar</a></p>
-<p style="margin:0 0 8px;font-size:13px;color:#4a5b75">El enlace vale {$min} minutos y solo se puede usar una vez. Si no lo has pedido tú, ignora este correo.</p>
-<p style="margin:0;font-size:12px;color:#4a5b75;word-break:break-all">{$e}</p>
-</td></tr></table></td></tr></table></body></html>
-HTML;
-        return self::enviar($para, 'Tu enlace de acceso · Federación de Pádel de Ceuta', $texto, $html);
+        $cuerpo = self::p('Hola:')
+            . self::p("Pulsa el botón para entrar en {$zona}.")
+            . self::boton('Entrar', $enlace)
+            . self::p("<span style=\"font-size:13px;color:#4a5b75\">El enlace vale {$min} minutos y solo se puede usar una vez. Si no lo has pedido tú, ignora este correo.</span>")
+            . self::p('<span style="font-size:12px;color:#4a5b75;word-break:break-all">' . self::e($enlace) . '</span>');
+        return self::mandar($para, 'Tu enlace de acceso · Federación de Pádel de Ceuta', "Entra en {$zona}", $cuerpo);
     }
 
-    /** Mensaje del formulario de contacto. Responder al correo contesta directamente a quien escribió. */
-    public static function contacto(string $para, array $d): bool
+    /* ------------------------------------------------------------------ contacto */
+
+    private static function filasContacto(array $d): array
     {
-        $filas = [
+        return [
             'Nombre' => $d['nombre'],
             'Marca o empresa' => $d['empresa'],
             'Teléfono' => $d['telefono'],
             'Email' => $d['email'],
-            'Mensaje' => $d['mensaje'],
         ];
-        $texto = "Nuevo mensaje desde la página de contacto de fpadelceuta.com\n\n";
-        $html = '';
-        foreach ($filas as $k => $v) {
-            $texto .= "{$k}: {$v}\n";
-            $html .= '<tr><th align="left" valign="top" style="padding:8px 12px 8px 0;color:#165599;white-space:nowrap">'
-                . htmlspecialchars($k, ENT_QUOTES) . '</th><td style="padding:8px 0">'
-                . nl2br(htmlspecialchars($v, ENT_QUOTES)) . '</td></tr>';
-        }
-        $html = '<!doctype html><html lang="es"><body style="margin:0;background:#EFF5FC;font-family:Arial,sans-serif;color:#0b1f3a">'
-            . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">'
-            . '<table role="presentation" width="100%" style="max-width:600px;background:#fff" cellpadding="0" cellspacing="0">'
-            . '<tr><td style="background:#165599;color:#fff;padding:20px 28px;font-size:18px;font-weight:bold">Nuevo mensaje desde la página de contacto</td></tr>'
-            . '<tr><td style="padding:24px 28px"><table role="presentation" cellpadding="0" cellspacing="0">' . $html . '</table>'
-            . '<p style="margin:24px 0 0;font-size:13px;color:#4a5b75">Responde a este correo para contestar directamente a ' . htmlspecialchars($d['nombre'], ENT_QUOTES) . '.</p>'
-            . '</td></tr></table></td></tr></table></body></html>';
-        return self::enviar($para, 'NUEVO MENSAJE RECIBIDO DESDE LA PÁGINA DE CONTACTO', $texto, $html, $d['email']);
     }
 
-    /** Acuse de recibo para quien escribe desde el formulario de contacto, con copia de su mensaje. */
+    /** Aviso a la Federación. Responder al correo contesta directamente a quien escribió. */
+    public static function contacto(string $para, array $d): bool
+    {
+        $cuerpo = self::p('Hay un <strong>nuevo mensaje</strong> desde la página de contacto de fpadelceuta.com.')
+            . self::caja('Datos de contacto', self::filasContacto($d))
+            . self::caja('Mensaje', nl2br(self::e($d['mensaje'])), 'gris')
+            . self::p('<span style="font-size:13px;color:#4a5b75">Responde a este correo para contestar directamente a ' . self::e($d['nombre']) . '.</span>');
+        return self::mandar($para, 'NUEVO MENSAJE RECIBIDO DESDE LA PÁGINA DE CONTACTO', 'Mensaje de ' . $d['nombre'], $cuerpo, $d['email']);
+    }
+
+    /** Acuse para quien escribe, con todo lo que ha enviado para que lo revise. */
     public static function acuseContacto(array $d): bool
     {
-        $nombre = $d['nombre'];
-        $texto = "Hola {$nombre}:\n\nHemos recibido tu mensaje en la Federación de Pádel de Ceuta. "
-            . "Nuestro equipo atenderá tu solicitud a la mayor brevedad posible.\n\n"
-            . "Este es el mensaje que nos has enviado:\n\n{$d['mensaje']}\n\n"
-            . "Si necesitas añadir algo, responde a este correo.\n\nFederación de Pádel de Ceuta\n";
-        $n = htmlspecialchars($nombre, ENT_QUOTES);
-        $m = nl2br(htmlspecialchars($d['mensaje'], ENT_QUOTES));
-        $html = <<<HTML
-<!doctype html><html lang="es"><body style="margin:0;background:#EFF5FC;font-family:Arial,sans-serif;color:#0b1f3a">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
-<table role="presentation" width="100%" style="max-width:560px;background:#fff" cellpadding="0" cellspacing="0">
-<tr><td style="background:#165599;color:#fff;padding:20px 28px;font-size:18px;font-weight:bold">Federación de Pádel de Ceuta</td></tr>
-<tr><td style="padding:28px">
-<p style="margin:0 0 16px">Hola {$n}:</p>
-<p style="margin:0 0 16px">Hemos recibido tu mensaje. Nuestro equipo atenderá tu solicitud a la mayor brevedad posible.</p>
-<p style="margin:0 0 8px;font-size:13px;color:#4a5b75">Este es el mensaje que nos has enviado:</p>
-<div style="margin:0 0 20px;padding:14px 16px;border-left:3px solid #165599;background:#EFF5FC">{$m}</div>
-<p style="margin:0;font-size:13px;color:#4a5b75">Si necesitas añadir algo, responde a este correo.</p>
-</td></tr></table></td></tr></table></body></html>
-HTML;
-        return self::enviar($d['email'], 'Hemos recibido tu mensaje · Federación de Pádel de Ceuta', $texto, $html);
+        $buzon = self::e((string) Config::get('correo.responder_a', 'presidencia@fpadelceuta.com'));
+        $cuerpo = self::p('Hola, ' . self::e($d['nombre']) . ':')
+            . self::p('Hemos recibido correctamente tu <strong>mensaje</strong>. Nuestro equipo atenderá tu solicitud a la mayor brevedad posible.')
+            . self::p("Este es el resumen de lo que nos has enviado. <strong>Revísalo</strong> y, si hay algo mal, escríbenos respondiendo a este correo o a <a href=\"mailto:{$buzon}\" style=\"color:#165599\">{$buzon}</a>.")
+            . self::caja('Tus datos', self::filasContacto($d))
+            . self::caja('Tu mensaje', nl2br(self::e($d['mensaje'])), 'gris');
+        return self::mandar($d['email'], 'Hemos recibido tu mensaje · Federación de Pádel de Ceuta', 'Hemos recibido tu mensaje', $cuerpo);
+    }
+
+    /* ------------------------------------------------------------------ inscripciones */
+
+    private static function datosInscripcion(int $id): ?array
+    {
+        $i = Db::uno(
+            'SELECT i.*, t.nombre AS torneo, t.inicio, t.fin, t.cierre_inscripcion, t.precio_cent, t.sede
+             FROM inscripciones i JOIN torneos t ON t.id = i.torneo_id WHERE i.id = ?',
+            [$id],
+        );
+        if (!$i) {
+            return null;
+        }
+        $i['j1'] = Db::uno('SELECT * FROM jugadores WHERE id = ?', [$i['jugador1_id']]);
+        $i['j2'] = Db::uno('SELECT * FROM jugadores WHERE id = ?', [$i['jugador2_id']]);
+        return $i['j1'] && $i['j2'] ? $i : null;
+    }
+
+    private static function fechaLarga(string $fecha): string
+    {
+        $m = ['', 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+        $t = strtotime($fecha);
+        return (int) date('j', $t) . ' de ' . $m[(int) date('n', $t)] . ' de ' . date('Y', $t);
+    }
+
+    private static function fechas(array $i): string
+    {
+        return $i['inicio'] === $i['fin']
+            ? 'el ' . self::fechaLarga($i['inicio'])
+            : 'del ' . self::fechaLarga($i['inicio']) . ' al ' . self::fechaLarga($i['fin']);
+    }
+
+    private static function cierre(array $i): string
+    {
+        $d = new \DateTimeImmutable($i['cierre_inscripcion'], new \DateTimeZone('UTC'));
+        return $d->setTimezone(new \DateTimeZone('Europe/Madrid'))->format('d/m/Y, H:i') . ' h';
+    }
+
+    private static function euros(int $cent): string
+    {
+        return number_format($cent / 100, $cent % 100 ? 2 : 0, ',', '.') . ' €';
+    }
+
+    private static function cajaJugador(string $titulo, array $j, string $tono): string
+    {
+        return self::caja($titulo, [
+            'Nombre' => Formato::nombreCompleto($j),
+            'DNI' => $j['dni'],
+            'Fecha de nacimiento' => $j['nacimiento'] ? date('d/m/Y', strtotime($j['nacimiento'])) : '',
+            'Email' => $j['email'],
+            'Teléfono' => $j['telefono'],
+            'Licencia' => $j['licencia'],
+        ], $tono);
+    }
+
+    /** Bloques comunes: datos de los dos jugadores y de la inscripción, para revisar. */
+    private static function resumenInscripcion(array $i): string
+    {
+        $pagador = (int) $i['pagador_previsto'] === (int) $i['jugador1_id'] ? $i['j1'] : $i['j2'];
+        return self::cajaJugador('Datos del Jugador 1', $i['j1'], 'azul')
+            . self::cajaJugador('Datos del Jugador 2', $i['j2'], 'lila')
+            . self::caja('Datos de la inscripción', [
+                'Torneo' => $i['torneo'],
+                'Fechas' => ucfirst(self::fechas($i)),
+                'Sede' => $i['sede'],
+                'Categoría' => $i['categoria'],
+                'Cuota por pareja' => self::euros((int) $i['precio_cent']),
+                'Paga' => Formato::nombreCompleto($pagador),
+            ], 'gris');
+    }
+
+    private static function revisa(): string
+    {
+        $buzon = self::e((string) Config::get('correo.responder_a', 'presidencia@fpadelceuta.com'));
+        return self::p("Por favor, <strong>revisad atentamente los datos de ambos jugadores</strong>. Si detectáis cualquier error, escribidnos respondiendo a este correo o a <a href=\"mailto:{$buzon}\" style=\"color:#165599\">{$buzon}</a> y lo corregiremos.");
+    }
+
+    /** Solicitud recibida (pendiente de pago): a los dos jugadores. */
+    public static function inscripcionRecibida(int $id): void
+    {
+        $i = self::datosInscripcion($id);
+        if (!$i) {
+            return;
+        }
+        $cuerpo = self::p('Hola,')
+            . self::p('Hemos recibido correctamente vuestra <strong>solicitud de inscripción</strong> al torneo <strong>' . self::e($i['torneo']) . '</strong>, que se celebrará <strong>' . self::e(self::fechas($i)) . '</strong>.')
+            . self::caja('', '<strong>Importante:</strong> la inscripción no quedará confirmada hasta que se pague la cuota con tarjeta desde el área de jugador. Hasta entonces, la solicitud queda pendiente. Fecha límite de inscripción: <strong>' . self::e(self::cierre($i)) . '</strong>.', 'aviso')
+            . self::revisa()
+            . self::resumenInscripcion($i)
+            . self::boton('Pagar la inscripción', self::web('jugador/'));
+        foreach (array_unique([$i['j1']['email'], $i['j2']['email']]) as $para) {
+            self::mandar((string) $para, $i['torneo'] . ' (pendiente de pago)', 'Solicitud de inscripción recibida', $cuerpo);
+        }
+    }
+
+    /** Pago autorizado e inscripción confirmada: a los dos jugadores y aviso a la Federación. */
+    public static function inscripcionConfirmada(int $id): void
+    {
+        $i = self::datosInscripcion($id);
+        if (!$i) {
+            return;
+        }
+        $pago = $i['pago_id'] ? Db::uno('SELECT * FROM pagos WHERE id = ?', [$i['pago_id']]) : null;
+        $cajaPago = $pago ? self::caja('Pago con tarjeta', [
+            'Importe' => self::euros((int) $pago['importe_cent']),
+            'Pedido' => (string) $pago['pedido'],
+            'Autorización' => (string) $pago['autorizacion'],
+        ], 'ok') : '';
+        $cuerpo = self::p('Hola,')
+            . self::p('Vuestra inscripción al torneo <strong>' . self::e($i['torneo']) . '</strong>, que se celebrará <strong>' . self::e(self::fechas($i)) . '</strong>, está <strong>confirmada</strong>. Hemos recibido el pago.')
+            . $cajaPago
+            . self::revisa()
+            . self::resumenInscripcion($i)
+            . self::boton('Ver mi área de jugador', self::web('jugador/'));
+        foreach (array_unique([$i['j1']['email'], $i['j2']['email']]) as $para) {
+            self::mandar((string) $para, $i['torneo'] . ' (inscripción confirmada)', 'Inscripción confirmada', $cuerpo);
+        }
+        $aviso = self::p('Nueva inscripción <strong>confirmada y pagada</strong> en <strong>' . self::e($i['torneo']) . '</strong>.')
+            . $cajaPago . self::resumenInscripcion($i)
+            . self::boton('Abrir el panel', self::web('admin/'));
+        foreach ((array) Config::get('correo.avisos_inscripcion', ['presidencia@fpadelceuta.com']) as $para) {
+            self::mandar((string) $para, 'NUEVA INSCRIPCIÓN: ' . Formato::nombreCompleto($i['j1']) . ' / ' . Formato::nombreCompleto($i['j2']) . ' · ' . $i['torneo'], 'Nueva inscripción confirmada', $aviso);
+        }
     }
 }

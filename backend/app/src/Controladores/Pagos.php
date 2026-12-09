@@ -100,10 +100,10 @@ final class Pagos
     {
         $pedido = (string) ($d['Ds_Order'] ?? '');
         $resp = (string) ($d['Ds_Response'] ?? '');
-        Db::transaccion(static function () use ($pedido, $resp, $d) {
+        $confirmada = Db::transaccion(static function () use ($pedido, $resp, $d): ?int {
             $pago = Db::uno('SELECT * FROM pagos WHERE pedido = ? FOR UPDATE', [$pedido]);
             if (!$pago || $pago['estado'] !== 'iniciado') {
-                return;
+                return null;
             }
             $ok = Redsys::autorizada($resp)
                 && (int) ($d['Ds_Amount'] ?? -1) === (int) $pago['importe_cent']
@@ -121,10 +121,19 @@ final class Pagos
                         "UPDATE inscripciones SET estado = 'confirmada', pago_id = ?, confirmada_en = UTC_TIMESTAMP() WHERE id = ?",
                         [$pago['id'], $i['id']],
                     );
+                    return (int) $i['id'];
                 } elseif ($i) {
                     error_log("[redsys] Pago duplicado {$pedido} sobre inscripción ya confirmada {$i['id']}: revisar devolución");
                 }
             }
+            return null;
         });
+        if ($confirmada !== null) {
+            try {
+                \Fpc\Correo::inscripcionConfirmada($confirmada);
+            } catch (\Throwable $e) {
+                error_log('[correo] confirmación ' . $confirmada . ': ' . $e->getMessage());
+            }
+        }
     }
 }

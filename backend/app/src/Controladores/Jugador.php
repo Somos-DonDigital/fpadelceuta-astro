@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace Fpc\Controladores;
 
-use Fpc\{Db, ErrorHttp, Formato, Guardia, Limite, Peticion, Respuesta, Torneos};
+use Fpc\{Correo, Db, ErrorHttp, Formato, Guardia, Limite, Peticion, Respuesta, Torneos};
 
 final class Jugador
 {
@@ -94,6 +94,11 @@ final class Jugador
                 [$torneoId, $categoria, $yo, $companero, $yo, $pagaCompanero ? $companero : $yo],
             );
         });
+        try {
+            Correo::inscripcionRecibida((int) $id);
+        } catch (\Throwable $e) {
+            error_log('[correo] inscripción ' . $id . ': ' . $e->getMessage());
+        }
         Respuesta::json(['id' => $id], 201);
     }
 
