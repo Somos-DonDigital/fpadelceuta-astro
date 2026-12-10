@@ -43,6 +43,7 @@ $r->add('GET',  '/admin/jugadores', [Admin::class, 'jugadores']);
 $r->add('GET',  '/admin/jugadores/{id}', [Admin::class, 'jugador']);
 $r->add('POST', '/admin/jugadores', [Admin::class, 'guardarJugador']);
 $r->add('POST', '/admin/jugadores/{id}', [Admin::class, 'guardarJugador']);
+$r->add('POST', '/admin/licencias-fep', [Admin::class, 'licenciasFep']);
 $r->add('GET',  '/admin/torneos', [Admin::class, 'torneos']);
 $r->add('GET',  '/admin/torneos-todos', [Admin::class, 'listaTorneos']);
 $r->add('GET',  '/admin/torneos-historicos', [Admin::class, 'torneoHistorico']);

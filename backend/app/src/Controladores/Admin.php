@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace Fpc\Controladores;
 
-use Fpc\{Auditoria, Db, ErrorHttp, Formato, Guardia, Peticion, Respuesta, Torneos};
+use Fpc\{Auditoria, Db, ErrorHttp, Formato, Guardia, LicenciasFep, Peticion, Respuesta, Torneos};
 
 final class Admin
 {
@@ -226,6 +226,61 @@ final class Admin
         }
         Auditoria::anotar($s->email, 'guardar_jugador', ['id' => $id]);
         Respuesta::json(['id' => $id]);
+    }
+
+    /**
+     * Rellena licencias vacías con las del ranking público de la FEP en Ceuta.
+     * Solo cuando el nombre completo coincide exactamente con UNA ficha y UNA licencia
+     * (los homónimos se dejan para revisar a mano). Sin "aplicar" solo simula.
+     */
+    public static function licenciasFep(Peticion $p): never
+    {
+        $s = Guardia::admin();
+        $aplicar = (bool) ($p->cuerpo()['aplicar'] ?? false);
+        $fep = LicenciasFep::obtener();
+        $porNombre = [];
+        foreach ($fep as $lic => $nombre) {
+            $porNombre[LicenciasFep::normalizar($nombre)][] = (string) $lic;
+        }
+        $fichas = Db::todos('SELECT id, nombre, apellidos, licencia FROM jugadores');
+        $usadas = array_flip(array_filter(array_map(static fn($f) => (string) $f['licencia'], $fichas)));
+        $fichasPorNombre = [];
+        foreach ($fichas as $f) {
+            $fichasPorNombre[LicenciasFep::normalizar($f['nombre'] . ' ' . $f['apellidos'])][] = $f;
+        }
+        $nuevas = [];
+        $ambiguas = 0;
+        $yaTenian = 0;
+        foreach ($porNombre as $nombre => $lics) {
+            $fs = $fichasPorNombre[$nombre] ?? [];
+            if (!$fs) {
+                continue;
+            }
+            if (count($lics) !== 1 || count($fs) !== 1) {
+                $ambiguas++;
+                continue;
+            }
+            $f = $fs[0];
+            if ((string) $f['licencia'] !== '') {
+                $yaTenian++;
+                continue;
+            }
+            if (isset($usadas[$lics[0]])) {
+                $ambiguas++;
+                continue;
+            }
+            $nuevas[] = ['id' => (int) $f['id'], 'nombre' => trim($f['nombre'] . ' ' . $f['apellidos']), 'licencia' => $lics[0]];
+        }
+        if ($aplicar) {
+            foreach ($nuevas as $n) {
+                Db::ejecutar("UPDATE jugadores SET licencia = ? WHERE id = ? AND (licencia IS NULL OR licencia = '')", [$n['licencia'], $n['id']]);
+            }
+            Auditoria::anotar($s->email, 'licencias_fep', ['asignadas' => count($nuevas)]);
+        }
+        Respuesta::json([
+            'en_ranking' => count($fep), 'nuevas' => $nuevas, 'ambiguas' => $ambiguas, 'ya_tenian' => $yaTenian,
+            'sin_ficha' => count($fep) - count($nuevas) - $ambiguas - $yaTenian, 'aplicado' => $aplicar,
+        ]);
     }
 
     // ── Torneos ─────────────────────────────────────────────────────────

@@ -9,8 +9,12 @@ import { url } from '../../lib/url';
     <div class="contenedor">
       <div class="flex flex-wrap items-end justify-between gap-4">
         <h2 id="h-lista" class="text-2xl">Todos los jugadores <span id="total" class="text-base font-normal text-fpc-700"></span></h2>
-        <a class="btn-azul" href={url('admin/jugador/')}>Nuevo jugador</a>
+        <div class="flex flex-wrap gap-3">
+          <button type="button" id="b-fep" class="btn-borde">Traer licencias de la FEP</button>
+          <a class="btn-azul" href={url('admin/jugador/')}>Nuevo jugador</a>
+        </div>
       </div>
+      <div id="fep" class="marco mt-4 p-5" hidden aria-live="polite"></div>
       <form id="f" class="mt-4 grid gap-3 md:grid-cols-[1fr_auto]" role="search">
         <div class="campo">
           <label for="q">Buscar</label>
@@ -78,10 +82,11 @@ import { url } from '../../lib/url';
     opt.textContent = `Fichas para revisar (${r.recuento.revisar})`;
     $('#lista').innerHTML = r.jugadores.length
       ? `<div class="tabla-wrap bg-white" tabindex="0" role="region" aria-label="Jugadores"><table class="tabla"><thead><tr>
-          <th scope="col">Jugador</th><th scope="col">DNI/NIE</th><th scope="col">Correo</th><th scope="col">Teléfono</th><th scope="col">Inscripciones</th><th scope="col">Estado</th>
+          <th scope="col">Jugador</th><th scope="col">DNI/NIE</th><th scope="col">Licencia</th><th scope="col">Correo</th><th scope="col">Teléfono</th><th scope="col">Inscripciones</th><th scope="col">Estado</th>
         </tr></thead><tbody>${r.jugadores.map((j) => `<tr>
           <th scope="row"><a class="underline" href="${url('admin/jugador/?id=' + j.id)}">${h(j.nombre)} ${h(j.apellidos)}</a></th>
           <td data-label="DNI/NIE">${j.dni ? h(j.dni) : '<span class="estado-pendiente">Sin DNI</span>'}</td>
+          <td data-label="Licencia">${j.licencia ? `<strong>${h(j.licencia)}</strong>` : '<span class="text-gris-500">—</span>'}</td>
           <td data-label="Correo">${j.email ? h(j.email) : '—'}</td>
           <td data-label="Teléfono">${h(j.telefono || '—')}</td>
           <td data-label="Inscripciones">${j.inscripciones}</td>
@@ -101,6 +106,34 @@ import { url } from '../../lib/url';
     pagina = Math.min(ultima, Math.max(1, pagina + Number(b.dataset.ir)));
     cargar().then(() => $('#h-lista').scrollIntoView({ block: 'start' }));
   }));
+
+  // Licencias desde el ranking público de la FEP en Ceuta: primero se enseña la lista y luego se aplica.
+  interface Fep { en_ranking: number; nuevas: { id: number; nombre: string; licencia: string }[]; ambiguas: number; ya_tenian: number; sin_ficha: number; aplicado: boolean }
+  const cajaFep = $('#fep');
+  async function fep(aplicar: boolean) {
+    const b = $<HTMLButtonElement>('#b-fep');
+    b.disabled = true;
+    cajaFep.hidden = false;
+    cajaFep.innerHTML = `<p class="text-sm">${aplicar ? 'Guardando licencias…' : 'Consultando el ranking de la Federación Española…'}</p>`;
+    try {
+      const r = await api.post<Fep>('admin/licencias-fep', { aplicar });
+      const lista = r.nuevas.map((n) => `<li class="flex justify-between gap-4 py-1.5"><a class="underline" href="${url('admin/jugador/?id=' + n.id)}">${h(n.nombre)}</a><strong>${h(n.licencia)}</strong></li>`).join('');
+      cajaFep.innerHTML = r.aplicado
+        ? `<p class="font-bold">Listo: ${r.nuevas.length} licencias guardadas en sus fichas.</p>`
+        : `<p class="font-bold">${r.nuevas.length ? `${r.nuevas.length} fichas sin licencia coinciden con el ranking de la FEP` : 'No hay licencias nuevas que asignar.'}</p>
+           <p class="mt-1 text-sm text-gris-500">El ranking de Ceuta publica ${r.en_ranking} licencias. Solo se asigna cuando el nombre completo coincide exactamente con una única ficha. ${r.ambiguas ? `${r.ambiguas} nombres repetidos se dejan para revisar a mano. ` : ''}${r.ya_tenian ? `${r.ya_tenian} ya tenían licencia. ` : ''}${r.sin_ficha} no tienen ficha con el mismo nombre.</p>
+           ${lista ? `<ul class="mt-3 max-h-72 divide-y divide-gris-200 overflow-auto text-sm">${lista}</ul>
+           <div class="mt-4 flex flex-wrap gap-3"><button type="button" class="btn-azul" data-fep-aplicar>Guardar estas ${r.nuevas.length} licencias</button><button type="button" class="btn-borde" data-fep-cerrar>Cancelar</button></div>` : ''}`;
+      cajaFep.querySelector('[data-fep-aplicar]')?.addEventListener('click', () => fep(true));
+      cajaFep.querySelector('[data-fep-cerrar]')?.addEventListener('click', () => { cajaFep.hidden = true; });
+      if (r.aplicado) cargar();
+    } catch (e) {
+      cajaFep.innerHTML = `<p class="text-sm">${h((e as Error).message)}</p>`;
+    } finally {
+      b.disabled = false;
+    }
+  }
+  $('#b-fep').addEventListener('click', () => fep(false));
 
   exigirAdmin().then(cargar).catch((e) => aviso(caja, 'error', h(e.message)));
 </script>
