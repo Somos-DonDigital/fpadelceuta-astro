@@ -1,11 +1,9 @@
 ---
 import Icono from '../../components/Icono.astro';
-import Base from '../../layouts/Base.astro';
-import CabeceraAdmin from '../../components/CabeceraAdmin.astro';
+import Panel from '../../layouts/Panel.astro';
 import { url } from '../../lib/url';
 ---
-<Base titulo="Jugador · Administración" privada>
-  <CabeceraAdmin titulo="Nuevo jugador" antetitulo="Administración · Jugador" />
+<Panel titulo="Nuevo jugador" tituloPagina="Jugador · Gestión" antetitulo="Gestión · Jugador">
   <div id="aviso" class="contenedor mt-6" hidden tabindex="-1" role="status"></div>
   <div class="contenedor mt-6"><a class="underline" href={url('admin/jugadores/')}><Icono n="flecha-atras" /> Volver a jugadores</a></div>
   <div id="revisar" class="contenedor mt-4" hidden>
@@ -41,7 +39,7 @@ import { url } from '../../lib/url';
       <div class="contenedor"><h2 id="h-pagos" class="text-2xl">Pagos hechos</h2><div id="t-pagos" class="mt-4"></div></div>
     </section>
   </div>
-</Base>
+</Panel>
 <script>
   import { api, aviso, h, eur, fecha, rango, chip, tabla, ESTADO_INS, ESTADO_PAGO } from '../../scripts/api';
   import { tostada } from '../../scripts/ui';

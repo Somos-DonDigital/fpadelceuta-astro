@@ -1,9 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Icono from '../../components/Icono.astro';
+import { img } from '../../lib/url';
 ---
-<Base titulo="Acceso de gestión" privada>
-  <section class="ga">
+<Base titulo="Acceso de gestión" privada marco={false}>
+  <main id="contenido" class="ga">
+    <img class="ga-logo" src={img('logo-oscuro.png')} alt="Federación de Pádel de Ceuta" width="200" height="56" />
     <div class="ga-caja">
       <span class="ga-sello"><Icono n="candado" /></span>
       <p class="antetitulo mt-6">Gestión · Federación de Pádel de Ceuta</p>
@@ -20,11 +22,15 @@ import Icono from '../../components/Icono.astro';
       </form>
       <p class="mt-5 flex items-center justify-center gap-2 text-sm text-gris-500"><Icono n="candado" /> Zona privada de la Federación.</p>
     </div>
-  </section>
+    <p class="ga-volver"><a href={Astro.site?.toString() ?? '/'}><Icono n="flecha-atras" />Volver a la web</a></p>
+  </main>
 </Base>
 <style>
-  .ga { display: grid; place-items: center; min-height: calc(100dvh - 7.5rem); padding: clamp(2rem, 6vw, 5rem) var(--margen); background: var(--color-fpc-950); }
+  .ga { display: grid; place-items: center; align-content: center; gap: 2rem; min-height: 100dvh; padding: clamp(2rem, 6vw, 5rem) var(--margen); background: var(--color-fpc-950); }
   .ga-caja { width: 100%; max-width: 32rem; padding: clamp(1.75rem, 3.5vw, 3rem); border-radius: 1.75rem; background: #fff; box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.5); }
+  .ga-logo { height: 3rem; width: auto; }
+  .ga-volver a { display: inline-flex; gap: 0.5rem; align-items: center; color: var(--color-gris-300); font-size: 0.9rem; font-weight: 600; }
+  .ga-volver a:hover { color: #fff; }
   .ga-sello { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 1.1rem; background: var(--color-fpc-700); color: #fff; }
   .ga-sello :global(.ico) { width: 1.75rem; height: 1.75rem; }
 </style>

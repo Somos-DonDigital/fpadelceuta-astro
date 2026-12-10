@@ -1,9 +1,7 @@
 ---
-import Base from '../../layouts/Base.astro';
-import CabeceraAdmin from '../../components/CabeceraAdmin.astro';
+import Panel from '../../layouts/Panel.astro';
 ---
-<Base titulo="Torneo · Administración" privada>
-  <CabeceraAdmin titulo="Nuevo torneo" antetitulo="Administración · Torneo" />
+<Panel titulo="Nuevo torneo" tituloPagina="Torneo · Gestión" antetitulo="Gestión · Torneo">
   <div id="aviso" class="contenedor mt-6" hidden tabindex="-1" role="status"></div>
 
   <section class="py-8" aria-labelledby="h-datos">
@@ -44,7 +42,7 @@ Mixto</textarea></div>
       </div>
     </section>
   </div>
-</Base>
+</Panel>
 <script>
   import { api, aviso, h, eur, fecha, chip, tabla, ESTADO_INS, ESTADO_PAGO } from '../../scripts/api';
   import { tostada } from '../../scripts/ui';

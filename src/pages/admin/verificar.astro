@@ -1,12 +1,14 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { img } from '../../lib/url';
 ---
-<Base titulo="Entrando…" privada>
-  <section class="py-16">
-    <div class="contenedor max-w-xl">
-      <div id="aviso" tabindex="-1" role="status"><p class="border-l-4 border-fpc-700 bg-fpc-50 p-4">Comprobando tu enlace…</p></div>
+<Base titulo="Entrando…" privada marco={false}>
+  <main id="contenido" class="grid min-h-dvh place-items-center content-center gap-8 bg-fpc-950 px-5">
+    <img src={img('logo-oscuro.png')} alt="Federación de Pádel de Ceuta" width="200" height="56" class="h-12 w-auto" />
+    <div class="w-full max-w-md rounded-[1.75rem] bg-white p-8 text-center">
+      <div id="aviso" tabindex="-1" role="status"><p class="font-semibold text-fpc-950">Comprobando tu enlace…</p><p class="mt-1 text-sm text-gris-500">Entrando en el panel de gestión.</p></div>
     </div>
-  </section>
+  </main>
 </Base>
 <script>
   import { api, aviso, h } from '../../scripts/api';

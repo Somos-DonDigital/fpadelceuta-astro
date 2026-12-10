@@ -1,0 +1,113 @@
+---
+/**
+ * Diseño del panel de gestión (gestion.fpadelceuta.com): barra lateral propia,
+ * sin la cabecera ni el pie de la web pública.
+ */
+import Base from './Base.astro';
+import Icono from '../components/Icono.astro';
+import { img, url } from '../lib/url';
+
+interface Props { titulo: string; tituloPagina: string; antetitulo?: string }
+const { titulo, tituloPagina, antetitulo = 'Gestión' } = Astro.props;
+const actual = Astro.url.pathname;
+const enlaces = [
+  { href: 'admin/', texto: 'Resumen', icono: 'ranking', activo: actual === url('admin/') },
+  { href: 'admin/jugadores/', texto: 'Jugadores', icono: 'pareja', activo: actual.startsWith(url('admin/jugador')) },
+  { href: 'admin/torneo/', texto: 'Nuevo torneo', icono: 'torneo', activo: actual.startsWith(url('admin/torneo')) },
+] as const;
+const web = Astro.site?.toString() ?? url('');
+---
+<Base titulo={tituloPagina} privada marco={false}>
+  <div class="pn">
+    <!-- Barra superior (móvil) -->
+    <div class="pn-movil">
+      <a href={url('admin/')} class="flex items-center gap-3"><img src={img('logo-oscuro.png')} alt="Federación de Pádel de Ceuta" width="200" height="56" class="h-8 w-auto" /></a>
+      <button type="button" class="pn-abrir" popovertarget="pn-lateral" aria-controls="pn-lateral"><Icono n="menu" /><span>Menú</span></button>
+    </div>
+
+    <aside id="pn-lateral" class="pn-lateral" popover="auto" aria-label="Panel de gestión">
+      <div class="pn-marca">
+        <img src={img('logo-oscuro.png')} alt="Federación de Pádel de Ceuta" width="200" height="56" />
+        <span class="pn-zona"><Icono n="candado" />Panel de gestión</span>
+      </div>
+      <nav aria-label="Gestión">
+        <p class="pn-grupo">Gestión</p>
+        <ul class="grid gap-1">
+          {enlaces.map((e) => (
+            <li><a href={url(e.href)} class="pn-enlace" aria-current={e.activo ? 'page' : undefined}><Icono n={e.icono} />{e.texto}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <div class="pn-pie">
+        <a class="pn-enlace pn-enlace--suave" href={web} target="_blank" rel="noopener"><Icono n="externo" />Ver la web pública</a>
+        <div class="pn-sesion">
+          <span class="pn-avatar" aria-hidden="true"><Icono n="usuario" /></span>
+          <p id="quien" class="min-w-0 truncate text-sm text-gris-300">Sesión de gestión</p>
+        </div>
+        <button type="button" class="pn-salir" data-salir><Icono n="cerrar" />Cerrar sesión</button>
+      </div>
+    </aside>
+
+    <main id="contenido" class="pn-main">
+      <header class="pn-cab">
+        <div>
+          <p class="antetitulo !mb-1">{antetitulo}</p>
+          <h1 id="titulo" class="pn-titulo">{titulo}</h1>
+        </div>
+        <slot name="acciones" />
+      </header>
+      <slot />
+    </main>
+  </div>
+</Base>
+<script>
+  import { salirGestion } from '../scripts/api';
+  document.querySelector('[data-salir]')?.addEventListener('click', salirGestion);
+</script>
+<style>
+  .pn { min-height: 100dvh; }
+  @media (min-width: 64rem) { .pn { display: grid; grid-template-columns: 17.5rem minmax(0, 1fr); } }
+
+  .pn-movil { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem clamp(1rem, 4vw, 1.5rem); background: var(--color-fpc-950); color: #fff; }
+  @media (min-width: 64rem) { .pn-movil { display: none; } }
+  .pn-abrir { display: inline-flex; align-items: center; gap: 0.5rem; height: 2.5rem; padding-inline: 0.9rem; border-radius: 999px; background: rgb(255 255 255 / 0.1); font-weight: 600; }
+  .pn-abrir :global(.ico) { width: 1.25rem; height: 1.25rem; }
+
+  .pn-lateral { display: flex; flex-direction: column; gap: 1.75rem; padding: 1.5rem 1rem; background: var(--color-fpc-950); color: #fff; }
+  @media (min-width: 64rem) {
+    .pn-lateral { position: sticky; top: 0; height: 100dvh; overflow-y: auto; inset: auto; margin: 0; border: 0; width: auto; }
+    .pn-lateral:not(:popover-open) { display: flex; }
+  }
+  @media (max-width: 63.99rem) {
+    .pn-lateral { position: fixed; inset: 0 auto 0 0; width: min(19rem, 86vw); height: 100dvh; margin: 0; border: 0; overflow-y: auto; box-shadow: 20px 0 50px rgb(0 0 0 / 0.35); }
+    .pn-lateral:not(:popover-open) { display: none; }
+    .pn-lateral::backdrop { background: rgb(11 44 82 / 0.55); }
+  }
+  .pn-marca { display: grid; gap: 1rem; padding: 0.25rem 0.5rem 1.5rem; border-bottom: 1px solid rgb(255 255 255 / 0.12); }
+  .pn-marca img { height: 2.6rem; width: auto; }
+  .pn-zona { display: inline-flex; align-items: center; gap: 0.4rem; justify-self: start; padding: 0.3rem 0.75rem; border-radius: 999px; background: rgb(255 255 255 / 0.1); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-gris-300); }
+  .pn-zona :global(.ico) { width: 0.95rem; height: 0.95rem; }
+  .pn-grupo { padding: 0 0.75rem 0.5rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-gris-300); opacity: 0.8; }
+  .pn-enlace { display: flex; align-items: center; gap: 0.75rem; min-height: 2.9rem; padding-inline: 0.9rem; border-radius: 0.9rem; font-weight: 600; color: rgb(255 255 255 / 0.82); transition: background-color .2s, color .2s; }
+  .pn-enlace:hover { background: rgb(255 255 255 / 0.08); color: #fff; }
+  .pn-enlace[aria-current='page'] { background: #fff; color: var(--color-fpc-700); }
+  .pn-enlace :global(.ico) { width: 1.25rem; height: 1.25rem; }
+  .pn-enlace--suave { font-weight: 500; font-size: 0.92rem; }
+  .pn-pie { margin-top: auto; display: grid; gap: 0.75rem; padding-top: 1.25rem; border-top: 1px solid rgb(255 255 255 / 0.12); }
+  .pn-sesion { display: flex; align-items: center; gap: 0.75rem; padding-inline: 0.5rem; min-width: 0; }
+  .pn-sesion :global(strong) { color: #fff; font-weight: 600; }
+  .pn-avatar { flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 999px; background: rgb(255 255 255 / 0.12); }
+  .pn-avatar :global(.ico) { width: 1.1rem; height: 1.1rem; }
+  .pn-salir { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.6rem; border-radius: 999px; border: 1px solid rgb(255 255 255 / 0.3); font-weight: 600; font-size: 0.9rem; transition: background-color .2s; }
+  .pn-salir:hover { background: rgb(255 255 255 / 0.1); }
+  .pn-salir :global(.ico) { width: 1rem; height: 1rem; }
+  .pn-lateral :focus-visible { outline-color: #fff; }
+
+  .pn-main { min-width: 0; padding-bottom: 3rem; }
+  .pn-main :global(.contenedor) { max-width: 90rem; padding-inline: clamp(1rem, 3vw, 2.5rem); margin-inline: 0; }
+  .pn-cab { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1rem, 3vw, 2.5rem) 0.5rem; max-width: 90rem; }
+  .pn-main :global(section:first-of-type) { padding-top: 1.5rem; }
+  .pn-titulo { font-size: clamp(1.8rem, 3vw, 2.6rem); line-height: 1.05; }
+  /* Los bloques de las páginas de gestión, como tarjetas blancas sobre el fondo claro */
+  .pn-main :global(section.bg-fpc-50) { background: transparent; }
+</style>

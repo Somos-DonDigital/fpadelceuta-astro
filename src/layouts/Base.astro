@@ -12,8 +12,9 @@ interface Props {
   imagen?: string;
   privada?: boolean; // áreas privadas: sin indexar
   lcp?: string; // imagen LCP a precargar
+  marco?: boolean; // false: sin cabecera ni pie públicos (panel de gestión)
 }
-const { titulo, descripcion = SITIO.descripcion, imagen = 'hero.avif', privada = false, lcp } = Astro.props;
+const { titulo, descripcion = SITIO.descripcion, imagen = 'hero.avif', privada = false, lcp, marco = true } = Astro.props;
 const tituloCompleto = titulo ? `${titulo} - ${SITIO.nombre}` : SITIO.nombre;
 const canonica = new URL(Astro.url.pathname, Astro.site);
 const esPages = import.meta.env.BASE_URL !== '/';
@@ -49,13 +50,15 @@ const esPages = import.meta.env.BASE_URL !== '/';
       sameAs: [SITIO.facebook, SITIO.instagram],
     })} />
   </head>
-  <body class="flex min-h-dvh flex-col">
+  <body class:list={['flex min-h-dvh flex-col', !marco && 'bg-fpc-50']}>
     <a href="#contenido" class="visually-hidden z-50 rounded bg-white px-4 py-2 font-semibold text-fpc-950 focus:fixed focus:left-4 focus:top-4">Ir al contenido</a>
-    <Cabecera />
-    <main id="contenido" class="flex-1" data-auto-anim={privada ? undefined : true}>
-      <slot />
-    </main>
-    <Pie />
+    {marco && <Cabecera />}
+    {marco ? (
+      <main id="contenido" class="flex-1" data-auto-anim={privada ? undefined : true}>
+        <slot />
+      </main>
+    ) : <slot />}
+    {marco && <Pie />}
     <Visor />
     <script>
       import '../scripts/animaciones';

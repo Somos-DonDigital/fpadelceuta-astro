@@ -1,9 +1,7 @@
 ---
-import Base from '../../layouts/Base.astro';
-import CabeceraAdmin from '../../components/CabeceraAdmin.astro';
+import Panel from '../../layouts/Panel.astro';
 ---
-<Base titulo="Administración" privada>
-  <CabeceraAdmin titulo="Panel de la federación" />
+<Panel titulo="Resumen" tituloPagina="Gestión" antetitulo="Panel de gestión">
 
   <section class="py-8" aria-labelledby="h-ingresos">
     <div class="contenedor">
@@ -53,7 +51,7 @@ import CabeceraAdmin from '../../components/CabeceraAdmin.astro';
       <div id="t-pagos" class="mt-4"></div>
     </div>
   </section>
-</Base>
+</Panel>
 <script>
   import { api, h, eur, fecha, chip, tabla, ESTADO_PAGO, ESTADO_TORNEO } from '../../scripts/api';
   import { exigirAdmin } from '../../scripts/admin';
