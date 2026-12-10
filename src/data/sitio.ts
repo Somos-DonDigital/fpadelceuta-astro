@@ -40,7 +40,7 @@ export const GALERIA = [
   { titulo: 'Fotos III Torneo Pádel F.P.C 2026', fecha: 'Del 21 al 25 de octubre', nota: '(Premios y partidos)', img: 'iii-torneo-2026-premios.avif', href: 'https://fpadelceuta.com/fotos-iii-torneo-padel-fpc-2026/' },
   { titulo: 'Fotos Final Torneo FIP Silver 2025', fecha: '', nota: '', img: 'fip-final-domingo.webp', href: 'https://fpadelceuta.com/fotos-final-torneo-fip-silver-2025-domingo-14-09/' },
   { titulo: 'Fotos Torneo FIP Silver 2025', fecha: 'Sábado 13-09', nota: '(Por la tarde)', img: 'fip-sabado-tarde.webp', href: 'https://fpadelceuta.com/fotos-torneo-fip-silver-padel-ceuta-2025-sabado-13-09-por-la-tarde/' },
-  { titulo: 'Torneo Benéfico Pepemix 2025', fecha: 'José Rodríguez', nota: '', img: 'cartel-pepemix.webp', href: 'https://fpadelceuta.com/torneo-pepe-rodriguez-pepemix-2025/' },
+  { titulo: 'Torneo Benéfico Pepemix 2025', fecha: 'José Rodríguez', nota: '', img: 'galeria-pepemix.webp', href: 'https://fpadelceuta.com/torneo-pepe-rodriguez-pepemix-2025/' },
   { titulo: 'Fotos Torneo FIP Silver 2025', fecha: 'Viernes 12-09', nota: '(Por la tarde)', img: 'fip-viernes-tarde.webp', href: 'https://fpadelceuta.com/fotos-torneo-fip-silver-padel-ceuta-2025-viernes-12-09-por-la-tarde/' },
   { titulo: 'Fotos Torneo FIP Silver 2025', fecha: 'Sábado 13-09', nota: '(Por la mañana)', img: 'fip-sabado-manana.webp', href: 'https://fpadelceuta.com/fotos_torneo_fip_silver_ceuta_2025_sabado_13-09_por_la_manana/' },
   { titulo: 'Fotos Torneo FIP Silver 2025', fecha: 'Miércoles 10-09', nota: '', img: 'fip-miercoles.webp', href: 'https://fpadelceuta.com/fotos-torneo-fip-silver-2025-miercoles-10-09/' },

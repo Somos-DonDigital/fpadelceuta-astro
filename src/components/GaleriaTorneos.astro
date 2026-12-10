@@ -1,49 +1,48 @@
 ---
-import { iconoSvg } from '../data/iconos';
 /**
- * Réplica del widget original «Galerías de torneos» (dd-galerias-torneos): carrusel por páginas de 5,
- * con una foto destacada a la izquierda (44 %) y una rejilla 2 × 2 a la derecha; barra azul con
- * título | fecha y flecha, y la nota en una franja blanca debajo.
+ * Galerías de torneos (portada): mosaico editorial por páginas de 5. Foto destacada grande
+ * y cuatro fotos a su lado, todas a sangre, con degradado inferior y el título, la fecha y
+ * el número de fotos encima. Controles agrupados (anterior · contador · siguiente).
  */
-import { img } from '../lib/url';
-import { enlaceAlbum } from '../lib/albumes';
+import { iconoSvg } from '../data/iconos';
+import { img, url } from '../lib/url';
+import { enlaceAlbum, ALBUMES, slugDe } from '../lib/albumes';
 import { GALERIA } from '../data/sitio';
 
 const paginas: (typeof GALERIA)[] = [];
-for (let i = 0; i < GALERIA.length; i += 5) paginas.push(GALERIA.slice(i, i + 5));
-const flecha = iconoSvg('flecha');
+// Solo páginas completas (el resto está en «Ver toda la galería»)
+for (let i = 0; i + 5 <= GALERIA.length; i += 5) paginas.push(GALERIA.slice(i, i + 5));
+const limpiar = (t: string) => t.replace(/^Fotos\s+/i, '');
+const sub = (it: (typeof GALERIA)[number]) => [it.fecha, it.nota.replace(/[()]/g, '')].filter(Boolean).join(' · ');
+const nFotos = (href: string) => ALBUMES[slugDe(href)]?.fotos.length ?? 0;
 ---
-<div class="ddtg" data-carrusel role="region" aria-roledescription="carrusel" aria-label="Galerías de torneos" tabindex="0">
+<div class="gal" data-carrusel role="region" aria-roledescription="carrusel" aria-label="Galerías de torneos" tabindex="0">
   <div class="c-viewport">
     <div class="c-track">
       {paginas.map((p, n) => (
-        <div class:list={['c-slide', n === 0 && 'is-active']} role="group" aria-roledescription="diapositiva" aria-label={`${n + 1} de ${paginas.length}`}>
-          {[p.slice(0, 1), p.slice(1)].map((grupo, g) => (
-            <div class={g === 0 ? 'ddtg-destacado' : 'ddtg-grid'}>
-              {grupo.map((it) => (
-                <a href={enlaceAlbum(it.href)} class:list={['ddtg-item', g === 0 ? 'ddtg-item--featured' : 'ddtg-item--grid']} aria-label={`Ver galería: ${it.titulo}${it.fecha ? ' – ' + it.fecha : ''}`}>
-                  <span class="ddtg-media"><img class="ddtg-img" src={img(it.img)} alt="" width="768" height="577" loading="lazy" decoding="async" /></span>
-                  <span class="ddtg-bar">
-                    <span class="ddtg-bar-text">
-                      <span class="ddtg-title">{it.titulo}</span>
-                      {it.fecha && <span class="ddtg-sep" aria-hidden="true"></span>}
-                      {it.fecha && <span class="ddtg-title">{it.fecha}</span>}
-                    </span>
-                    <span class="ddtg-bar-arrow" set:html={flecha} />
-                  </span>
-                  {it.nota && <span class="ddtg-sub">{it.nota}</span>}
-                </a>
-              ))}
-            </div>
+        <div class:list={['c-slide gal-mosaico', n === 0 && 'is-active']} role="group" aria-roledescription="diapositiva" aria-label={`${n + 1} de ${paginas.length}`}>
+          {p.map((it, i) => (
+            <a href={enlaceAlbum(it.href)} class:list={['gal-item', i === 0 && 'gal-item--grande']}>
+              <img src={img(it.img)} alt="" width="768" height="577" loading="lazy" decoding="async" />
+              <span class="gal-ir" aria-hidden="true" set:html={iconoSvg('flecha')} />
+              <span class="gal-texto">
+                {nFotos(it.href) > 0 && <span class="gal-num"><Fragment set:html={iconoSvg('galeria')} />{nFotos(it.href)} fotos</span>}
+                <span class="gal-titulo">{limpiar(it.titulo)}</span>
+                {sub(it) && <span class="gal-sub">{sub(it)}</span>}
+              </span>
+            </a>
           ))}
         </div>
       ))}
     </div>
   </div>
-  <div class="ddtg-nav">
-    <button type="button" class="ddtg-arrow" data-c-prev aria-label="Anterior"><Fragment set:html={iconoSvg('flecha-atras')} /></button>
-    <p class="c-live text-sm font-bold" aria-live="polite">1 de {paginas.length}</p>
-    <button type="button" class="ddtg-arrow" data-c-next aria-label="Siguiente"><Fragment set:html={flecha} /></button>
+  <div class="gal-pie">
+    <a class="btn-azul" href={url('galeria-fotografica/')}>Ver toda la galería <Fragment set:html={iconoSvg('flecha')} /></a>
+    <div class="gal-nav">
+      <button type="button" class="gal-flecha" data-c-prev aria-label="Anterior"><Fragment set:html={iconoSvg('flecha-atras')} /></button>
+      <p class="c-live" aria-live="polite">1 de {paginas.length}</p>
+      <button type="button" class="gal-flecha" data-c-next aria-label="Siguiente"><Fragment set:html={iconoSvg('flecha')} /></button>
+    </div>
   </div>
 </div>
 
@@ -52,40 +51,45 @@ const flecha = iconoSvg('flecha');
 </script>
 
 <style is:global>
-  .ddtg { position: relative; --ddtg-gap: 24px; }
-  .ddtg:focus-visible { outline: 2px solid var(--color-fpc-700); outline-offset: 4px; }
-  .ddtg .c-viewport { overflow: hidden; }
-  .ddtg .c-track { display: flex; transition: transform 0.5s cubic-bezier(0.33, 1, 0.68, 1); touch-action: pan-y; }
-  .ddtg .c-track.is-dragging { transition: none; cursor: grabbing; }
-  .ddtg .c-slide { flex: 0 0 100%; min-width: 100%; display: flex; gap: var(--ddtg-gap); align-items: stretch; }
-  .ddtg-destacado { flex: 0 0 44%; max-width: 44%; display: flex; }
-  .ddtg-grid { flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ddtg-gap); }
-  .ddtg-item { display: flex; flex: 1; flex-direction: column; min-width: 0; overflow: hidden; color: inherit; border-radius: 1.25rem; }
-  .ddtg-item:focus-visible { outline: 2px solid var(--color-fpc-700); outline-offset: 2px; }
-  .ddtg-media { position: relative; display: block; overflow: hidden; background: var(--color-fpc-50); flex: 1 1 auto; }
-  .ddtg-item--featured .ddtg-media { min-height: 460px; }
-  .ddtg-item--grid .ddtg-media { min-height: 170px; }
-  .ddtg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.45s ease; }
-  .ddtg-item:hover .ddtg-img, .ddtg-item:focus-visible .ddtg-img { transform: scale(1.06); }
-  .ddtg-bar { display: flex; align-items: center; gap: 0.75em; background: var(--color-fpc-700); padding: 14px 18px; line-height: 1.25; color: #fff; }
-  .ddtg-bar-text { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.6em; row-gap: 0.1em; min-width: 0; }
-  .ddtg-title { font-weight: 700; }
-  .ddtg-sep { align-self: stretch; width: 1px; background: rgb(255 255 255 / 0.7); }
-  .ddtg-bar-arrow { margin-inline-start: auto; display: inline-flex; flex: none; transition: transform 0.25s; }
-  .ddtg-bar-arrow svg { width: 20px; height: 20px; }
-  .ddtg-item:hover .ddtg-bar-arrow { transform: translateX(4px); }
-  .ddtg-sub { display: block; background: #fff; color: var(--color-gris-500); font-size: 0.8em; padding: 5px 14px; }
-  .ddtg-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 24px; }
-  .ddtg-arrow { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: var(--color-fpc-700); color: #fff; cursor: pointer; transition: background-color 0.2s, opacity 0.2s, transform 0.2s; }
-  .ddtg-arrow svg { width: 22px; height: 22px; pointer-events: none; }
-  .ddtg-arrow:hover:not(:disabled) { transform: scale(1.06); background: var(--color-fpc-950); }
-  .ddtg-arrow:disabled { opacity: 0.35; cursor: default; }
-  @media (max-width: 1024px) { .ddtg { --ddtg-gap: 14px; } .ddtg-bar { font-size: 0.875rem; } }
-  @media (max-width: 767px) {
-    .ddtg .c-slide { flex-direction: column; }
-    .ddtg-destacado { flex-basis: auto; max-width: 100%; }
-    .ddtg-item--featured .ddtg-media { min-height: 0; aspect-ratio: 4 / 3; }
-    .ddtg-item--grid .ddtg-media { min-height: 0; aspect-ratio: 4 / 3; }
-    .ddtg-bar { padding: 8px 10px; font-size: 0.8125rem; }
+  .gal { position: relative; --gal-gap: clamp(10px, 1.2vw, 20px); }
+  .gal:focus-visible { outline: 2px solid var(--color-fpc-700); outline-offset: 4px; border-radius: 1.75rem; }
+  .gal .c-viewport { overflow: hidden; border-radius: 1.75rem; }
+  .gal .c-track { display: flex; transition: transform 0.55s cubic-bezier(0.33, 1, 0.68, 1); touch-action: pan-y; }
+  .gal .c-track.is-dragging { transition: none; cursor: grabbing; }
+  .gal .c-slide { flex: 0 0 100%; min-width: 100%; }
+  .gal-mosaico { display: grid; gap: var(--gal-gap); grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, clamp(12rem, 17vw, 20rem)); }
+  .gal-item { position: relative; isolation: isolate; overflow: hidden; border-radius: 1.25rem; background: var(--color-fpc-950); color: #fff; }
+  .gal-item--grande { grid-column: span 2; grid-row: span 2; }
+  .gal-item img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s cubic-bezier(0.33, 1, 0.68, 1); }
+  .gal-item::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(11 44 82 / 0) 35%, rgb(11 44 82 / 0.55) 65%, rgb(11 44 82 / 0.92) 100%); }
+  .gal-item:hover img { transform: scale(1.06); }
+  .gal-texto { position: absolute; inset: auto 0 0 0; display: grid; gap: 0.3rem; padding: clamp(1rem, 1.6vw, 1.5rem); }
+  .gal-item--grande .gal-texto { padding: clamp(1.25rem, 2.4vw, 2.25rem); }
+  .gal-num { display: inline-flex; gap: 0.4rem; align-items: center; justify-self: start; padding: 0.25rem 0.65rem; border-radius: 999px; background: rgb(255 255 255 / 0.16); backdrop-filter: blur(8px); font-size: 0.75rem; font-weight: 700; }
+  .gal-num .ico { width: 1rem; height: 1rem; }
+  .gal-titulo { font-weight: 900; font-size: clamp(1rem, 1.25vw, 1.25rem); line-height: 1.15; letter-spacing: -0.01em; }
+  .gal-item--grande .gal-titulo { font-size: clamp(1.6rem, 2.6vw, 2.6rem); line-height: 1.02; }
+  .gal-sub { font-size: 0.85rem; color: var(--color-gris-300); }
+  .gal-item--grande .gal-sub { font-size: 1rem; }
+  .gal-ir { position: absolute; top: 1rem; right: 1rem; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 999px; background: #fff; color: var(--color-fpc-700); opacity: 0; transform: translate(-6px, 6px); transition: opacity .3s, transform .3s; }
+  .gal-ir .ico { width: 1.1rem; height: 1.1rem; }
+  .gal-item:hover .gal-ir, .gal-item:focus-visible .gal-ir { opacity: 1; transform: none; }
+  .gal-item:focus-visible { outline: 3px solid var(--color-fpc-700); outline-offset: 3px; }
+  .gal-pie { margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+  .gal-nav { display: inline-flex; gap: 0.5rem; align-items: center; padding: 0.35rem; border-radius: 999px; background: var(--color-fpc-50); }
+  .gal-nav .c-live { min-width: 4.5rem; text-align: center; font-weight: 700; font-size: 0.9rem; color: var(--color-fpc-950); }
+  .gal-flecha { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; background: var(--color-fpc-700); color: #fff; transition: background-color .2s, opacity .2s; }
+  .gal-flecha:hover { background: var(--color-fpc-950); }
+  .gal-flecha:disabled { opacity: 0.35; cursor: default; background: var(--color-fpc-700); }
+  .gal-flecha .ico { width: 1.15rem; height: 1.15rem; pointer-events: none; }
+  @media (max-width: 1023px) {
+    .gal-mosaico { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: clamp(16rem, 48vw, 24rem) repeat(2, clamp(10rem, 30vw, 15rem)); }
+    .gal-item--grande { grid-row: span 1; }
   }
+  @media (max-width: 479px) {
+    .gal-mosaico { grid-template-rows: 18rem repeat(2, 11rem); }
+    .gal-item:not(.gal-item--grande) .gal-sub { display: none; }
+    .gal-item:not(.gal-item--grande) .gal-num { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .gal .c-track, .gal-item img, .gal-ir { transition: none; } .gal-item:hover img { transform: none; } }
 </style>
