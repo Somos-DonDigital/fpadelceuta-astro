@@ -1,75 +1,152 @@
 ---
 import Icono from './Icono.astro';
-import { MENU } from '../data/sitio';
+import { MENU, SITIO } from '../data/sitio';
 import { url, img } from '../lib/url';
 const actual = Astro.url.pathname;
 const esActual = (href: string) => {
   const destino = url(href);
   return destino === url('') ? actual === destino : actual.startsWith(destino);
 };
+const principales = MENU.filter((m) => !m.destacado);
+const miArea = MENU.find((m) => m.destacado)!;
 ---
-<header class="site-header sticky top-0 z-40 bg-white text-fpc-700 shadow-[0_2px_12px_rgb(11_44_82/0.08)]">
-  <div class="contenedor flex h-16 items-center justify-between gap-4">
-    <a href={url('')} class="flex shrink-0 items-center gap-3" aria-label="Federación de Pádel de Ceuta, inicio">
-      <img src={img('logo.png')} alt="" width="200" height="56" class="h-9 w-auto" fetchpriority="high" decoding="async" />
+<!-- Barra superior fina (solo escritorio): contacto y redes -->
+<div class="barra-sup">
+  <div class="contenedor flex h-9 items-center justify-between gap-6 text-[0.8125rem]">
+    <p class="flex items-center gap-2 text-gris-300"><Icono n="ubicacion" class="!size-4" />{SITIO.direccion}</p>
+    <ul class="flex items-center gap-5">
+      <li><a class="barra-enlace" href={url('contacto/')}><Icono n="correo" class="!size-4" />Contacto</a></li>
+      <li><a class="barra-enlace" href={url('inscripciones-abiertas/')}><Icono n="inscripcion" class="!size-4" />Inscripciones abiertas</a></li>
+      <li class="flex items-center gap-1">
+        <a class="barra-red" href={SITIO.instagram} target="_blank" rel="noopener" aria-label="Instagram"><Icono n="instagram" class="!size-4" /></a>
+        <a class="barra-red" href={SITIO.facebook} target="_blank" rel="noopener" aria-label="Facebook"><Icono n="facebook" class="!size-4" /></a>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<header class="site-header" data-cabecera>
+  <div class="contenedor cab-fila">
+    <a href={url('')} class="cab-logo" aria-label="Federación de Pádel de Ceuta, inicio">
+      <img src={img('logo.png')} alt="" width="200" height="56" fetchpriority="high" decoding="async" />
     </a>
-    <nav class="site-nav" aria-label="Principal">
-      <button type="button" class="menu-button flex min-h-11 items-center gap-2 px-4 font-semibold uppercase lg:hidden" popovertarget="site-menu" aria-controls="site-menu">
-        <Icono n="menu" class="!size-6" />
-        <span>Menú</span>
-      </button>
-      <ul id="site-menu" class="site-menu" popover="auto">
-        {MENU.map((m) => (
-          <li>
-            <a href={url(m.href)} aria-current={esActual(m.href) ? 'page' : undefined}
-               class:list={['menu-link', m.destacado && 'menu-destacado']}>{m.texto}</a>
-          </li>
+
+    <nav class="cab-nav" aria-label="Principal">
+      <ul>
+        {principales.map((m) => (
+          <li><a href={url(m.href)} class="cab-enlace" aria-current={esActual(m.href) ? 'page' : undefined}>{m.texto}</a></li>
         ))}
-        <li><a href={url('alta-nueva-licencia-federativa-de-jugador/')} class="cta-federate">Fedérate</a></li>
       </ul>
     </nav>
+
+    <div class="cab-acciones">
+      <a href={url(miArea.href)} class="cab-area" aria-current={esActual(miArea.href) ? 'page' : undefined}><Icono n="usuario" />{miArea.texto}</a>
+      <a href={url('alta-nueva-licencia-federativa-de-jugador/')} class="cab-federate"><Icono n="licencia" />Fedérate</a>
+      <button type="button" class="cab-boton-menu" popovertarget="menu-movil" aria-controls="menu-movil">
+        <Icono n="menu" /><span>Menú</span>
+      </button>
+    </div>
   </div>
 </header>
 
+<!-- Menú móvil a pantalla completa -->
+<div id="menu-movil" class="menu-movil" popover="auto" aria-label="Menú">
+  <div class="mm-cab">
+    <img src={img('logo-oscuro.png')} alt="Federación de Pádel de Ceuta" width="200" height="56" class="h-9 w-auto" />
+    <button type="button" class="mm-cerrar" popovertarget="menu-movil" popovertargetaction="hide" aria-label="Cerrar menú"><Icono n="cerrar" /></button>
+  </div>
+  <nav aria-label="Principal (móvil)">
+    <ul class="mm-lista">
+      {MENU.map((m, i) => (
+        <li style={`--i:${i}`}><a href={url(m.href)} aria-current={esActual(m.href) ? 'page' : undefined}>{m.texto}<Icono n="flecha" /></a></li>
+      ))}
+    </ul>
+  </nav>
+  <div class="mm-pie">
+    <a class="btn-blanco w-full justify-between" href={url('inscribirme/')}>Inscribirme en un torneo <Icono n="flecha" /></a>
+    <a class="btn-borde w-full justify-between text-white" href={url('alta-nueva-licencia-federativa-de-jugador/')}>Fedérate <Icono n="licencia" /></a>
+    <div class="mt-2 flex items-center justify-between gap-4 text-sm text-gris-300">
+      <span>Síguenos</span>
+      <span class="flex gap-2">
+        <a class="mm-red" href={SITIO.instagram} target="_blank" rel="noopener" aria-label="Instagram"><Icono n="instagram" /></a>
+        <a class="mm-red" href={SITIO.facebook} target="_blank" rel="noopener" aria-label="Facebook"><Icono n="facebook" /></a>
+      </span>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Cabecera compacta con sombra al bajar
+  const cab = document.querySelector<HTMLElement>('[data-cabecera]');
+  if (cab) {
+    const centinela = document.createElement('div');
+    centinela.setAttribute('aria-hidden', 'true');
+    centinela.style.cssText = 'position:absolute;top:0;height:1px;width:1px;pointer-events:none';
+    document.body.prepend(centinela);
+    new IntersectionObserver(([e]) => cab.classList.toggle('is-compacta', !e.isIntersecting), { rootMargin: '80px 0px 0px 0px' }).observe(centinela);
+  }
+  // Cerrar el menú móvil al elegir una opción
+  document.querySelectorAll<HTMLAnchorElement>('#menu-movil a').forEach((a) => a.addEventListener('click', () => document.querySelector<HTMLElement>('#menu-movil')?.hidePopover?.()));
+</script>
+
 <style>
-  .menu-button { anchor-name: --menu-button; }
-  .site-menu {
-    position: fixed; inset: auto;
-    inset-block-start: 4.5rem;
-    inset-block-start: anchor(--menu-button bottom);
-    inset-inline-end: 1rem;
-    inline-size: min(80dvw, 22rem);
-    max-block-size: calc(100dvh - 7rem);
-    margin-block-start: 0.5rem;
-    overflow: auto;
-    padding: 0.75rem;
-    border: 0;
-    border-radius: 1rem;
-    background: white;
-    color: var(--color-fpc-700);
-    box-shadow: 0 20px 40px rgb(0 0 0 / 0.35);
+  :global(:root) { --alto-cabecera: 4.5rem; }
+  .barra-sup { display: none; background: var(--color-fpc-950); color: #fff; }
+  @media (min-width: 64rem) { .barra-sup { display: block; } }
+  .barra-enlace { display: inline-flex; gap: 0.4rem; align-items: center; color: var(--color-gris-300); transition: color .2s; }
+  .barra-enlace:hover { color: #fff; }
+  .barra-red { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 999px; color: var(--color-gris-300); transition: color .2s, background-color .2s; }
+  .barra-red:hover { color: #fff; background: rgb(255 255 255 / 0.1); }
+
+  .site-header { position: sticky; top: 0; z-index: 40; background: rgb(255 255 255 / 0.94); backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid transparent; transition: box-shadow .3s, border-color .3s; }
+  .site-header.is-compacta { border-color: var(--color-gris-200); box-shadow: 0 10px 30px -18px rgb(11 44 82 / 0.35); }
+  .cab-fila { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; height: 5.25rem; transition: height .3s cubic-bezier(.33,1,.68,1); }
+  .is-compacta .cab-fila { height: 4.25rem; }
+  .cab-logo { flex: none; display: flex; align-items: center; }
+  .cab-logo img { height: 3rem; width: auto; transition: height .3s cubic-bezier(.33,1,.68,1); }
+  .is-compacta .cab-logo img { height: 2.5rem; }
+  @media (max-width: 63.99rem) { .cab-fila { height: 4.25rem; } .cab-logo img { height: 2.4rem; } }
+
+  .cab-nav { display: none; }
+  @media (min-width: 64rem) { .cab-nav { display: block; } }
+  .cab-nav ul { display: flex; align-items: center; gap: clamp(0.25rem, 1.2vw, 1.25rem); }
+  .cab-enlace { position: relative; display: inline-flex; align-items: center; height: 2.75rem; padding-inline: 0.65rem; font-size: 0.975rem; font-weight: 600; letter-spacing: -0.005em; color: var(--color-fpc-950); transition: color .2s; }
+  .cab-enlace::after { content: ''; position: absolute; left: 0.65rem; right: 0.65rem; bottom: 0.35rem; height: 2px; border-radius: 2px; background: var(--color-fpc-700); transform: scaleX(0); transform-origin: left; transition: transform .3s cubic-bezier(.33,1,.68,1); }
+  .cab-enlace:hover { color: var(--color-fpc-700); }
+  .cab-enlace:hover::after, .cab-enlace[aria-current='page']::after { transform: scaleX(1); }
+  .cab-enlace[aria-current='page'] { color: var(--color-fpc-700); }
+
+  .cab-acciones { display: flex; align-items: center; gap: 0.5rem; }
+  .cab-area, .cab-federate { display: none; align-items: center; gap: 0.5rem; height: 2.75rem; padding-inline: 1.15rem; border-radius: 999px; font-weight: 600; font-size: 0.95rem; transition: background-color .2s, color .2s, box-shadow .2s; }
+  @media (min-width: 64rem) { .cab-area, .cab-federate { display: inline-flex; } }
+  .cab-area { color: var(--color-fpc-700); box-shadow: inset 0 0 0 1.5px var(--color-gris-200); }
+  .cab-area:hover, .cab-area[aria-current='page'] { box-shadow: inset 0 0 0 1.5px var(--color-fpc-700); background: var(--color-fpc-50); }
+  .cab-federate { background: var(--color-fpc-700); color: #fff; }
+  .cab-federate:hover { background: var(--color-fpc-950); }
+  .cab-area :global(.ico), .cab-federate :global(.ico) { width: 1.15rem; height: 1.15rem; }
+  .cab-boton-menu { display: inline-flex; align-items: center; gap: 0.5rem; height: 2.75rem; padding-inline: 1rem; border-radius: 999px; background: var(--color-fpc-50); color: var(--color-fpc-950); font-weight: 600; }
+  .cab-boton-menu :global(.ico) { width: 1.35rem; height: 1.35rem; color: var(--color-fpc-700); }
+  @media (min-width: 64rem) { .cab-boton-menu { display: none; } }
+  .cab-enlace:focus-visible, .cab-area:focus-visible, .cab-federate:focus-visible, .cab-boton-menu:focus-visible { outline: 2px solid var(--color-fpc-700); outline-offset: 2px; border-radius: 999px; }
+
+  /* Menú móvil */
+  .menu-movil { position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 1rem var(--margen) 1.5rem; border: 0; background: var(--color-fpc-950); color: #fff; overflow-y: auto; overscroll-behavior: contain; }
+  .menu-movil:popover-open { display: flex; flex-direction: column; gap: 1.5rem; }
+  .menu-movil::backdrop { background: rgb(11 44 82 / 0.6); }
+  .mm-cab { display: flex; align-items: center; justify-content: space-between; height: 3.25rem; }
+  .mm-cerrar { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; background: rgb(255 255 255 / 0.1); color: #fff; }
+  .mm-lista { display: grid; }
+  .mm-lista li { border-bottom: 1px solid rgb(255 255 255 / 0.12); }
+  .mm-lista a { display: flex; align-items: center; justify-content: space-between; padding-block: 1rem; font-size: clamp(1.6rem, 7vw, 2.25rem); font-weight: 900; letter-spacing: -0.02em; line-height: 1.1; }
+  .mm-lista a :global(.ico) { width: 1.5rem; height: 1.5rem; color: var(--color-gris-300); }
+  .mm-lista a[aria-current='page'] { color: var(--color-gris-300); }
+  .mm-pie { margin-top: auto; display: grid; gap: 0.6rem; }
+  .mm-red { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 999px; border: 1px solid rgb(255 255 255 / 0.25); color: #fff; }
+  @media (prefers-reduced-motion: no-preference) {
+    .menu-movil:popover-open { animation: mm-entra .35s cubic-bezier(.33,1,.68,1); }
+    .menu-movil:popover-open .mm-lista li { animation: mm-item .45s cubic-bezier(.33,1,.68,1) both; animation-delay: calc(var(--i) * 40ms + 80ms); }
   }
-  .site-menu:is(:popover-open, .\:popover-open) { display: grid; gap: 0.25rem; }
-  /* Menú en píldoras, como el resto de botones de la web */
-  .menu-link { display: flex; min-block-size: 2.75rem; align-items: center; padding-inline: 1rem; border-radius: 999px; font-size: 0.9375rem; font-weight: 500; text-transform: uppercase; transition: background-color 0.2s, color 0.2s; }
-  .menu-link:hover { color: var(--color-fpc-950); background: var(--color-fpc-50); }
-  .menu-link[aria-current='page'] { background: var(--color-fpc-50); color: var(--color-fpc-950); font-weight: 600; }
-  .menu-destacado { color: var(--color-fpc-700); background: #fff; box-shadow: inset 0 0 0 2px var(--color-fpc-700); font-weight: 600; }
-  .menu-destacado:hover, .menu-destacado[aria-current='page'] { background: var(--color-fpc-50); color: var(--color-fpc-950); }
-  .cta-federate { display: inline-flex; min-block-size: 2.5rem; align-items: center; min-block-size: 2.75rem; justify-content: center; inline-size: 100%; margin-block-start: 0.25rem; padding-inline: 1.125rem; border-radius: 999px; background: var(--color-fpc-700); color: white; font-weight: 600; text-transform: uppercase; transition: background-color 0.2s; }
-  .cta-federate:hover { background: var(--color-fpc-950); }
-  .menu-link:focus-visible, .cta-federate:focus-visible { outline: 2px solid var(--color-fpc-700); outline-offset: 2px; }
-  .menu-button { border-radius: 999px; }
-  @media (width >= 64rem) {
-    .site-menu {
-      position: static; display: flex; align-items: center; gap: 0.25rem;
-      inline-size: auto; max-block-size: none; overflow: visible; margin: 0; padding: 0;
-      background: transparent; box-shadow: none;
-    }
-    .site-menu::backdrop { display: none; }
-    .menu-link { min-block-size: 2.5rem; padding-inline: 0.875rem; }
-    .cta-federate { inline-size: auto; min-block-size: 2.5rem; margin: 0 0 0 0.5rem; }
-  }
-  @media (forced-colors: active) { .menu-link[aria-current='page'] { text-decoration: underline; } }
-  @media (prefers-reduced-motion: reduce) { .menu-link, .cta-federate { transition: none; } }
+  @keyframes mm-entra { from { opacity: 0; transform: translateY(-12px); } }
+  @keyframes mm-item { from { opacity: 0; transform: translateY(10px); } }
+  @media (prefers-reduced-motion: reduce) { .site-header, .cab-fila, .cab-logo img, .cab-enlace::after { transition: none; } }
 </style>
