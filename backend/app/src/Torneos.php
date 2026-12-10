@@ -41,14 +41,27 @@ final class Torneos
             'categoria'        => $i['categoria'],
             'estado'           => $i['estado'],
             'importe_cent'     => (int) $i['precio_cent'],
-            'companero'        => (int) $i['jugador1_id'] === $yo ? $i['nombre2'] : $i['nombre1'],
+            'companero'        => self::nombreEscrito($i, (int) $i['jugador1_id'] === $yo ? '2' : '1'),
             'pago_yo'          => (int) $i['pagador_previsto'] === $yo,
-            'pagador_previsto' => (int) $i['pagador_previsto'] === (int) $i['jugador1_id'] ? $i['nombre1'] : $i['nombre2'],
+            'pagador_previsto' => self::nombreEscrito($i, (int) $i['pagador_previsto'] === (int) $i['jugador1_id'] ? '1' : '2'),
             'creado_en'        => Formato::fechaIso($i['creado_en']),
             'confirmada_en'    => Formato::fechaIso($i['confirmada_en']),
             'resultado'        => $i['resultado'],
             'se_puede_pagar'   => $i['estado'] === 'pendiente' && $i['torneo_estado'] === 'abierto' && strtotime($i['cierre_inscripcion'] . ' UTC') > time(),
         ];
+    }
+
+    /**
+     * Nombre de un jugador de la pareja tal y como lo escribió quien hizo la inscripción.
+     * Así nadie obtiene el nombre de la ficha de otra persona a partir de su DNI.
+     */
+    public static function nombreEscrito(array $i, string $n): string
+    {
+        $escritos = json_decode((string) ($i['nombres_escritos'] ?? ''), true);
+        if (is_array($escritos) && isset($escritos[$n]) && is_string($escritos[$n])) {
+            return $escritos[$n];
+        }
+        return (string) $i['nombre' . $n];
     }
 
     public const SQL_INSCRIPCIONES = "

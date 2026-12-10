@@ -80,7 +80,8 @@ final class Pagos
      */
     public static function retorno(Peticion $p): never
     {
-        Guardia::jugador();
+        // Sin sesión: también vuelve aquí quien se inscribe sin cuenta. La firma de Redsys es la garantía.
+        Limite::comprobar('retorno-ip', Peticion::ip(), 60, 3600);
         $datos = Redsys::validarRespuesta(
             $p->texto('Ds_SignatureVersion', 20),
             $p->texto('Ds_MerchantParameters', 4000),

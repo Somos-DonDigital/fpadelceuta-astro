@@ -3,19 +3,20 @@
 
 /* Tokens de marca: ajusta aquí los colores para igualarlos al 100 % con la web original */
 @theme {
-  /* Valores tomados de la web actual (Elementor): azul #165599, fondo #EFF5FC, Inter Tight. Regla de Gabriel: NO usar el verde lima de la pelota en la web. */
+  /*
+   * PALETA ÚNICA (regla de Gabriel, 10/12/2026): un azul principal (el del logo FPC), una variante
+   * oscura y una clara de apoyo, más blanco y grises neutros. No se añaden más azules ni colores sueltos.
+   * Tampoco el verde lima de la pelota. Rojo y verde solo para mensajes de error y de pago correcto.
+   */
   --font-sans: 'Inter Tight Variable', 'Inter Tight', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --color-fpc-950: #0b2c52;
-  --color-fpc-900: #0f3f73;
-  --color-fpc-800: #134a87;
-  --color-fpc-700: #165599;
-  --color-fpc-600: #17539f;
-  --color-fpc-200: #b9cfe8;
-  --color-fpc-100: #dde9f7;
-  --color-fpc-50: #eff5fc;
+  --color-fpc-950: #0b2c52; /* azul oscuro */
+  --color-fpc-700: #15558f; /* azul principal (logo) */
+  --color-fpc-50: #eff5fc;  /* azul claro de fondo */
+  --color-gris-200: #e5e7eb; /* bordes y separadores */
+  --color-gris-300: #c8ccd2; /* texto secundario sobre azul oscuro */
+  --color-gris-500: #6b7280; /* texto secundario y segundo tono de títulos */
   --color-ok: #137a3a;
   --color-ko: #b42318;
-  --color-pendiente: #9a5b00;
 }
 
 @utility btn {
@@ -31,13 +32,13 @@
   body { @apply bg-white text-fpc-700 font-sans antialiased; }
   h1, h2, h3 { text-wrap: balance; @apply text-fpc-700 font-black tracking-tight; }
   p { text-wrap: pretty; }
-  :focus-visible { outline: 3px solid var(--color-fpc-600); outline-offset: 2px; }
+  :focus-visible { outline: 3px solid var(--color-fpc-700); outline-offset: 2px; }
   /* Sobre fondos azules, el foco en blanco */
-  :where(.bg-fpc-700, .bg-fpc-950, .bg-fpc-800, .bg-fpc-900, .siguiente-paso, .visor) :focus-visible { outline-color: #fff; }
-  img { @apply bg-fpc-100; }
+  :where(.bg-fpc-700, .bg-fpc-950, .bg-fpc-950, .bg-fpc-950, .siguiente-paso, .visor) :focus-visible { outline-color: #fff; }
+  img { @apply bg-fpc-50; }
   img[src$='.png'], img[src*='patro-'], img[src*='kit-digital'] { background: transparent; }
   dialog:modal { overscroll-behavior: contain; }
-  dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: rgb(7 20 40 / 0.6); }
+  dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: rgb(11 44 82 / 0.6); }
 }
 
 @layer components {
@@ -58,17 +59,17 @@
   }
   .lead { font-size: clamp(17px, 1.25vw, 19px); line-height: 1.6; max-width: 62ch; }
   .titulo-seccion { font-size: clamp(2rem, 3.8vw, 3.5rem); line-height: 1.08; letter-spacing: -0.02em; }
-  .marco { @apply rounded-2xl border border-fpc-700/25 bg-white; }
-  .antetitulo { @apply mb-2 inline-block text-xs font-bold uppercase tracking-[0.2em] text-fpc-600; }
-  .tarjeta { @apply bg-white border border-fpc-700/50; }
+  .marco { @apply rounded-2xl border border-gris-200 bg-white; }
+  .antetitulo { @apply mb-2 inline-block text-xs font-bold uppercase tracking-[0.2em] text-fpc-700; }
+  .tarjeta { @apply bg-white border border-gris-200; }
 
   /* Formularios */
   .campo { @apply grid gap-1.5; }
   .campo label { @apply text-sm font-semibold text-fpc-950; }
-  .campo :is(input, select, textarea) { @apply min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900; }
+  .campo :is(input, select, textarea) { @apply min-h-11 w-full rounded-lg border border-gris-300 bg-white px-3 py-2 text-base text-fpc-950; }
   .campo :is(input, select, textarea):focus-visible { outline-offset: 0; }
   .campo :is(input, select, textarea):user-invalid { border-color: var(--color-ko); background: #fdf2f1; }
-  .campo .pista { @apply text-xs text-slate-600; }
+  .campo .pista { @apply text-xs text-gris-500; }
   .error-msg { display: none; @apply text-sm text-ko; }
   :is(input, select, textarea):user-invalid ~ .error-msg { display: block; }
 
@@ -79,40 +80,40 @@
   .form-fpc .cf-full { @apply sm:col-span-2; }
   .form-fpc label, .form-fpc legend { @apply text-sm font-semibold text-fpc-700; }
   .form-fpc :is(input:not([type=checkbox], [type=radio]), select, textarea) {
-    @apply min-h-11 w-full rounded-none border-0 border-b border-fpc-700 bg-transparent px-0 py-2 text-sm font-medium text-fpc-700 placeholder:text-fpc-700/60;
+    @apply min-h-11 w-full rounded-none border-0 border-b border-fpc-700 bg-transparent px-0 py-2 text-sm font-medium text-fpc-700 placeholder:text-gris-500;
   }
   .form-fpc select { @apply px-4; }
-  .form-fpc textarea { @apply border border-fpc-700/40 bg-white px-2; }
+  .form-fpc textarea { @apply border border-gris-200 bg-white px-2; }
   .form-fpc :is(input, select, textarea):read-only:not(select) { @apply text-fpc-950; }
   .form-fpc :is(input, select, textarea):focus-visible { outline: none; border-bottom-width: 2px; border-color: var(--color-fpc-950); }
   .form-fpc :is(input, select, textarea):user-invalid { border-color: var(--color-ko); }
   .form-fpc .check { @apply flex items-start gap-2 text-sm font-normal text-fpc-700; }
   .form-fpc .check input { @apply mt-1 size-4 shrink-0 accent-fpc-700; }
   .form-fpc .subtitulo { @apply mt-4 border-b-2 border-fpc-700 pb-2 text-lg font-black text-fpc-700 sm:col-span-2; }
-  .btn-enviar { @apply btn mx-auto min-w-36 bg-[#007aff] uppercase text-white hover:bg-fpc-700; }
+  .btn-enviar { @apply btn mx-auto min-w-36 bg-fpc-700 uppercase text-white hover:bg-fpc-950; }
 
   /* Tablas responsivas (stacked en contenedores estrechos) */
-  .tabla-wrap { overflow: auto; max-inline-size: 100%; container-type: inline-size; @apply rounded-xl ring-1 ring-slate-200; }
+  .tabla-wrap { overflow: auto; max-inline-size: 100%; container-type: inline-size; @apply rounded-xl ring-1 ring-gris-200; }
   .tabla { @apply w-full text-left text-sm; border-collapse: separate; border-spacing: 0; }
-  .tabla caption { @apply px-4 py-3 text-left font-semibold text-fpc-900; }
+  .tabla caption { @apply px-4 py-3 text-left font-semibold text-fpc-950; }
   .tabla thead { position: sticky; inset-block-start: 0; z-index: 1; }
-  .tabla th, .tabla td { @apply border-b border-slate-200 px-4 py-3 align-top; }
+  .tabla th, .tabla td { @apply border-b border-gris-200 px-4 py-3 align-top; }
   .tabla thead th { @apply bg-fpc-700 text-xs font-semibold uppercase tracking-wide text-white; }
-  .tabla tbody th { @apply bg-white font-semibold text-fpc-900; }
+  .tabla tbody th { @apply bg-white font-semibold text-fpc-950; }
   .tabla tfoot td, .tabla tfoot th { @apply bg-fpc-50 font-semibold; }
   @container (width < 900px) {
     .tabla, .tabla thead, .tabla tbody, .tabla tfoot, .tabla tr, .tabla th, .tabla td { display: block; }
     .tabla thead { display: none; }
-    .tabla tr { @apply mb-3 rounded-lg ring-1 ring-slate-200; }
+    .tabla tr { @apply mb-3 rounded-lg ring-1 ring-gris-200; }
     .tabla tbody th { @apply rounded-t-lg bg-fpc-50; }
     .tabla td { @apply border-0 py-1.5; }
-    .tabla td[data-label]::before { content: attr(data-label) ': '; @apply font-semibold text-fpc-800; }
+    .tabla td[data-label]::before { content: attr(data-label) ': '; @apply font-semibold text-fpc-950; }
   }
 
-  .estado-pagado { @apply estado bg-green-100 text-ok; }
-  .estado-pendiente { @apply estado bg-amber-100 text-pendiente; }
+  .estado-pagado { @apply estado bg-fpc-700 text-white; }
+  .estado-pendiente { @apply estado bg-fpc-50 text-fpc-700; }
   .estado-fallido, .estado-caducado { @apply estado bg-red-100 text-ko; }
-  .estado-devuelto { @apply estado bg-slate-200 text-slate-700; }
+  .estado-devuelto { @apply estado bg-gris-200 text-gris-500; }
 
   .visually-hidden:where(:not(:focus-within, :active)) {
     position: absolute !important; clip-path: inset(50%) !important; overflow: hidden !important;
@@ -122,16 +123,16 @@
 
 /* SweetAlert2 con el estilo de la Federación */
 @layer components {
-  .swal-fpc { @apply rounded-none border border-fpc-700/60 font-sans text-fpc-700 shadow-2xl; }
+  .swal-fpc { @apply rounded-none border border-gris-200 font-sans text-fpc-700 shadow-2xl; }
   .swal-fpc-titulo { @apply font-black tracking-tight text-fpc-700 text-2xl; }
-  .swal-fpc-texto { @apply text-base text-fpc-700/90; }
+  .swal-fpc-texto { @apply text-base text-fpc-700; }
   .swal-fpc-texto a { @apply font-bold underline; }
   .swal-fpc-acciones { @apply gap-3; }
   .swal-fpc-tostada { @apply text-sm; }
   div:where(.swal2-container) div:where(.swal2-popup).swal-fpc { border-radius: 0; }
   div:where(.swal2-icon).swal2-success { border-color: var(--color-ok); color: var(--color-ok); }
   div:where(.swal2-icon).swal2-info, div:where(.swal2-icon).swal2-question { border-color: var(--color-fpc-700); color: var(--color-fpc-700); }
-  .swal2-timer-progress-bar { background: var(--color-fpc-600); }
+  .swal2-timer-progress-bar { background: var(--color-fpc-700); }
   .swal-entra { animation: swal-entra 0.25s ease-out; }
   .swal-sale { animation: swal-sale 0.15s ease-in forwards; }
 }
@@ -168,14 +169,14 @@ html { scroll-padding-top: 5rem; }
   .tarjeta-foto-flecha { position: absolute; right: clamp(1rem, 2vw, 1.5rem); bottom: clamp(1.25rem, 2.4vw, 2rem); display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; background: #fff; color: var(--color-fpc-700); font-weight: 700; transition: transform 0.3s cubic-bezier(0.33, 1, 0.68, 1); }
   .tarjeta-foto:hover > img { transform: scale(1.04); }
   .tarjeta-foto:hover .tarjeta-foto-flecha { transform: translateX(4px); }
-  .tarjeta-foto:focus-visible { outline: 3px solid var(--color-fpc-600); outline-offset: 3px; }
+  .tarjeta-foto:focus-visible { outline: 3px solid var(--color-fpc-700); outline-offset: 3px; }
   @media (prefers-reduced-motion: reduce) { .tarjeta-foto > img, .tarjeta-foto-flecha { transition: none; } .tarjeta-foto:hover > img { transform: none; } }
 
   /* Ventajas numeradas con línea superior */
   .ventajas { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
-  .ventajas > li { border-top: 1px solid rgb(22 85 153 / 0.25); padding-top: 1.25rem; }
-  .ventaja-num { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.14em; color: var(--color-fpc-600); margin-bottom: 0.75rem; }
+  .ventajas > li { border-top: 1px solid var(--color-gris-200); padding-top: 1.25rem; }
+  .ventaja-num { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.14em; color: var(--color-fpc-700); margin-bottom: 0.75rem; }
 
   /* Títulos de sección en dos tonos (como la web del puerto) */
-  .tenue { color: rgb(22 85 153 / 0.45); }
+  .tenue { color: var(--color-gris-500); }
 }

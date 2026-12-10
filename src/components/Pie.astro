@@ -1,6 +1,6 @@
 ---
 /** Pie completo: llamada a la acción, columnas de navegación, contacto y redes, logotipo grande, patrocinadores y Kit Digital. */
-import { SITIO, PATROCINADORES } from '../data/sitio';
+import { SITIO, PATROCINADORES, altoLogo } from '../data/sitio';
 import { url, img } from '../lib/url';
 const anio = new Date().getFullYear();
 const mapa = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('C/ Pepe Remigio 1, Edificio Florencia, Ceuta');
@@ -18,7 +18,7 @@ const columnas = [
     titulo: 'Jugadores',
     enlaces: [
       { texto: 'Mi área', href: url('jugador/') },
-      { texto: 'Inscribirme en un torneo', href: url('jugador/#inscribirme') },
+      { texto: 'Inscribirme en un torneo', href: url('inscribirme/') },
       { texto: 'Fedérate', href: url('alta-nueva-licencia-federativa-de-jugador/') },
     ],
   },
@@ -36,9 +36,9 @@ const columnas = [
   <div class="contenedor">
     <!-- Llamada a la acción -->
     <div class="pie-cta">
-      <p class="pie-lema">El pádel de Ceuta, <span class="text-fpc-200">en un solo sitio.</span></p>
+      <p class="pie-lema">El pádel de Ceuta, <span class="text-gris-300">en un solo sitio.</span></p>
       <div class="flex flex-wrap gap-3">
-        <a class="btn-blanco" href={url('jugador/#inscribirme')}>Inscribirme en un torneo <span aria-hidden="true">→</span></a>
+        <a class="btn-blanco" href={url('inscribirme/')}>Inscribirme en un torneo <span aria-hidden="true">→</span></a>
         <a class="btn-borde" href={url('alta-nueva-licencia-federativa-de-jugador/')}>Fedérate <span aria-hidden="true">→</span></a>
       </div>
     </div>
@@ -55,7 +55,7 @@ const columnas = [
       ))}
       <div>
         <h2 class="pie-h">Contacto</h2>
-        <address class="mt-4 not-italic leading-relaxed text-fpc-100">{SITIO.direccion}</address>
+        <address class="mt-4 not-italic leading-relaxed text-fpc-50">{SITIO.direccion}</address>
         <ul class="mt-3 space-y-2.5">
           <li><a class="pie-enlace" href={url('contacto/')}>Formulario de contacto</a></li>
           <li><a class="pie-enlace" href={mapa} target="_blank" rel="noopener">Cómo llegar</a></li>
@@ -83,7 +83,7 @@ const columnas = [
       <div>
         <p class="pie-h">Patrocinadores oficiales</p>
         <ul class="mt-5 flex flex-wrap items-center gap-x-9 gap-y-5">
-          {PATROCINADORES.map((p) => <li><img src={img(p.img)} alt={p.nombre} width="160" height="60" loading="lazy" class="h-9 w-auto max-w-32 object-contain opacity-85" /></li>)}
+          {PATROCINADORES.map((p) => <li><img src={img(p.img)} alt={p.nombre} width={Math.round(altoLogo(p.prop, 30) * p.prop)} height={altoLogo(p.prop, 30)} loading="lazy" style={`height:${altoLogo(p.prop, 30)}px`} class="w-auto object-contain" /></li>)}
         </ul>
       </div>
       <div class="lg:justify-self-end">
@@ -92,14 +92,14 @@ const columnas = [
           <span class="hidden h-11 w-px bg-white/30 sm:block" aria-hidden="true"></span>
           <img src={img('kit-digital-prtr.webp')} alt="Plan de Recuperación, Transformación y Resiliencia" width="1752" height="304" loading="lazy" class="h-8 w-auto" />
         </div>
-        <p class="mt-3 max-w-[60ch] text-xs leading-relaxed text-fpc-200">Programa KIT DIGITAL cofinanciado por los fondos NEXT GENERATION (EU) del mecanismo de recuperación y resiliencia.</p>
+        <p class="mt-3 max-w-[60ch] text-xs leading-relaxed text-gris-300">Programa KIT DIGITAL cofinanciado por los fondos NEXT GENERATION (EU) del mecanismo de recuperación y resiliencia.</p>
       </div>
     </div>
   </div>
 
   <!-- Base -->
   <div class="border-t border-white/15">
-    <div class="contenedor flex flex-col gap-3 py-6 text-sm text-fpc-200 sm:flex-row sm:items-center sm:justify-between">
+    <div class="contenedor flex flex-col gap-3 py-6 text-sm text-gris-300 sm:flex-row sm:items-center sm:justify-between">
       <div class="flex items-center gap-4">
         <span>© {anio} {SITIO.nombre}</span>
       </div>
@@ -114,7 +114,7 @@ const columnas = [
   .pie-lema { max-width: 18ch; font-weight: 900; font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.04; letter-spacing: -0.025em; text-wrap: balance; }
   .pie-cols { display: grid; gap: 2.5rem 2rem; padding-block: clamp(2.5rem, 4vw, 3.5rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); }
   @media (min-width: 64rem) { .pie-cols { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  .pie-h { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-fpc-200); }
+  .pie-h { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-gris-300); }
   .pie-enlace { color: #fff; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.3s cubic-bezier(0.33, 1, 0.68, 1); }
   .pie-enlace:hover { background-size: 100% 1px; }
   .pie-red { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.55rem 1rem; border-radius: 999px; border: 1px solid rgb(255 255 255 / 0.3); background: rgb(255 255 255 / 0.06); font-size: 0.9rem; font-weight: 600; transition: background-color 0.25s, border-color 0.25s; }

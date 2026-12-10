@@ -103,7 +103,7 @@ export function tabla(cols: string[], filas: string[], vacio = 'Todavía no hay 
  */
 export function aviso(el: HTMLElement, tipo: 'ok' | 'error' | 'info', html: string, persistente = false) {
   if (persistente) {
-    const c = { ok: 'border-ok bg-green-50', error: 'border-ko bg-red-50', info: 'border-fpc-700 bg-fpc-50' }[tipo];
+    const c = { ok: 'border-ok bg-fpc-50', error: 'border-ko bg-red-50', info: 'border-fpc-700 bg-fpc-50' }[tipo];
     el.innerHTML = `<p class="border-l-4 ${c} p-4">${html}</p>`;
     el.hidden = false;
   } else {

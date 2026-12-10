@@ -22,13 +22,17 @@ export const MENU = [
   { texto: 'Mi área', href: 'jugador/', destacado: true },
 ];
 
+// Logos en blanco, recortados a su contenido. `prop` = ancho/alto, para igualar su peso visual.
 export const PATROCINADORES = [
-  { nombre: 'Baleària', img: 'patro-balearia.webp' },
-  { nombre: 'ICD Ceuta', img: 'patro-icd.webp' },
-  { nombre: 'Kareena Electronics', img: 'patro-kareena.webp' },
-  { nombre: 'Don Digital', img: 'patro-dondigital.webp' },
-  { nombre: 'HEAD, pelota oficial de la Federación de Pádel de Ceuta', img: 'patro-head.webp' },
-];
+  { nombre: 'Baleària', img: 'patro-balearia.webp', prop: 5.99, url: 'https://www.balearia.com/' },
+  { nombre: 'Instituto Ceutí de Deportes', img: 'patro-icd.webp', prop: 2.6 },
+  { nombre: 'Kareena Electronics', img: 'patro-kareena.webp', prop: 2.97 },
+  { nombre: 'Don Digital', img: 'patro-dondigital.webp', prop: 6.47, url: 'https://dondigital.es/' },
+  { nombre: 'HEAD, pelota oficial de la Federación de Pádel de Ceuta', img: 'patro-head.webp', prop: 3.16, url: 'https://www.head.com/' },
+] as { nombre: string; img: string; prop: number; url?: string; nota?: string }[];
+
+/** Alto (px) de cada logo para que todos pesen lo mismo a la vista: misma superficie aproximada. */
+export const altoLogo = (prop: number, base = 60) => Math.round(base / Math.sqrt(prop / 3));
 
 // Mismo orden que el carrusel de la portada actual
 export const GALERIA = [

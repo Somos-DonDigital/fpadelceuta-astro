@@ -52,6 +52,7 @@ CREATE TABLE IF NOT EXISTS inscripciones (
   jugador2_id       INT UNSIGNED NOT NULL,
   inscrito_por      INT UNSIGNED NOT NULL,
   pagador_previsto  INT UNSIGNED NOT NULL,
+  nombres_escritos  VARCHAR(400) NULL COMMENT 'JSON {"1":..,"2":..}: nombres tal como se escribieron en el formulario',
   estado            ENUM('pendiente','confirmada','cancelada') NOT NULL DEFAULT 'pendiente',
   pago_id           INT UNSIGNED NULL,
   resultado         VARCHAR(60) NULL,

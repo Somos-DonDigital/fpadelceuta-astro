@@ -11,9 +11,9 @@ const href = (h: string) => (h.startsWith('http') ? h : url(h));
     <div class="sp-caja">
       <img src={img(foto)} alt="" width="1600" height="900" loading="lazy" decoding="async" class="sp-foto" />
       <div class="sp-texto">
-        <p class="antetitulo !text-fpc-100">{antetitulo}</p>
+        <p class="antetitulo !text-fpc-50">{antetitulo}</p>
         <h2 id="sp-titulo" class="sp-titulo">{titulo}</h2>
-        {texto && <p class="mt-4 max-w-[52ch] text-lg text-fpc-100">{texto}</p>}
+        {texto && <p class="mt-4 max-w-[52ch] text-lg text-fpc-50">{texto}</p>}
       </div>
       <div class="sp-botones">
         <a class="btn-blanco btn-flecha" href={href(boton.href)}>{boton.texto} <span aria-hidden="true">→</span></a>
@@ -28,7 +28,7 @@ const href = (h: string) => (h.startsWith('http') ? h : url(h));
   @media (min-width: 64rem) { .sp-caja { grid-template-columns: minmax(0, 1fr) auto; } }
   .sp-foto { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; background: var(--color-fpc-950); }
   /* Velo azul: legible a la izquierda, deja ver la foto a la derecha */
-  .sp-caja::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(100deg, rgb(11 44 82 / 0.96) 0%, rgb(22 85 153 / 0.88) 45%, rgb(22 85 153 / 0.45) 100%); }
+  .sp-caja::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(100deg, rgb(11 44 82 / 0.96) 0%, rgb(21 85 143 / 0.88) 45%, rgb(21 85 143 / 0.45) 100%); }
   .sp-titulo { color: #fff; font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.04; letter-spacing: -0.025em; }
   .sp-botones { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 </style>

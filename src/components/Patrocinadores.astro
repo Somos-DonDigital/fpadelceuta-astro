@@ -1,33 +1,40 @@
 ---
-import { PATROCINADORES } from '../data/sitio';
+/** Patrocinadores oficiales: rejilla de tarjetas iguales con el logo en blanco sobre el azul oscuro. */
+import { PATROCINADORES, altoLogo } from '../data/sitio';
 import { img } from '../lib/url';
-const lista = [...PATROCINADORES, ...PATROCINADORES]; // duplicada para el desplazamiento continuo
 ---
-<section class="bg-fpc-700 py-14 text-white" aria-labelledby="patrocinadores">
-  <div class="contenedor grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-    <div>
-      <p class="antetitulo !text-fpc-200">Gracias por vuestro apoyo</p>
-      <h2 id="patrocinadores" class="text-[clamp(1.75rem,2.6vw,2.6rem)] leading-[1.05] text-white">Nuestros patrocinadores <span class="text-fpc-200">oficiales.</span></h2>
+<section class="py-16" aria-labelledby="patrocinadores">
+  <div class="contenedor">
+    <div class="patro-cab" data-anim="sube">
+      <div>
+        <p class="antetitulo">Patrocinadores</p>
+        <h2 id="patrocinadores" class="titulo-seccion">Gracias a quienes <span class="tenue">hacen posible cada torneo.</span></h2>
+      </div>
+      <p class="lead">Empresas e instituciones que apoyan a la Federación de Pádel de Ceuta y al pádel de nuestra ciudad.</p>
     </div>
-    <div class="marquesina flex items-center overflow-hidden py-2 [mask-image:linear-gradient(to_right,transparent,#000_8%,#000_92%,transparent)]">
-      <ul class="pista flex w-max items-center gap-16 pl-16">
-        {lista.map((p, i) => (
-          <li aria-hidden={i >= PATROCINADORES.length ? 'true' : undefined}>
-            <img src={img(p.img)} alt={i >= PATROCINADORES.length ? '' : p.nombre} width="160" height="60" loading="lazy" class="h-14 w-auto max-w-44 object-contain" />
+    <ul class="patro-rejilla mt-10" data-anim-grupo>
+      {PATROCINADORES.map((p) => {
+        const alto = altoLogo(p.prop);
+        const logo = <img src={img(p.img)} alt={p.nombre} width={Math.round(alto * p.prop)} height={alto} loading="lazy" decoding="async" style={`height:${alto}px`} class="patro-logo" />;
+        return (
+          <li>
+            {p.url
+              ? <a class="patro-tarjeta" href={p.url} target="_blank" rel="noopener">{logo}{p.nota && <span class="patro-nota">{p.nota}</span>}<span class="visually-hidden"> (se abre en otra pestaña)</span></a>
+              : <div class="patro-tarjeta">{logo}{p.nota && <span class="patro-nota">{p.nota}</span>}</div>}
           </li>
-        ))}
-      </ul>
-    </div>
+        );
+      })}
+    </ul>
   </div>
 </section>
 <style>
-  @media (prefers-reduced-motion: no-preference) {
-    .pista { animation: desplazar 28s linear infinite; }
-    .marquesina:hover .pista, .marquesina:focus-within .pista { animation-play-state: paused; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .pista { flex-wrap: wrap; justify-content: center; width: auto; row-gap: 1.5rem; padding-inline: 1.5rem; }
-    .pista li[aria-hidden='true'] { display: none; }
-  }
-  @keyframes desplazar { to { translate: -50% 0; } }
+  .patro-cab { display: grid; gap: 1.25rem 3rem; align-items: end; }
+  @media (min-width: 64rem) { .patro-cab { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } .patro-cab .titulo-seccion { max-width: 20ch; } }
+  .patro-rejilla { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+  .patro-tarjeta { position: relative; display: grid; place-items: center; height: clamp(9rem, 12vw, 11rem); padding: 1.5rem; border-radius: 1.5rem; background: var(--color-fpc-950); transition: transform 0.3s cubic-bezier(0.33, 1, 0.68, 1), background-color 0.3s; }
+  a.patro-tarjeta:hover { transform: translateY(-4px); background: var(--color-fpc-700); }
+  a.patro-tarjeta:focus-visible { outline: 3px solid var(--color-fpc-700); outline-offset: 3px; }
+  .patro-logo { width: auto; max-width: 82%; object-fit: contain; background: transparent; }
+  .patro-nota { position: absolute; bottom: 0.9rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-gris-300); }
+  @media (prefers-reduced-motion: reduce) { .patro-tarjeta { transition: none; } a.patro-tarjeta:hover { transform: none; } }
 </style>

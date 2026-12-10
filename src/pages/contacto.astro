@@ -14,17 +14,17 @@ const mapa = 'https://www.google.com/maps/search/?api=1&query=' + encodeURICompo
   <section class="bg-fpc-50 py-16" aria-label="Formulario de contacto">
     <div class="contenedor grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
       <aside class="contacto-info" data-anim="sube">
-        <p class="antetitulo !text-fpc-200">Dónde estamos</p>
+        <p class="antetitulo !text-gris-300">Dónde estamos</p>
         <p class="text-[clamp(1.5rem,2vw,2rem)] font-black leading-tight">Federación de Pádel de Ceuta</p>
-        <address class="mt-3 not-italic text-fpc-100">{SITIO.direccion}</address>
+        <address class="mt-3 not-italic text-fpc-50">{SITIO.direccion}</address>
         <p class="mt-5"><a class="btn-blanco" href={mapa} target="_blank" rel="noopener">Cómo llegar <span aria-hidden="true">→</span></a></p>
         <hr class="my-8 border-white/20" />
-        <p class="antetitulo !text-fpc-200">Síguenos</p>
+        <p class="antetitulo !text-gris-300">Síguenos</p>
         <ul class="flex flex-wrap gap-2">
           <li><a class="btn-borde !min-h-10 !px-4 text-sm" href={SITIO.instagram} target="_blank" rel="noopener">Instagram</a></li>
           <li><a class="btn-borde !min-h-10 !px-4 text-sm" href={SITIO.facebook} target="_blank" rel="noopener">Facebook</a></li>
         </ul>
-        <p class="mt-8 text-sm text-fpc-100">¿Eres jugador y tienes una duda con tu inscripción? Entra en <a class="font-bold text-white underline" href={url('jugador/')}>Mi área</a> para ver su estado.</p>
+        <p class="mt-8 text-sm text-fpc-50">¿Eres jugador y tienes una duda con tu inscripción? Entra en <a class="font-bold text-white underline" href={url('jugador/')}>Mi área</a> para ver su estado.</p>
       </aside>
       <form id="form-contacto" class="form-fpc form-contacto contacto-form" novalidate data-anim="sube">
         <div class="grupo">
@@ -66,7 +66,7 @@ const mapa = 'https://www.google.com/maps/search/?api=1&query=' + encodeURICompo
 <style>
   /* Como el formulario original: etiquetas de 18 px, campos solo con línea inferior y área de texto blanca */
   .form-contacto { padding-inline: clamp(12px, 2vw, 28px); }
-  .contacto-form { border: 0; border-radius: 1.5rem; background: #fff; padding: clamp(1.5rem, 3vw, 2.75rem); box-shadow: 0 1px 0 rgb(22 85 153 / 0.08), 0 24px 48px -28px rgb(11 44 82 / 0.4); }
+  .contacto-form { border: 0; border-radius: 1.5rem; background: #fff; padding: clamp(1.5rem, 3vw, 2.75rem); box-shadow: 0 1px 0 rgb(21 85 143 / 0.08), 0 24px 48px -28px rgb(11 44 82 / 0.4); }
   .contacto-form :global(.cf-full.mt-2) { justify-content: flex-start; }
   .contacto-info { border-radius: 1.5rem; background: var(--color-fpc-700); color: #fff; padding: clamp(1.5rem, 3vw, 2.75rem); align-self: start; }
   .contacto-info :focus-visible { outline-color: #fff; }

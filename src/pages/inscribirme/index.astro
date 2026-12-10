@@ -1,0 +1,171 @@
+---
+import Base from '../../layouts/Base.astro';
+import Encabezado from '../../components/Encabezado.astro';
+import { url } from '../../lib/url';
+
+/** Campos de un jugador. La pareja SIEMPRE se escribe a mano: nunca se buscan ni se rellenan datos de otras personas. */
+const campos = (n: 1 | 2) => [
+  { id: 'nombre', label: 'Nombre', ac: n === 1 ? 'given-name' : 'off', max: 80 },
+  { id: 'apellidos', label: 'Apellidos', ac: n === 1 ? 'family-name' : 'off', max: 120 },
+  { id: 'dni', label: 'DNI o NIE', ac: 'off', max: 12, extra: { autocapitalize: 'characters', spellcheck: 'false', pattern: '[0-9XYZxyz][0-9]{7}[A-Za-z]|[0-9XYZxyz][\\-\\s]?[0-9]{7}[\\-\\s]?[A-Za-z]' } },
+  { id: 'email', label: 'Correo electrónico', ac: n === 1 ? 'email' : 'off', max: 190, tipo: 'email' },
+  { id: 'telefono', label: 'Teléfono', ac: n === 1 ? 'tel' : 'off', max: 20, tipo: 'tel', extra: { inputmode: 'tel', pattern: '[+0-9 ]{9,20}' } },
+];
+const errores: Record<string, string> = { nombre: 'Escribe el nombre.', apellidos: 'Escribe los apellidos.', dni: 'Escribe un DNI o NIE válido.', email: 'Escribe un correo válido.', telefono: 'Escribe un teléfono válido.' };
+---
+<Base titulo="Inscribirme en un torneo" descripcion="Inscríbete por parejas en los torneos de la Federación de Pádel de Ceuta y paga con tarjeta. Sin crear cuenta.">
+  <Encabezado antetitulo="Inscripción" titulo="Inscríbete en un torneo," tenue="sin crear cuenta."
+    texto="Elige torneo y categoría, escribe tus datos y los de tu pareja y paga con tarjeta. La plaza queda confirmada al pagar."
+    texto2="Te enviaremos un correo con la inscripción a ti y otro a tu pareja. Con ese correo podrás entrar en tu área de jugador cuando quieras." />
+
+  <section class="bg-fpc-50 py-16" aria-label="Formulario de inscripción">
+    <div class="contenedor">
+      <div id="aviso" class="mb-6" hidden tabindex="-1" role="status"></div>
+      <p id="cargando" class="rounded-2xl bg-white p-6">Cargando los torneos abiertos…</p>
+      <div id="sin-abiertos" class="rounded-2xl bg-white p-6 sm:p-8" hidden>
+        <h2 class="text-2xl">Ahora mismo no hay torneos con la inscripción abierta</h2>
+        <p class="mt-2">Consulta las pruebas publicadas por la Federación Española de Pádel o vuelve pronto.</p>
+        <p class="mt-5"><a class="btn-azul" href={url('inscripciones-abiertas/')}>Ver inscripciones abiertas <span aria-hidden="true">→</span></a></p>
+      </div>
+
+      <form id="f-ins" class="ins-form" novalidate hidden>
+        <fieldset class="ins-bloque">
+          <legend><span class="ins-num">1</span>Torneo y categoría</legend>
+          <div class="grid gap-5 md:grid-cols-2">
+            <div class="campo"><label for="i-torneo">Torneo</label><select id="i-torneo" name="torneo_id" required></select></div>
+            <div class="campo"><label for="i-cat">Categoría</label><select id="i-cat" name="categoria" required></select></div>
+          </div>
+          <p id="i-info" class="mt-3 text-sm"></p>
+        </fieldset>
+
+        <fieldset class="ins-bloque" id="b-yo">
+          <legend><span class="ins-num">2</span>Tus datos</legend>
+          <div id="yo-sesion" class="rounded-xl bg-fpc-50 p-4" hidden></div>
+          <div id="yo-campos" class="grid gap-5 md:grid-cols-2">
+            {campos(1).map((c) => (
+              <div class="campo">
+                <label for={`j1-${c.id}`}>{c.label}</label>
+                <input id={`j1-${c.id}`} name={`j1-${c.id}`} type={c.tipo ?? 'text'} autocomplete={c.ac} maxlength={c.max} required data-error={`j1-${c.id}-err`} {...(c.extra ?? {})} />
+                <span id={`j1-${c.id}-err`} class="error-msg">{errores[c.id]}</span>
+              </div>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset class="ins-bloque">
+          <legend><span class="ins-num">3</span>Datos de tu pareja</legend>
+          <p class="mb-4 text-sm">Escríbelos tal y como aparecen en su DNI. Le enviaremos a su correo la confirmación de la inscripción.</p>
+          <div class="grid gap-5 md:grid-cols-2">
+            {campos(2).map((c) => (
+              <div class="campo">
+                <label for={`j2-${c.id}`}>{c.label} de tu pareja</label>
+                <input id={`j2-${c.id}`} name={`j2-${c.id}`} type={c.tipo ?? 'text'} autocomplete="off" maxlength={c.max} required data-error={`j2-${c.id}-err`} {...(c.extra ?? {})} />
+                <span id={`j2-${c.id}-err`} class="error-msg">{errores[c.id]}</span>
+              </div>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset class="ins-bloque">
+          <legend><span class="ins-num">4</span>Pago</legend>
+          <label class="flex items-start gap-3 text-sm">
+            <input id="i-acepto" type="checkbox" required class="mt-0.5 size-5 shrink-0 accent-fpc-700" />
+            <span>Acepto que la Federación de Pádel de Ceuta trate estos datos para gestionar la inscripción, y confirmo que mi pareja está de acuerdo en que facilite los suyos.</span>
+          </label>
+          <div class="visually-hidden" aria-hidden="true"><label for="i-web">No rellenes este campo</label><input id="i-web" name="web" tabindex="-1" autocomplete="off" /></div>
+          <div class="mt-6 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <p class="text-sm">Pago seguro con tarjeta en la pasarela del banco. Paga uno de los dos el importe de la pareja.</p>
+            <button id="b-pagar" class="btn-azul shrink-0" type="submit">Pagar con tarjeta <span aria-hidden="true">→</span></button>
+          </div>
+        </fieldset>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ins-form { display: grid; gap: 1.25rem; }
+  .ins-bloque { border: 0; margin: 0; border-radius: 1.5rem; background: #fff; padding: clamp(1.25rem, 3vw, 2.25rem); box-shadow: 0 1px 0 rgb(21 85 143 / 0.08), 0 24px 48px -32px rgb(11 44 82 / 0.4); }
+  .ins-bloque legend { float: left; width: 100%; display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem; font-weight: 900; font-size: clamp(1.3rem, 1.8vw, 1.6rem); letter-spacing: -0.01em; color: var(--color-fpc-700); }
+  .ins-bloque > :not(legend) { clear: both; }
+  .ins-num { flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 999px; background: var(--color-fpc-700); color: #fff; font-size: 1rem; }
+</style>
+
+<script>
+  import { api, aviso, irAlTpv, h, eur, fecha, rango } from '../../scripts/api';
+  import type { Torneo, Yo, PanelJugador, FormTpv } from '../../scripts/tipos';
+  import { activarValidacion } from '../../scripts/validacion';
+  import { esperar, cerrarEspera } from '../../scripts/ui';
+
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const caja = $('#aviso');
+  const form = $<HTMLFormElement>('#f-ins');
+  const selT = $<HTMLSelectElement>('#i-torneo');
+  const selC = $<HTMLSelectElement>('#i-cat');
+  let abiertos: Torneo[] = [];
+  let conSesion = false;
+
+  function pintarCategorias() {
+    const t = abiertos.find((x) => String(x.id) === selT.value);
+    selC.innerHTML = (t?.categorias ?? []).map((c) => `<option>${h(c)}</option>`).join('');
+    $('#i-info').innerHTML = t ? `${h(rango(t.inicio, t.fin))}${t.sede ? ' · ' + h(t.sede) : ''} · <strong>${h(eur(t.precio_cent))} por pareja</strong> · inscripción hasta el ${h(fecha(t.cierre, true))}` : '';
+    $('#b-pagar').innerHTML = t ? `Pagar ${h(eur(t.precio_cent))} con tarjeta <span aria-hidden="true">→</span>` : 'Pagar con tarjeta';
+  }
+
+  async function inicio() {
+    const [torneos, yo] = await Promise.all([
+      api.get<Torneo[]>('torneos'),
+      api.get<Yo>('yo').catch(() => null),
+    ]);
+    abiertos = torneos.filter((t) => t.abierto);
+    $('#cargando').hidden = true;
+    if (!abiertos.length) { $('#sin-abiertos').hidden = false; return; }
+    selT.innerHTML = abiertos.map((t) => `<option value="${t.id}">${h(t.nombre)}</option>`).join('');
+    const pedido = new URLSearchParams(location.search).get('torneo');
+    if (pedido && abiertos.some((t) => String(t.id) === pedido)) selT.value = pedido;
+    pintarCategorias();
+    form.hidden = false;
+
+    // Con sesión de jugador, el jugador 1 es él: no tiene que escribir sus datos.
+    if (yo?.jugador_id) {
+      const p = await api.get<PanelJugador>('jugador').catch(() => null);
+      if (p) {
+        conSesion = true;
+        $('#yo-campos').hidden = true;
+        $('#yo-campos').querySelectorAll('input').forEach((i) => { i.required = false; i.disabled = true; });
+        $('#yo-sesion').hidden = false;
+        $('#yo-sesion').innerHTML = `Te inscribes como <strong>${h(p.jugador.nombre)} ${h(p.jugador.apellidos)}</strong>. <a class="underline" href="${h(new URL('../jugador/', location.href).pathname)}">Ir a mi área</a>`;
+      }
+    }
+  }
+
+  const leer = (n: 1 | 2) => Object.fromEntries(['nombre', 'apellidos', 'dni', 'email', 'telefono'].map((c) => [c, $<HTMLInputElement>(`#j${n}-${c}`).value]));
+
+  selT.addEventListener('change', pintarCategorias);
+  activarValidacion(form);
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!form.checkValidity()) { (form.querySelector(':invalid') as HTMLElement)?.focus(); form.reportValidity(); return; }
+    const boton = $<HTMLButtonElement>('#b-pagar');
+    boton.disabled = true;
+    try {
+      esperar('Te llevamos a la pasarela segura del banco…');
+      const r = await api.post<{ pedido: string; pago: FormTpv }>('inscripciones', {
+        torneo_id: Number(selT.value),
+        categoria: selC.value,
+        jugador1: conSesion ? undefined : leer(1),
+        jugador2: leer(2),
+        acepto: $<HTMLInputElement>('#i-acepto').checked,
+        web: $<HTMLInputElement>('#i-web').value,
+      });
+      irAlTpv(r.pago);
+    } catch (err) {
+      cerrarEspera();
+      boton.disabled = false;
+      aviso(caja, 'error', h((err as Error).message));
+      caja.scrollIntoView({ block: 'center' });
+    }
+  });
+
+  inicio().catch((e) => { $('#cargando').hidden = true; aviso(caja, 'error', h(e.message)); });
+</script>

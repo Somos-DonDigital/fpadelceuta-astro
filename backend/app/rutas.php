@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use Fpc\Controladores\{Acceso, AccesoGestion, Admin, Jugador, Pagos, Publico};
+use Fpc\Controladores\{Acceso, AccesoGestion, Admin, Inscripcion, Jugador, Pagos, Publico};
 use Fpc\Enrutador;
 
 $r = new Enrutador();
@@ -9,6 +9,8 @@ $r = new Enrutador();
 // Público
 $r->add('GET',  '/torneos', [Publico::class, 'torneos']);
 $r->add('POST', '/contacto', [Publico::class, 'contacto']);
+$r->add('POST', '/inscripciones', [Inscripcion::class, 'crear']);
+$r->add('GET',  '/inscripciones/pago/{pedido}', [Inscripcion::class, 'estadoPago']);
 
 // Acceso con enlace mágico
 $r->add('POST', '/acceso', [Acceso::class, 'solicitar']);
@@ -19,8 +21,6 @@ $r->add('POST', '/yo/ficha', [Acceso::class, 'elegirFicha']);
 
 // Área de jugador
 $r->add('GET',  '/jugador', [Jugador::class, 'panel']);
-$r->add('POST', '/jugador/companero', [Jugador::class, 'buscarCompanero']);
-$r->add('POST', '/jugador/inscripciones', [Jugador::class, 'inscribir']);
 $r->add('POST', '/jugador/inscripciones/{id}/anular', [Jugador::class, 'cancelar']);
 
 // Pagos (TPV)

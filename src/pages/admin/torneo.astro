@@ -92,7 +92,7 @@ Mixto</textarea></div>
       <td data-label="Categoría">${h(i.categoria)}</td>
       <th scope="row"><a class="underline" href="${url('admin/jugador/?id=' + i.jugador1.id)}">${h(i.jugador1.nombre)}</a> / <a class="underline" href="${url('admin/jugador/?id=' + i.jugador2.id)}">${h(i.jugador2.nombre)}</a></th>
       <td data-label="Estado">${chip(ESTADO_INS, i.estado)}</td><td data-label="Solicitada">${h(fecha(i.creado_en, true))}</td>
-      <td data-label="Resultado">${i.estado === 'confirmada' ? `<input class="w-40 rounded border border-slate-300 px-2 py-1" value="${h(i.resultado ?? '')}" data-resultado="${i.id}" aria-label="Resultado" placeholder="p. ej. Campeones" />` : '—'}</td></tr>`), 'Sin inscripciones todavía.');
+      <td data-label="Resultado">${i.estado === 'confirmada' ? `<input class="w-40 rounded border border-gris-300 px-2 py-1" value="${h(i.resultado ?? '')}" data-resultado="${i.id}" aria-label="Resultado" placeholder="p. ej. Campeones" />` : '—'}</td></tr>`), 'Sin inscripciones todavía.');
     $('#t-pagos').innerHTML = tabla(['Fecha', 'Pagador', 'Categoría', 'Pedido', 'Importe', 'Estado', 'Respuesta'], d.pagos.map((p) => `<tr>
       <td data-label="Fecha">${h(fecha(p.resuelto_en, true))}</td><th scope="row">${h(p.pagador)}</th><td data-label="Categoría">${h(p.categoria)}</td>
       <td data-label="Pedido">${h(p.pedido)}</td><td data-label="Importe">${h(eur(p.importe_cent))}</td>

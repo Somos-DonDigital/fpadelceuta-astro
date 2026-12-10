@@ -10,9 +10,9 @@ import CabeceraAdmin from '../../components/CabeceraAdmin.astro';
       <h2 id="h-ingresos" class="visually-hidden">Ingresos</h2>
       <div class="grid gap-4 lg:grid-cols-[1.4fr_1fr_1fr]">
         <div class="marco bg-fpc-700 p-6 text-white">
-          <p class="text-sm text-fpc-100">Total ingresado por la federación</p>
+          <p class="text-sm text-fpc-50">Total ingresado por la federación</p>
           <p id="k-total" class="mt-1 text-5xl font-black text-white">—</p>
-          <p id="k-pruebas" class="mt-2 text-xs text-fpc-100"></p>
+          <p id="k-pruebas" class="mt-2 text-xs text-fpc-50"></p>
         </div>
         <div class="marco p-6"><p class="text-sm">Este año</p><p id="k-anio" class="mt-1 text-3xl font-black">—</p></div>
         <div class="marco p-6"><p class="text-sm">Este mes</p><p id="k-mes" class="mt-1 text-3xl font-black">—</p></div>
@@ -103,7 +103,7 @@ import CabeceraAdmin from '../../components/CabeceraAdmin.astro';
   const marcar = (texto: string, q: string) => {
     const t = h(texto);
     const palabras = q.trim().split(/\s+/).filter((w) => w.length > 1).map((w) => h(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-    return palabras.length ? t.replace(new RegExp(`(${palabras.join('|')})`, 'gi'), '<mark class="bg-fpc-100">$1</mark>') : t;
+    return palabras.length ? t.replace(new RegExp(`(${palabras.join('|')})`, 'gi'), '<mark class="bg-fpc-50">$1</mark>') : t;
   };
   async function buscar(q: string) {
     control?.abort();
@@ -118,10 +118,10 @@ import CabeceraAdmin from '../../components/CabeceraAdmin.astro';
     const ts = r.torneos.map((t) => `<li><a class="block p-3 hover:bg-fpc-50" href="${url('admin/torneo/?id=' + t.id)}">
       <strong>${marcar(t.nombre, q)}</strong><span class="block text-sm">${h(fecha(t.inicio))} · ${chip(ESTADO_TORNEO, t.estado)}</span></a></li>`).join('');
     $('#resultados').innerHTML = `
-      <div class="marco"><p class="border-b border-fpc-700/30 px-3 py-2 text-sm font-bold">Jugadores (${r.jugadores.length}${r.jugadores.length === 12 ? '+' : ''})</p>
-        <ul class="divide-y divide-slate-200">${js || '<li class="p-3 text-sm">Sin resultados.</li>'}</ul></div>
-      <div class="marco"><p class="border-b border-fpc-700/30 px-3 py-2 text-sm font-bold">Torneos (${r.torneos.length})</p>
-        <ul class="divide-y divide-slate-200">${ts || '<li class="p-3 text-sm">Sin resultados.</li>'}</ul></div>`;
+      <div class="marco"><p class="border-b border-gris-200 px-3 py-2 text-sm font-bold">Jugadores (${r.jugadores.length}${r.jugadores.length === 12 ? '+' : ''})</p>
+        <ul class="divide-y divide-gris-200">${js || '<li class="p-3 text-sm">Sin resultados.</li>'}</ul></div>
+      <div class="marco"><p class="border-b border-gris-200 px-3 py-2 text-sm font-bold">Torneos (${r.torneos.length})</p>
+        <ul class="divide-y divide-gris-200">${ts || '<li class="p-3 text-sm">Sin resultados.</li>'}</ul></div>`;
   }
   $<HTMLInputElement>('#q').addEventListener('input', (e) => {
     clearTimeout(espera);

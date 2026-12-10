@@ -15,7 +15,7 @@ const accesos = [
   { titulo: 'Torneos', texto: 'Resultados, premios y fotos de los últimos torneos.', img: 'acceso-torneos.webp', href: 'campeonatos-torneos-padel-ceuta/#finalizados' },
 ];
 const principales = [
-  { titulo: 'Inscribirme en un torneo', texto: 'Por parejas y con pago con tarjeta', href: 'jugador/#inscribirme', icono: 'M8 2v4M16 2v4M3.5 9.5h17M5 4h14a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5v-13A1.5 1.5 0 0 1 5 4Zm4 10 2 2 4-4' },
+  { titulo: 'Inscribirme en un torneo', texto: 'Por parejas y con pago con tarjeta', href: 'inscribirme/', icono: 'M8 2v4M16 2v4M3.5 9.5h17M5 4h14a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5v-13A1.5 1.5 0 0 1 5 4Zm4 10 2 2 4-4' },
   { titulo: 'Federarme', texto: 'Licencia federativa de jugador', href: 'alta-nueva-licencia-federativa-de-jugador/', icono: 'M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6l-8-3Zm-3.5 9 2.5 2.5L15.5 10' },
   { titulo: 'Resultados y fotos', texto: 'Rankings, torneos y galería', href: 'galeria-fotografica/', icono: 'M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5v-11ZM4 15l4.5-4.5 4 4 2.5-2.5L20 17M15.5 9.5h.01' },
 ];
@@ -30,7 +30,7 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
     <video class="hero-video absolute inset-0 -z-10 size-full object-cover" muted loop playsinline preload="none" poster={img('hero.avif')} data-src={VIDEO} aria-hidden="true"></video>
     <div class="absolute inset-0 -z-10 bg-gradient-to-t from-fpc-950/80 via-fpc-700/40 to-fpc-700/20"></div>
     <div class="contenedor flex min-h-[min(80dvh,46rem)] flex-col justify-end gap-8 pb-10 pt-24" data-anim-hero>
-      <h1 class="text-5xl leading-[1.02] text-[#fafafa] drop-shadow-sm sm:text-6xl lg:text-7xl">Federación<br />de padel de Ceuta</h1>
+      <h1 class="text-5xl leading-[1.02] text-white drop-shadow-sm sm:text-6xl lg:text-7xl">Federación<br />de padel de Ceuta</h1>
       <ul class="accesos-hero grid gap-3 md:grid-cols-3" aria-label="¿Qué quieres hacer?">
         {principales.map((a, i) => (
           <li>
@@ -46,7 +46,7 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
   </section>
 
   <!-- Cifras -->
-  <section class="border-b border-fpc-100 bg-white" aria-label="La Federación en cifras">
+  <section class="border-b border-fpc-50 bg-white" aria-label="La Federación en cifras">
     <ul class="contenedor grid grid-cols-1 gap-6 py-8 text-center sm:grid-cols-3" data-anim-grupo>
       <li><p class="cifra"><span data-contar={albumes.length}>{albumes.length}</span></p><p class="text-sm">torneos y eventos con galería</p></li>
       <li><p class="cifra"><span data-contar={totalFotos}>{totalFotos.toLocaleString('es-ES')}</span></p><p class="text-sm">fotos de nuestras competiciones</p></li>
@@ -80,10 +80,10 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
         <p class="lead">Elige el torneo que mejor se adapte a tu nivel y formaliza tu inscripción en pocos pasos. Vive la competición y forma parte de cada evento de la Federación.</p>
       </div>
       <ol class="pasos-home mt-10" data-anim-grupo>
-        <li><span class="ph-num">1</span><div><h3 class="text-xl">Entra con tu correo</h3><p class="mt-1">Sin contraseñas: te enviamos un enlace de acceso.</p></div></li>
-        <li><span class="ph-num">2</span><div><h3 class="text-xl">Elige torneo y pareja</h3><p class="mt-1">Categoría y compañero, con su DNI o correo.</p></div></li>
+        <li><span class="ph-num">1</span><div><h3 class="text-xl">Elige torneo</h3><p class="mt-1">Y la categoría en la que vais a jugar.</p></div></li>
+        <li><span class="ph-num">2</span><div><h3 class="text-xl">Escribe los datos</h3><p class="mt-1">Los tuyos y los de tu pareja. Sin crear cuenta.</p></div></li>
         <li><span class="ph-num">3</span><div><h3 class="text-xl">Paga con tarjeta</h3><p class="mt-1">La plaza queda confirmada al momento.</p></div></li>
-        <li class="ph-cta"><a class="btn-azul" href={url('jugador/#inscribirme')}>Inscribirme ahora <span aria-hidden="true">→</span></a></li>
+        <li class="ph-cta"><a class="btn-azul" href={url('inscribirme/')}>Inscribirme ahora <span aria-hidden="true">→</span></a></li>
       </ol>
       <div class="mt-10" data-anim="sube">
         <AnuncioTorneos torneos={TORNEOS_PASADOS} etiqueta="Torneos de la Federación" />
@@ -109,7 +109,7 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
               <img src={img(a.img)} alt="" width="771" height="1156" loading="lazy" decoding="async" />
               <span class="tarjeta-foto-texto">
                 <span class="block text-[clamp(1.6rem,2.2vw,2.2rem)] font-black leading-none tracking-tight">{a.titulo}</span>
-                <span class="mt-3 block text-fpc-100">{a.texto}</span>
+                <span class="mt-3 block text-fpc-50">{a.texto}</span>
               </span>
               <span class="tarjeta-foto-flecha" aria-hidden="true">→</span>
             </a>
@@ -135,7 +135,7 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
         <div class="flex flex-col gap-4">
           <p class="antetitulo !mb-0">Federación · <time datetime="2026-07-30">30 de julio de 2026</time></p>
           <h3 id="noticia-1" class="text-[clamp(1.8rem,3vw,3rem)] leading-[1.05]"><a class="hover:underline" href={noticia}>Lourdes Pascual Rodríguez, nueva directora técnica de la Federación de Pádel de Ceuta</a></h3>
-          <p class="lead text-fpc-700/90">La exjugadora profesional de World Padel Tour y Premier Padel se incorpora como directora técnica y ya trabaja con las selecciones ceutíes de menores.</p>
+          <p class="lead text-fpc-700">La exjugadora profesional de World Padel Tour y Premier Padel se incorpora como directora técnica y ya trabaja con las selecciones ceutíes de menores.</p>
           <p class="text-sm">Federación de Pádel de Ceuta · 3 min de lectura</p>
           <p class="mt-2"><a class="btn-azul" href={noticia}>Leer noticia <span aria-hidden="true">→</span></a></p>
         </div>
@@ -144,7 +144,7 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
   </section>
 
   <SiguientePaso titulo="¿Juegas el próximo torneo?" texto="Mira qué torneos tienen la inscripción abierta y apúntate con tu pareja en un par de minutos."
-    boton={{ texto: 'Ver inscripciones abiertas', href: 'inscripciones-abiertas/' }} secundario={{ texto: 'Fedérate', href: 'alta-nueva-licencia-federativa-de-jugador/' }} />
+    boton={{ texto: 'Inscribirme en un torneo', href: 'inscribirme/' }} secundario={{ texto: 'Fedérate', href: 'alta-nueva-licencia-federativa-de-jugador/' }} />
 </Base>
 
 <style>
@@ -162,7 +162,7 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
   .cab-seccion .titulo-seccion { max-width: 20ch; }
   .pasos-home { display: grid; gap: 1rem; counter-reset: ph; }
   @media (min-width: 64rem) { .pasos-home { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; align-items: center; } }
-  .pasos-home > li:not(.ph-cta) { display: flex; gap: 1rem; align-items: flex-start; padding: 1.5rem; border-radius: 1.25rem; background: #fff; box-shadow: 0 1px 0 rgb(22 85 153 / 0.08), 0 12px 30px -20px rgb(11 44 82 / 0.35); height: 100%; }
+  .pasos-home > li:not(.ph-cta) { display: flex; gap: 1rem; align-items: flex-start; padding: 1.5rem; border-radius: 1.25rem; background: #fff; box-shadow: 0 1px 0 rgb(21 85 143 / 0.08), 0 12px 30px -20px rgb(11 44 82 / 0.35); height: 100%; }
   .ph-num { flex: none; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 999px; background: var(--color-fpc-700); color: #fff; font-weight: 900; }
   .noticia-dest { display: grid; gap: 2rem 4rem; align-items: center; }
   @media (min-width: 64rem) { .noticia-dest { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } }

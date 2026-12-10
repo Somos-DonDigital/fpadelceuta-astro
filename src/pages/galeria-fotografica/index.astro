@@ -17,9 +17,9 @@ import { img } from '../../lib/url';
             <a href={enlaceAlbum(g.href)} class:list={['tarjeta-foto', i === 0 ? 'aspect-[4/3] lg:aspect-auto lg:h-full' : 'aspect-[4/3]']}>
               <img src={img(g.img)} alt="" width="768" height="577" loading="lazy" decoding="async" />
               <span class="tarjeta-foto-texto">
-                {g.fecha && <span class="antetitulo !mb-1 !text-fpc-100">{g.fecha}</span>}
+                {g.fecha && <span class="antetitulo !mb-1 !text-fpc-50">{g.fecha}</span>}
                 <span class:list={['block font-black leading-tight tracking-tight', i === 0 ? 'text-[clamp(1.6rem,2.6vw,2.6rem)]' : 'text-xl']}>{g.titulo.replace(/^Fotos /, '')}</span>
-                {g.nota && <span class="mt-1 block text-sm text-fpc-100">{g.nota.replace(/[()]/g, '')}</span>}
+                {g.nota && <span class="mt-1 block text-sm text-fpc-50">{g.nota.replace(/[()]/g, '')}</span>}
               </span>
               <span class="tarjeta-foto-flecha" aria-hidden="true">→</span>
             </a>

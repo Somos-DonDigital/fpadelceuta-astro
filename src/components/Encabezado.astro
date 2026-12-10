@@ -10,7 +10,7 @@ const { titulo, tenue, antetitulo, texto, texto2, fondo = false, foto, fotoAlt =
 <section class:list={['encabezado', fondo && 'bg-fpc-50']}>
   <div class="contenedor pb-10 pt-14 sm:pb-14 sm:pt-20" data-anim-hero>
     {antetitulo && <p class="antetitulo">{antetitulo}</p>}
-    <h1 class="max-w-[22ch] text-[clamp(2.4rem,4.6vw,5rem)] leading-[1.02]">{titulo}{tenue && <span class="text-fpc-700/45"> {tenue}</span>}</h1>
+    <h1 class="max-w-[22ch] text-[clamp(2.4rem,4.6vw,5rem)] leading-[1.02]">{titulo}{tenue && <span class="text-gris-500"> {tenue}</span>}</h1>
     {(texto || texto2) && (
       <div class="mt-6 grid gap-4 text-[clamp(1.125rem,1.44vw,1.3rem)] leading-snug md:mt-8 md:grid-cols-2 md:gap-8">
         {texto && <p set:html={texto} />}
