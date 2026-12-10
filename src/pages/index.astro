@@ -5,6 +5,7 @@ import AnuncioTorneos from '../components/AnuncioTorneos.astro';
 import GaleriaTorneos from '../components/GaleriaTorneos.astro';
 import Patrocinadores from '../components/Patrocinadores.astro';
 import { TORNEOS_PASADOS } from '../data/sitio';
+import { enlaceAlbum } from '../lib/albumes';
 import SiguientePaso from '../components/SiguientePaso.astro';
 import { img, url } from '../lib/url';
 
@@ -14,31 +15,44 @@ const accesos = [
   { titulo: 'Inscripciones abiertas', texto: 'Torneos con plazo abierto: apúntate con tu pareja.', img: 'acceso-inscripciones.webp', href: 'inscripciones-abiertas/' },
   { titulo: 'Torneos', texto: 'Resultados, premios y fotos de los últimos torneos.', img: 'acceso-torneos.webp', href: 'campeonatos-torneos-padel-ceuta/#finalizados' },
 ];
-const principales = [
-  { titulo: 'Inscribirme en un torneo', texto: 'Por parejas y con pago con tarjeta', href: 'inscribirme/', icono: 'inscripcion' as const },
-  { titulo: 'Federarme', texto: 'Licencia federativa de jugador', href: 'alta-nueva-licencia-federativa-de-jugador/', icono: 'licencia' as const },
-];
+const ultimo = TORNEOS_PASADOS[0];
 const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-de-la-federacion-de-padel-de-ceuta/');
 ---
 <Base lcp="hero.avif">
-  <!-- Hero con vídeo (póster = imagen LCP) -->
-  <section class="relative isolate overflow-hidden bg-fpc-950 text-white">
-    <img src={img('hero.avif')} alt="" width="1600" height="1067" fetchpriority="high" decoding="async" class="absolute inset-0 -z-20 size-full object-cover" />
-    <video class="hero-video absolute inset-0 -z-10 size-full object-cover" muted loop playsinline preload="none" poster={img('hero.avif')} data-src={VIDEO} aria-hidden="true"></video>
-    <div class="absolute inset-0 -z-10 bg-gradient-to-t from-fpc-950/80 via-fpc-700/40 to-fpc-700/20"></div>
-    <div class="contenedor flex min-h-[min(80dvh,46rem)] flex-col justify-end gap-8 pb-10 pt-24" data-anim-hero>
-      <h1 class="text-5xl leading-[1.02] text-white drop-shadow-sm sm:text-6xl lg:text-7xl">Federación<br />de padel de Ceuta</h1>
-      <ul class="accesos-hero grid gap-3 md:max-w-4xl md:grid-cols-2" aria-label="¿Qué quieres hacer?">
-        {principales.map((a, i) => (
-          <li>
-            <a href={url(a.href)} class:list={['acceso-hero', i === 0 && 'acceso-hero--principal']}>
-              <Icono n={a.icono} class="acceso-ico" />
-              <span class="grow"><strong class="block text-lg leading-tight">{a.titulo}</strong><span class="block text-sm opacity-80">{a.texto}</span></span>
-              <span class="acceso-flecha" aria-hidden="true"><Icono n="flecha" /></span>
-            </a>
-          </li>
-        ))}
-      </ul>
+  <!-- Hero: vídeo de pista a sangre (póster = imagen LCP) -->
+  <section class="hero" aria-labelledby="hero-titulo">
+    <img src={img('hero.avif')} alt="" width="1600" height="1067" fetchpriority="high" decoding="async" class="hero-fondo" />
+    <video class="hero-video hero-fondo" muted loop playsinline preload="none" poster={img('hero.avif')} data-src={VIDEO} aria-hidden="true"></video>
+    <div class="hero-velo" aria-hidden="true"></div>
+    <div class="contenedor hero-in">
+      <div class="hero-texto" data-anim-hero>
+        <p class="hero-eti"><Icono n="pelota" />Federación de Pádel de Ceuta</p>
+        <h1 id="hero-titulo" class="hero-titulo">El pádel de Ceuta<br /><span>se juega aquí.</span></h1>
+        <p class="hero-sub">Torneos oficiales, rankings y licencias. Inscríbete con tu pareja y paga con tarjeta en un par de minutos.</p>
+        <div class="hero-cta">
+          <a class="hero-btn hero-btn--principal" href={url('inscribirme/')}><Icono n="inscripcion" />Inscribirme en un torneo<Icono n="flecha" class="hero-btn-flecha" /></a>
+          <a class="hero-btn" href={url('alta-nueva-licencia-federativa-de-jugador/')}><Icono n="licencia" />Federarme</a>
+        </div>
+        <ul class="hero-rapidos" aria-label="Accesos rápidos">
+          <li><a href={url('campeonatos-torneos-padel-ceuta/#calendario')}><Icono n="calendario" />Calendario</a></li>
+          <li><a href={url('rankings/')}><Icono n="ranking" />Rankings</a></li>
+          <li><a href={url('galeria-fotografica/')}><Icono n="galeria" />Galería</a></li>
+          <li><a href={url('jugador/')}><Icono n="usuario" />Mi área</a></li>
+        </ul>
+      </div>
+
+      <!-- Tarjeta destacada: próximo torneo abierto (se rellena desde la API) o, si no hay, el último torneo -->
+      <aside class="hero-torneo" id="hero-torneo" aria-label="Torneo destacado">
+        <a class="ht" href={enlaceAlbum(ultimo.boton.href)}>
+          <span class="ht-foto"><img src={img(ultimo.foto ?? ultimo.img)} alt="" width="1024" height="768" decoding="async" /></span>
+          <span class="ht-cuerpo">
+            <span class="ht-eti"><Icono n="torneo" />Último torneo</span>
+            <strong class="ht-titulo">{ultimo.titulo}</strong>
+            <span class="ht-meta">{ultimo.destacado.replace(/^Torneo finalizado · /, '')}</span>
+            <span class="ht-ir">Ver fotos <Icono n="flecha" /></span>
+          </span>
+        </a>
+      </aside>
     </div>
   </section>
 
@@ -135,15 +149,47 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
 </Base>
 
 <style>
-  .acceso-hero { display: flex; align-items: center; gap: 0.9rem; height: 100%; padding: 1rem 1.25rem; border-radius: 1.25rem; background: rgb(255 255 255 / 0.12); border: 1px solid rgb(255 255 255 / 0.28); color: #fff; backdrop-filter: blur(8px); transition: background-color 0.25s, transform 0.3s cubic-bezier(0.33, 1, 0.68, 1), border-color 0.25s; }
-  .acceso-hero:hover { background: rgb(255 255 255 / 0.2); border-color: rgb(255 255 255 / 0.5); transform: translateY(-3px); }
-  .acceso-hero :global(.acceso-ico) { width: 2.25rem; height: 2.25rem; }
-  .acceso-hero--principal { background: #fff; border-color: #fff; color: var(--color-fpc-700); backdrop-filter: none; }
-  .acceso-hero--principal:hover { background: var(--color-fpc-50); border-color: var(--color-fpc-50); }
-  .acceso-flecha { flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 999px; background: rgb(255 255 255 / 0.18); transition: transform 0.25s; }
-  .acceso-hero--principal .acceso-flecha { background: var(--color-fpc-700); color: #fff; }
-  .acceso-hero:hover .acceso-flecha { transform: translateX(3px); }
-  .acceso-hero:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .hero { position: relative; isolation: isolate; overflow: hidden; background: var(--color-fpc-950); color: #fff; }
+  .hero-fondo { position: absolute; inset: 0; z-index: -3; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+  .hero-video { z-index: -2; }
+  .hero-velo { position: absolute; inset: 0; z-index: -1; background:
+      linear-gradient(90deg, rgb(11 44 82 / 0.92) 0%, rgb(11 44 82 / 0.7) 38%, rgb(21 85 143 / 0.25) 70%, rgb(21 85 143 / 0.1) 100%),
+      linear-gradient(0deg, rgb(11 44 82 / 0.85) 0%, rgb(11 44 82 / 0) 45%); }
+  .hero-in { display: grid; gap: 2.5rem; align-items: end; min-height: min(calc(100dvh - 7.5rem), 54rem); padding-top: clamp(4rem, 9vw, 8rem); padding-bottom: clamp(2rem, 4vw, 3.5rem); }
+  @media (min-width: 72rem) { .hero-in { grid-template-columns: minmax(0, 1fr) minmax(22rem, 26rem); gap: 4rem; } }
+  .hero-eti { display: inline-flex; gap: 0.5rem; align-items: center; padding: 0.4rem 0.9rem 0.4rem 0.6rem; border-radius: 999px; background: rgb(255 255 255 / 0.12); border: 1px solid rgb(255 255 255 / 0.22); backdrop-filter: blur(8px); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  .hero-eti :global(.ico) { width: 1.1rem; height: 1.1rem; }
+  .hero-titulo { margin-top: 1.25rem; color: #fff; font-size: clamp(3rem, 7.4vw, 7.5rem); line-height: 0.94; letter-spacing: -0.035em; text-wrap: balance; }
+  .hero-titulo span { color: var(--color-gris-300); }
+  .hero-sub { margin-top: 1.5rem; max-width: 46ch; font-size: clamp(1.05rem, 1.4vw, 1.3rem); line-height: 1.5; color: rgb(255 255 255 / 0.86); }
+  .hero-cta { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .hero-btn { display: inline-flex; align-items: center; gap: 0.65rem; min-height: 3.5rem; padding-inline: 1.4rem; border-radius: 999px; font-weight: 700; font-size: 1.05rem; color: #fff; background: rgb(255 255 255 / 0.1); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.55); backdrop-filter: blur(8px); transition: background-color .25s, color .25s, transform .3s cubic-bezier(.33,1,.68,1); }
+  .hero-btn:hover { background: rgb(255 255 255 / 0.2); transform: translateY(-2px); }
+  .hero-btn--principal { background: #fff; color: var(--color-fpc-700); box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.5); backdrop-filter: none; }
+  .hero-btn--principal:hover { background: var(--color-fpc-50); }
+  .hero-btn :global(.ico) { width: 1.35rem; height: 1.35rem; }
+  .hero-btn :global(.hero-btn-flecha) { margin-left: 0.25rem; transition: transform .25s; }
+  .hero-btn:hover :global(.hero-btn-flecha) { transform: translateX(4px); }
+  .hero-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .hero-rapidos { margin-top: 2.25rem; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; padding-top: 1.25rem; border-top: 1px solid rgb(255 255 255 / 0.18); max-width: 44rem; }
+  .hero-rapidos a { display: inline-flex; gap: 0.5rem; align-items: center; font-weight: 600; font-size: 0.95rem; color: rgb(255 255 255 / 0.85); transition: color .2s; }
+  .hero-rapidos a:hover { color: #fff; }
+  .hero-rapidos :global(.ico) { width: 1.15rem; height: 1.15rem; color: var(--color-gris-300); }
+  .hero-torneo :global(.ht) { display: flex; flex-direction: column; overflow: hidden; border-radius: 1.5rem; background: rgb(255 255 255 / 0.1); border: 1px solid rgb(255 255 255 / 0.22); backdrop-filter: blur(16px); color: #fff; transition: transform .3s cubic-bezier(.33,1,.68,1), background-color .25s; }
+  .hero-torneo :global(.ht:hover) { transform: translateY(-4px); background: rgb(255 255 255 / 0.16); }
+  .hero-torneo :global(.ht-foto) { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; }
+  .hero-torneo :global(.ht-foto img) { width: 100%; height: 100%; object-fit: cover; }
+  .hero-torneo :global(.ht-cuerpo) { display: grid; gap: 0.35rem; padding: 1.1rem 1.25rem 1.25rem; }
+  .hero-torneo :global(.ht-eti) { display: inline-flex; gap: 0.4rem; align-items: center; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-gris-300); }
+  .hero-torneo :global(.ht-eti .ico) { width: 1rem; height: 1rem; }
+  .hero-torneo :global(.ht-titulo) { font-size: 1.35rem; font-weight: 900; line-height: 1.1; }
+  .hero-torneo :global(.ht-meta) { font-size: 0.9rem; color: rgb(255 255 255 / 0.8); }
+  .hero-torneo :global(.ht-ir) { margin-top: 0.6rem; display: inline-flex; gap: 0.4rem; align-items: center; justify-self: start; padding: 0.55rem 1rem; border-radius: 999px; background: #fff; color: var(--color-fpc-700); font-weight: 700; font-size: 0.9rem; }
+  .hero-torneo :global(.ht-ir .ico) { width: 1.1rem; height: 1.1rem; }
+  .hero-torneo :global(.ht--abierto .ht-eti) { color: #fff; }
+  @media (max-width: 71.99rem) { .hero-torneo { max-width: 34rem; } .hero-torneo :global(.ht) { flex-direction: row; } .hero-torneo :global(.ht-foto) { flex: none; width: 38%; aspect-ratio: auto; } }
+  @media (max-width: 30rem) { .hero-rapidos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem 1rem; } .hero-btn { width: 100%; justify-content: center; } }
+  @media (prefers-reduced-motion: reduce) { .hero-btn, .hero-torneo :global(.ht) { transition: none; } }
   .cab-seccion { display: grid; gap: 1.25rem 3rem; align-items: end; }
   @media (min-width: 64rem) { .cab-seccion { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
   .cab-seccion .titulo-seccion { max-width: 20ch; }
@@ -159,6 +205,23 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
 </style>
 
 <script>
+  import { api, h, eur, rango } from '../scripts/api';
+  import { iconoSvg } from '../data/iconos';
+  import { url as u } from '../lib/url';
+  import type { Torneo } from '../scripts/tipos';
+  // Si hay un torneo con la inscripción abierta, la tarjeta del hero lo destaca.
+  api.get<Torneo[]>('torneos').then((ts) => {
+    const t = ts.filter((x) => x.abierto).sort((a, b) => a.inicio.localeCompare(b.inicio))[0];
+    if (!t) return;
+    const d = new Date(t.inicio + 'T12:00:00');
+    document.querySelector('#hero-torneo')!.innerHTML = `<a class="ht ht--abierto" href="${u('inscribirme/?torneo=' + t.id)}">
+      <span class="ht-cuerpo"><span class="ht-eti">${iconoSvg('ok')}Inscripción abierta</span>
+      <strong class="ht-titulo">${h(t.nombre)}</strong>
+      <span class="ht-meta">${h(rango(t.inicio, t.fin))}${t.sede ? ' · ' + h(t.sede) : ''}</span>
+      <span class="ht-meta">${h(eur(t.precio_cent))} por pareja · ${d.toLocaleString('es-ES', { day: 'numeric', month: 'long' })}</span>
+      <span class="ht-ir">Inscribirme ${iconoSvg('flecha')}</span></span></a>`;
+  }).catch(() => {});
+
   // Carga el vídeo del hero solo si el usuario no pide menos movimiento y no ahorra datos.
   const v = document.querySelector<HTMLVideoElement>('.hero-video');
   const ahorro = (navigator as any).connection?.saveData;
