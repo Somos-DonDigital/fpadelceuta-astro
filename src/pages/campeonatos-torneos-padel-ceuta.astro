@@ -20,8 +20,8 @@ import { url } from '../lib/url';
 
   <section id="finalizados" class="scroll-mt-24 bg-fpc-50 py-16" aria-labelledby="t-finalizados">
     <div class="contenedor">
-      <h2 id="t-finalizados" class="titulo-seccion text-center" data-anim="sube">Últimos torneos</h2>
-      <div class="mt-10 xl:px-16" data-anim="sube">
+      <div data-anim="sube"><p class="antetitulo">Resultados</p><h2 id="t-finalizados" class="titulo-seccion">Últimos <span class="tenue">torneos.</span></h2></div>
+      <div class="mt-10" data-anim="sube">
         <AnuncioTorneos torneos={TORNEOS_PASADOS} etiqueta="Últimos torneos" titulo="h3" />
       </div>
     </div>

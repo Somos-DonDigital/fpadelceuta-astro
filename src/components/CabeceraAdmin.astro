@@ -1,23 +1,38 @@
 ---
+import Icono from './Icono.astro';
 import { url } from '../lib/url';
 interface Props { titulo: string; antetitulo?: string }
 const { titulo, antetitulo = 'Administración' } = Astro.props;
+const actual = Astro.url.pathname;
 ---
-<section class="bg-fpc-950 text-white">
-  <div class="contenedor flex flex-wrap items-end justify-between gap-6 py-8">
-    <div>
-      <p class="antetitulo text-fpc-50">{antetitulo}</p>
-      <h1 id="titulo" class="text-3xl text-white sm:text-4xl">{titulo}</h1>
-      <p id="quien" class="mt-2 text-sm text-fpc-50"></p>
+<section class="adm-cab">
+  <div class="contenedor flex flex-wrap items-end justify-between gap-6 py-10">
+    <div class="flex items-center gap-4">
+      <span class="adm-sello" aria-hidden="true"><Icono n="licencia" /></span>
+      <div>
+        <p class="antetitulo !mb-1 !text-gris-300">{antetitulo}</p>
+        <h1 id="titulo" class="text-[clamp(1.9rem,3.4vw,3rem)] leading-none text-white">{titulo}</h1>
+        <p id="quien" class="mt-2 text-sm text-gris-300"></p>
+      </div>
     </div>
-    <nav class="flex flex-wrap gap-2" aria-label="Administración">
-      <a class="btn-borde" href={url('admin/')}>Resumen</a>
-      <a class="btn-borde" href={url('admin/jugadores/')}>Jugadores</a>
-      <a class="btn-borde" href={url('admin/torneo/')}>Nuevo torneo</a>
-      <button type="button" class="btn-borde" data-salir>Salir</button>
+    <nav class="adm-nav" aria-label="Administración">
+      <a href={url('admin/')} aria-current={actual === url('admin/') ? 'page' : undefined}><Icono n="ranking" />Resumen</a>
+      <a href={url('admin/jugadores/')} aria-current={actual.startsWith(url('admin/jugador')) ? 'page' : undefined}><Icono n="pareja" />Jugadores</a>
+      <a href={url('admin/torneo/')} aria-current={actual.startsWith(url('admin/torneo')) ? 'page' : undefined}><Icono n="torneo" />Nuevo torneo</a>
+      <button type="button" data-salir><Icono n="cerrar" />Salir</button>
     </nav>
   </div>
 </section>
+<style>
+  .adm-cab { background: var(--color-fpc-950); color: #fff; }
+  .adm-sello { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 1.1rem; background: #fff; color: var(--color-fpc-700); }
+  .adm-sello :global(.ico) { width: 1.75rem; height: 1.75rem; }
+  .adm-nav { display: flex; flex-wrap: wrap; gap: 0.35rem; padding: 0.35rem; border-radius: 999px; background: rgb(255 255 255 / 0.08); }
+  .adm-nav :is(a, button) { display: inline-flex; align-items: center; gap: 0.45rem; height: 2.6rem; padding-inline: 1rem; border-radius: 999px; font-weight: 600; font-size: 0.92rem; color: rgb(255 255 255 / 0.85); transition: background-color .2s, color .2s; }
+  .adm-nav :is(a, button):hover { background: rgb(255 255 255 / 0.12); color: #fff; }
+  .adm-nav a[aria-current='page'] { background: #fff; color: var(--color-fpc-700); }
+  .adm-nav :global(.ico) { width: 1.1rem; height: 1.1rem; }
+</style>
 <script>
   import { salirGestion } from '../scripts/api';
   document.querySelector('[data-salir]')?.addEventListener('click', salirGestion);

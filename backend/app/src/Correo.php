@@ -13,7 +13,7 @@ final class Correo
 {
     private const AZUL = '#15558F';
     private const FONDO = '#EFF5FC';
-    private const LIMA = '#EFF5FC'; // azul claro de la paleta (nunca el verde de la pelota)
+    private const CLARO = '#EFF5FC'; // azul claro de la paleta (nunca el verde de la pelota)
     private const LOGO = __DIR__ . '/../recursos/logo-correo.png';
 
     public static function enviar(string $para, string $asunto, string $texto, string $html, ?string $responderA = null): bool
@@ -77,7 +77,7 @@ final class Correo
     /** Plantilla común. $cuerpo ya es HTML seguro; $previa es el texto que muestran los lectores junto al asunto. */
     public static function plantilla(string $previa, string $cuerpo): string
     {
-        $a = self::AZUL; $f = self::FONDO; $l = self::LIMA;
+        $a = self::AZUL; $f = self::FONDO; $l = self::CLARO;
         $p = self::e($previa);
         $web = self::e(self::web());
         $anio = date('Y');
@@ -87,8 +87,8 @@ final class Correo
 <body style="margin:0;padding:0;background:{$f};font-family:Arial,Helvetica,sans-serif;color:#0B2C52;-webkit-text-size-adjust:100%">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">{$p}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{$f}"><tr><td align="center" style="padding:28px 12px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border:1px solid #E5E7EB;border-radius:8px">
-<tr><td align="center" style="background:#ffffff;border-radius:8px 8px 0 0;padding:22px 24px 18px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border:1px solid #E5E7EB;border-radius:20px;overflow:hidden">
+<tr><td align="center" style="background:#ffffff;border-radius:20px 20px 0 0;padding:22px 24px 18px">
   <img src="cid:logo-fpc" width="280" height="70" alt="Federación de Pádel de Ceuta" style="display:block;width:280px;max-width:100%;height:auto;border:0;font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:bold;color:{$a}">
 </td></tr>
 <tr><td style="background:{$a};height:6px;line-height:6px;font-size:0;border-top:3px solid {$l}">&nbsp;</td></tr>
@@ -127,7 +127,7 @@ HTML;
         }
         $t = $titulo !== '' ? '<strong>' . self::e($titulo) . '</strong><br><br>' : '';
         return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:14px 0"><tr>'
-            . "<td style=\"background:{$bg};border:1px solid {$borde};padding:14px;border-radius:6px;color:{$color};font-size:14px;line-height:20px\">"
+            . "<td style=\"background:{$bg};border:1px solid {$borde};padding:16px;border-radius:14px;color:{$color};font-size:14px;line-height:20px\">"
             . $t . $filas . '</td></tr></table>';
     }
 

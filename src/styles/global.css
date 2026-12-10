@@ -61,53 +61,54 @@
   }
   .lead { font-size: clamp(17px, 1.25vw, 19px); line-height: 1.6; max-width: 62ch; }
   .titulo-seccion { font-size: clamp(2rem, 3.8vw, 3.5rem); line-height: 1.08; letter-spacing: -0.02em; }
-  .marco { @apply rounded-2xl border border-gris-200 bg-white; }
+  .marco { @apply rounded-[1.25rem] border border-gris-200 bg-white; }
   .antetitulo { @apply mb-2 inline-block text-xs font-bold uppercase tracking-[0.2em] text-fpc-700; }
   .tarjeta { @apply bg-white border border-gris-200; }
 
   /* Formularios */
   .campo { @apply grid gap-1.5; }
   .campo label { @apply text-sm font-semibold text-fpc-950; }
-  .campo :is(input, select, textarea) { @apply min-h-11 w-full rounded-lg border border-gris-300 bg-white px-3 py-2 text-base text-fpc-950; }
-  .campo :is(input, select, textarea):focus-visible { outline-offset: 0; }
-  .campo :is(input, select, textarea):user-invalid { border-color: var(--color-ko); background: #fdf2f1; }
+  .campo :is(input, select, textarea) { @apply min-h-12 w-full rounded-xl border border-gris-300 bg-white px-4 py-2.5 text-base text-fpc-950 transition-colors; }
+  .campo :is(input, select, textarea):hover { border-color: var(--color-gris-500); }
+  .campo :is(input, select, textarea):focus-visible { border-color: var(--color-fpc-700); outline: 3px solid rgb(21 85 143 / 0.18); }
+    .campo :is(input, select, textarea):user-invalid { border-color: var(--color-ko); background: #fdf2f1; }
   .campo .pista { @apply text-xs text-gris-500; }
   .error-msg { display: none; @apply text-sm text-ko; }
   :is(input, select, textarea):user-invalid ~ .error-msg { display: block; }
 
-  /* Formulario con la estética del actual (Elementor): solo línea inferior, etiquetas en azul */
-  .form-fpc { @apply border-x border-fpc-700 bg-transparent px-1; }
+  /* Formulario de contacto: mismos campos que el resto de formularios */
+  .form-fpc { @apply bg-transparent; }
   .form-fpc .grupo { @apply grid gap-x-6 gap-y-5 sm:grid-cols-2; }
   .form-fpc .cf { @apply grid content-start gap-1; }
   .form-fpc .cf-full { @apply sm:col-span-2; }
-  .form-fpc label, .form-fpc legend { @apply text-sm font-semibold text-fpc-700; }
+  .form-fpc label, .form-fpc legend { @apply text-sm font-semibold text-fpc-950; }
   .form-fpc :is(input:not([type=checkbox], [type=radio]), select, textarea) {
-    @apply min-h-11 w-full rounded-none border-0 border-b border-fpc-700 bg-transparent px-0 py-2 text-sm font-medium text-fpc-700 placeholder:text-gris-500;
+    @apply min-h-12 w-full rounded-xl border border-gris-300 bg-white px-4 py-2.5 text-base text-fpc-950 placeholder:text-gris-500 transition-colors;
   }
   .form-fpc select { @apply px-4; }
-  .form-fpc textarea { @apply border border-gris-200 bg-white px-2; }
+  .form-fpc textarea { @apply min-h-36 py-3; }
   .form-fpc :is(input, select, textarea):read-only:not(select) { @apply text-fpc-950; }
-  .form-fpc :is(input, select, textarea):focus-visible { outline: none; border-bottom-width: 2px; border-color: var(--color-fpc-950); }
+  .form-fpc :is(input, select, textarea):focus-visible { border-color: var(--color-fpc-700); outline: 3px solid rgb(21 85 143 / 0.18); outline-offset: 0; }
   .form-fpc :is(input, select, textarea):user-invalid { border-color: var(--color-ko); }
   .form-fpc .check { @apply flex items-start gap-2 text-sm font-normal text-fpc-700; }
   .form-fpc .check input { @apply mt-1 size-4 shrink-0 accent-fpc-700; }
-  .form-fpc .subtitulo { @apply mt-4 border-b-2 border-fpc-700 pb-2 text-lg font-black text-fpc-700 sm:col-span-2; }
-  .btn-enviar { @apply btn mx-auto min-w-36 bg-fpc-700 uppercase text-white hover:bg-fpc-950; }
+  .form-fpc .subtitulo { @apply mt-4 border-b border-gris-200 pb-2 text-lg font-black text-fpc-700 sm:col-span-2; }
+  .btn-enviar { @apply btn min-w-36 bg-fpc-700 font-semibold text-white hover:bg-fpc-950; }
 
   /* Tablas responsivas (stacked en contenedores estrechos) */
-  .tabla-wrap { overflow: auto; max-inline-size: 100%; container-type: inline-size; @apply rounded-xl ring-1 ring-gris-200; }
+  .tabla-wrap { overflow: auto; max-inline-size: 100%; container-type: inline-size; @apply rounded-[1.25rem] bg-white ring-1 ring-gris-200; }
   .tabla { @apply w-full text-left text-sm; border-collapse: separate; border-spacing: 0; }
   .tabla caption { @apply px-4 py-3 text-left font-semibold text-fpc-950; }
   .tabla thead { position: sticky; inset-block-start: 0; z-index: 1; }
   .tabla th, .tabla td { @apply border-b border-gris-200 px-4 py-3 align-top; }
-  .tabla thead th { @apply bg-fpc-700 text-xs font-semibold uppercase tracking-wide text-white; }
+  .tabla thead th { @apply bg-fpc-950 text-xs font-bold uppercase tracking-[0.08em] text-white; }
   .tabla tbody th { @apply bg-white font-semibold text-fpc-950; }
   .tabla tfoot td, .tabla tfoot th { @apply bg-fpc-50 font-semibold; }
   @container (width < 900px) {
     .tabla, .tabla thead, .tabla tbody, .tabla tfoot, .tabla tr, .tabla th, .tabla td { display: block; }
     .tabla thead { display: none; }
-    .tabla tr { @apply mb-3 rounded-lg ring-1 ring-gris-200; }
-    .tabla tbody th { @apply rounded-t-lg bg-fpc-50; }
+    .tabla tr { @apply mb-3 rounded-2xl bg-white ring-1 ring-gris-200; }
+    .tabla tbody th { @apply rounded-t-2xl bg-fpc-50; }
     .tabla td { @apply border-0 py-1.5; }
     .tabla td[data-label]::before { content: attr(data-label) ': '; @apply font-semibold text-fpc-950; }
   }

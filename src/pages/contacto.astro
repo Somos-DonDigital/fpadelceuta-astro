@@ -35,7 +35,7 @@ const mapa = 'https://www.google.com/maps/search/?api=1&query=' + encodeURICompo
           <div class="cf"><label for="c-email">Email</label><input id="c-email" name="email" type="email" autocomplete="email" placeholder="tuemail@gmail.com" maxlength="190" required data-error="c-email-err" /><span id="c-email-err" class="error-msg">Escribe un email válido.</span></div>
           <div class="cf cf-full"><label for="c-msg">Escribe aquí lo que necesitas</label><textarea id="c-msg" name="mensaje" rows="6" placeholder="Te ayudamos. Escribe aquí lo que necesitas." maxlength="5000" required data-error="c-msg-err"></textarea><span id="c-msg-err" class="error-msg">Escribe tu mensaje.</span></div>
           <div class="visually-hidden" aria-hidden="true"><label for="c-web">No rellenes este campo</label><input id="c-web" name="web" tabindex="-1" autocomplete="off" /></div>
-          <p class="cf-full mt-2 flex justify-center"><button class="btn-azul min-w-40 max-sm:w-full" type="submit">Enviar</button></p>
+          <p class="cf-full mt-2 flex"><button class="btn-azul min-w-40 max-sm:w-full" type="submit">Enviar mensaje <Icono n="flecha" /></button></p>
         </div>
       </form>
     </div>
@@ -52,6 +52,7 @@ const mapa = 'https://www.google.com/maps/search/?api=1&query=' + encodeURICompo
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!f.checkValidity()) { (f.querySelector(':invalid') as HTMLElement)?.focus(); f.reportValidity(); return; }
+    const original = boton.innerHTML;
     boton.disabled = true; boton.textContent = 'Enviando…';
     try {
       const r = await api.post<{ mensaje: string }>('contacto', Object.fromEntries(new FormData(f)));
@@ -60,7 +61,7 @@ const mapa = 'https://www.google.com/maps/search/?api=1&query=' + encodeURICompo
     } catch (err) {
       notificar('error', (err as Error).message || 'No hemos podido enviar el mensaje. Inténtalo de nuevo.');
     } finally {
-      boton.disabled = false; boton.textContent = 'Enviar';
+      boton.disabled = false; boton.innerHTML = original;
     }
   });
 </script>
@@ -69,7 +70,7 @@ const mapa = 'https://www.google.com/maps/search/?api=1&query=' + encodeURICompo
   .form-contacto { padding-inline: clamp(12px, 2vw, 28px); }
   .contacto-form { border: 0; border-radius: 1.5rem; background: #fff; padding: clamp(1.5rem, 3vw, 2.75rem); box-shadow: 0 1px 0 rgb(21 85 143 / 0.08), 0 24px 48px -28px rgb(11 44 82 / 0.4); }
   .contacto-form :global(.cf-full.mt-2) { justify-content: flex-start; }
-  .contacto-info { border-radius: 1.5rem; background: var(--color-fpc-700); color: #fff; padding: clamp(1.5rem, 3vw, 2.75rem); align-self: start; }
+  .contacto-info { border-radius: 1.75rem; background: var(--color-fpc-950); color: #fff; padding: clamp(1.5rem, 3vw, 2.75rem); align-self: start; }
   .contacto-info :focus-visible { outline-color: #fff; }
   .form-contacto :global(.grupo) { column-gap: 32px; row-gap: 20px; }
   .form-contacto label { font-size: clamp(14px, 1.25vw, 18px); line-height: 1.255; }
