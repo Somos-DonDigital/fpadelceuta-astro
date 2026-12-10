@@ -215,6 +215,7 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
     if (!t) return;
     const d = new Date(t.inicio + 'T12:00:00');
     document.querySelector('#hero-torneo')!.innerHTML = `<a class="ht ht--abierto" href="${u('inscribirme/?torneo=' + t.id)}">
+      ${t.imagen ? `<span class="ht-foto"><img src="${u(t.imagen)}" alt="" decoding="async" /></span>` : ''}
       <span class="ht-cuerpo"><span class="ht-eti">${iconoSvg('ok')}Inscripción abierta</span>
       <strong class="ht-titulo">${h(t.nombre)}</strong>
       <span class="ht-meta">${h(rango(t.inicio, t.fin))}${t.sede ? ' · ' + h(t.sede) : ''}</span>

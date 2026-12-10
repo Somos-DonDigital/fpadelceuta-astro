@@ -38,6 +38,7 @@ CREATE TABLE IF NOT EXISTS torneos (
   precio_cent         INT UNSIGNED NOT NULL COMMENT 'Precio por pareja; paga un solo jugador',
   estado              ENUM('borrador','abierto','cerrado','finalizado') NOT NULL DEFAULT 'borrador',
   premios             VARCHAR(400) NOT NULL DEFAULT '',
+  imagen              VARCHAR(200) NOT NULL DEFAULT '',  -- media/torneos/<archivo>.webp
   creado_en           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   actualizado_en      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uk_torneos_slug (slug),

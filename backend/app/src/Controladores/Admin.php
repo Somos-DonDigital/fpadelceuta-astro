@@ -344,6 +344,60 @@ final class Admin
         Respuesta::json(['nombre' => $nombre, 'parejas' => array_values($parejas), 'total_parejas' => count($parejas), 'total_jugadores' => $jugadores]);
     }
 
+    /**
+     * Imagen o cartel del torneo. Llega ya reducida desde el navegador (data URL en JSON);
+     * aquí se vuelve a decodificar con GD (descarta cualquier contenido que no sea imagen),
+     * se limita a 1600 px y se guarda como WebP en /media/torneos/ de la web pública.
+     * Con imagen vacía se quita.
+     */
+    public static function imagenTorneo(Peticion $p): never
+    {
+        $s = Guardia::admin();
+        $id = (int) $p->params['id'];
+        $t = Db::uno('SELECT id, slug, imagen FROM torneos WHERE id = ?', [$id]) ?? throw new ErrorHttp(404, 'Torneo no encontrado.');
+        $dato = (string) ($p->cuerpo()['imagen'] ?? '');
+        $raiz = dirname((string) ($_SERVER['SCRIPT_FILENAME'] ?? ''), 2);
+        $carpeta = $raiz . '/media/torneos';
+        $nueva = '';
+        if ($dato !== '') {
+            if (!preg_match('#^data:image/(webp|jpeg|png);base64,([A-Za-z0-9+/=]+)$#', $dato, $m)) {
+                throw new ErrorHttp(422, 'La imagen debe ser JPG, PNG o WebP.');
+            }
+            $bin = base64_decode($m[2], true);
+            $img = $bin !== false && strlen($bin) <= 900_000 ? @imagecreatefromstring($bin) : false;
+            if (!$img) {
+                throw new ErrorHttp(422, 'No se ha podido leer la imagen. Prueba con otra o más pequeña.');
+            }
+            [$w, $h] = [imagesx($img), imagesy($img)];
+            if ($w < 400 || $h < 200) {
+                throw new ErrorHttp(422, 'La imagen es demasiado pequeña: usa una de al menos 1200 px de ancho.');
+            }
+            $escala = min(1, 1600 / $w);
+            if ($escala < 1) {
+                $img = imagescale($img, (int) round($w * $escala), (int) round($h * $escala), IMG_BICUBIC) ?: $img;
+            }
+            if (!is_dir($carpeta) && !mkdir($carpeta, 0755, true)) {
+                throw new ErrorHttp(500, 'No se ha podido preparar la carpeta de imágenes.');
+            }
+            $base = Formato::slug((string) $t['slug']) ?: 'torneo-' . $id;
+            $ext = function_exists('imagewebp') ? 'webp' : 'jpg';
+            $nombre = $base . '-' . bin2hex(random_bytes(4)) . '.' . $ext;
+            $ok = $ext === 'webp' ? imagewebp($img, $carpeta . '/' . $nombre, 82) : imagejpeg($img, $carpeta . '/' . $nombre, 85);
+            if (!$ok) {
+                throw new ErrorHttp(500, 'No se ha podido guardar la imagen.');
+            }
+            $nueva = 'media/torneos/' . $nombre;
+        }
+        // Borra la anterior (solo si es nuestra, dentro de media/torneos).
+        $vieja = (string) $t['imagen'];
+        if ($vieja !== '' && preg_match('#^media/torneos/[a-z0-9-]+\.(webp|jpg)$#', $vieja) && is_file($raiz . '/' . $vieja)) {
+            @unlink($raiz . '/' . $vieja);
+        }
+        Db::ejecutar('UPDATE torneos SET imagen = ? WHERE id = ?', [$nueva, $id]);
+        Auditoria::anotar($s->email, 'imagen_torneo', ['id' => $id, 'imagen' => $nueva]);
+        Respuesta::json(['imagen' => $nueva]);
+    }
+
     public static function torneos(Peticion $p): never
     {
         Guardia::admin();

@@ -15,7 +15,8 @@ import Panel from '../../layouts/Panel.astro';
         <div class="campo"><label for="precio">Precio por pareja (€)</label><input id="precio" type="number" min="0" step="0.01" required inputmode="decimal" /></div>
         <div class="campo"><label for="sede">Sede</label><input id="sede" maxlength="160" /></div>
         <div class="campo"><label for="estado">Estado</label>
-          <select id="estado"><option value="borrador">Borrador (no se ve)</option><option value="abierto">Inscripción abierta</option><option value="cerrado">Inscripción cerrada</option><option value="finalizado">Finalizado</option></select></div>
+          <select id="estado"><option value="borrador">Borrador (no se ve)</option><option value="abierto">Inscripción abierta</option><option value="cerrado">Inscripción cerrada</option><option value="finalizado">Finalizado</option></select>
+          <p class="pista">Con «Inscripción abierta» aparece en la web: portada, Inscripciones abiertas e Inscribirme (hasta el cierre).</p></div>
         <div class="campo md:col-span-2"><label for="categorias">Categorías (una por línea)</label><textarea id="categorias" rows="5" required>1ª Masculina
 2ª Masculina
 3ª Masculina
@@ -23,6 +24,18 @@ import Panel from '../../layouts/Panel.astro';
 2ª Femenina
 Mixto</textarea></div>
         <div class="campo md:col-span-2"><label for="premios">Premios</label><input id="premios" maxlength="400" /></div>
+        <div class="campo md:col-span-2">
+          <span class="text-sm font-bold text-fpc-950">Imagen o cartel del torneo</span>
+          <div class="ti-caja">
+            <div class="ti-vista" id="ti-vista"><span class="ti-vacia">Sin imagen</span></div>
+            <div class="grid content-start gap-3">
+              <label class="btn-borde ti-elegir" for="imagen">Elegir imagen</label>
+              <input id="imagen" type="file" accept="image/jpeg,image/png,image/webp" class="visually-hidden" />
+              <button type="button" id="ti-quitar" class="justify-self-start text-sm font-bold text-fpc-700 underline" hidden>Quitar imagen</button>
+              <p class="pista">JPG, PNG o WebP horizontal, de al menos 1200 px de ancho. Se reduce y optimiza sola. Se guarda al pulsar «Guardar torneo» y sale en la web junto al torneo.</p>
+            </div>
+          </div>
+        </div>
         <p class="md:col-span-2"><button class="btn-azul" type="submit">Guardar torneo</button></p>
       </form>
     </div>
@@ -43,6 +56,15 @@ Mixto</textarea></div>
     </section>
   </div>
 </Panel>
+<style>
+  .ti-caja { display: grid; gap: 1.25rem; margin-top: 0.5rem; }
+  @media (min-width: 48rem) { .ti-caja { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); } }
+  .ti-vista { display: grid; place-items: center; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 1rem; background: var(--color-fpc-50); border: 1px dashed var(--color-gris-300); }
+  .ti-vista :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .ti-vacia { font-size: 0.9rem; color: var(--color-gris-500); }
+  .ti-elegir { justify-self: start; cursor: pointer; }
+  .ti-caja:has(#imagen:focus-visible) .ti-elegir { outline: 2px solid var(--color-fpc-700); outline-offset: 2px; }
+</style>
 <script>
   import { api, aviso, h, eur, fecha, chip, tabla, ESTADO_INS, ESTADO_PAGO } from '../../scripts/api';
   import { tostada } from '../../scripts/ui';
@@ -58,7 +80,42 @@ Mixto</textarea></div>
   const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
   const v = (id: string) => $<HTMLInputElement>('#' + id);
   const caja = $('#aviso');
+
+  // Imagen del torneo: se reduce en el navegador (máx. 1600 px, WebP) y se sube al guardar.
+  let imagenNueva: string | null = null; // data URL pendiente; '' = quitar
+  let imagenActual: string | null = null;
+  const vista = (src: string | null) => {
+    $('#ti-vista').innerHTML = src ? `<img src="${src}" alt="Vista previa de la imagen del torneo" />` : '<span class="ti-vacia">Sin imagen</span>';
+    $('#ti-quitar').hidden = !src;
+  };
+  async function reducir(f: File): Promise<string> {
+    const bmp = await createImageBitmap(f);
+    if (bmp.width < 1000) throw new Error('La imagen es pequeña: usa una de al menos 1200 px de ancho.');
+    const esc = Math.min(1, 1600 / bmp.width);
+    const c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * esc); c.height = Math.round(bmp.height * esc);
+    c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
+    for (const q of [0.85, 0.75, 0.65, 0.5]) {
+      const d = c.toDataURL('image/webp', q);
+      const tipo = d.startsWith('data:image/webp') ? d : c.toDataURL('image/jpeg', q);
+      if (tipo.length < 950_000) return tipo;
+    }
+    throw new Error('La imagen es demasiado pesada. Prueba con otra.');
+  }
+  v('imagen').addEventListener('change', async () => {
+    const f = v('imagen').files?.[0];
+    if (!f) return;
+    try { imagenNueva = await reducir(f); vista(imagenNueva); }
+    catch (err) { aviso(caja, 'error', h((err as Error).message)); }
+    v('imagen').value = '';
+  });
+  $('#ti-quitar').addEventListener('click', () => { imagenNueva = ''; vista(null); });
   let id = idDeUrl();
+  // Al editar un torneo existente, en el menú se marca «Torneos» y no «Nuevo torneo».
+  if (id) {
+    document.querySelector('.pn-enlace[aria-current]')?.removeAttribute('aria-current');
+    document.querySelector<HTMLAnchorElement>(`.pn-enlace[href="${url('admin/torneos/')}"]`)?.setAttribute('aria-current', 'page');
+  }
 
   // datetime-local en hora de Ceuta <-> ISO UTC
   const aLocal = (iso: string) => {
@@ -83,6 +140,8 @@ Mixto</textarea></div>
     v('nombre').value = t.nombre; v('inicio').value = t.inicio; v('fin').value = t.fin; v('cierre').value = aLocal(t.cierre);
     v('precio').value = (t.precio_cent / 100).toFixed(2); v('sede').value = t.sede; $<HTMLSelectElement>('#estado').value = t.estado;
     $<HTMLTextAreaElement>('#categorias').value = t.categorias.join('\n'); v('premios').value = t.premios;
+    imagenActual = t.imagen ? url(t.imagen) : null;
+    if (imagenNueva === null) vista(imagenActual);
     $('#detalle').hidden = false;
     $<HTMLAnchorElement>('#csv').href = url('api/admin/pagos.csv?torneo=' + id);
     const ins = d.inscripciones.filter((i) => i.estado !== 'cancelada');
@@ -110,6 +169,10 @@ Mixto</textarea></div>
         categorias: $<HTMLTextAreaElement>('#categorias').value.split('\n').map((x) => x.trim()).filter(Boolean),
       });
       if (!id) { id = r.id; history.replaceState(null, '', '?id=' + id); }
+      if (imagenNueva !== null) {
+        await api.post('admin/torneos/' + id + '/imagen', { imagen: imagenNueva });
+        imagenNueva = null;
+      }
       await cargar();
       tostada('ok', 'Torneo guardado');
     } catch (err) { aviso(caja, 'error', h((err as Error).message)); }

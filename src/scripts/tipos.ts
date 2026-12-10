@@ -1,7 +1,7 @@
 // Tipos de las respuestas de la API.
 export interface Torneo {
   id: number; slug: string; nombre: string; inicio: string; fin: string; cierre: string; sede: string;
-  categorias: string[]; precio_cent: number; estado: 'borrador' | 'abierto' | 'cerrado' | 'finalizado'; premios: string; abierto: boolean;
+  categorias: string[]; precio_cent: number; estado: 'borrador' | 'abierto' | 'cerrado' | 'finalizado'; premios: string; abierto: boolean; imagen: string | null;
 }
 export interface InscripcionJugador {
   id: number; torneo_id: number; torneo: string; inicio: string; fin: string; categoria: string;

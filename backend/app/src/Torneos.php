@@ -21,6 +21,7 @@ final class Torneos
             'estado'      => $t['estado'],
             'premios'     => $t['premios'],
             'abierto'     => self::admiteInscripciones($t),
+            'imagen'      => ($t['imagen'] ?? '') !== '' ? $t['imagen'] : null,
         ];
     }
 
