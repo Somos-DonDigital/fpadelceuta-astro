@@ -1,4 +1,5 @@
 ---
+import Icono from '../components/Icono.astro';
 import Base from '../layouts/Base.astro';
 import AnuncioTorneos from '../components/AnuncioTorneos.astro';
 import GaleriaTorneos from '../components/GaleriaTorneos.astro';
@@ -14,8 +15,8 @@ const accesos = [
   { titulo: 'Torneos', texto: 'Resultados, premios y fotos de los últimos torneos.', img: 'acceso-torneos.webp', href: 'campeonatos-torneos-padel-ceuta/#finalizados' },
 ];
 const principales = [
-  { titulo: 'Inscribirme en un torneo', texto: 'Por parejas y con pago con tarjeta', href: 'inscribirme/', icono: 'M8 2v4M16 2v4M3.5 9.5h17M5 4h14a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5v-13A1.5 1.5 0 0 1 5 4Zm4 10 2 2 4-4' },
-  { titulo: 'Federarme', texto: 'Licencia federativa de jugador', href: 'alta-nueva-licencia-federativa-de-jugador/', icono: 'M5 4h14a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5v-13A1.5 1.5 0 0 1 5 4Zm4 8.5a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5ZM5.75 16.5c.5-1.7 1.7-2.5 3.25-2.5s2.75.8 3.25 2.5M14.5 9.5h3.5M14.5 13h3.5' },
+  { titulo: 'Inscribirme en un torneo', texto: 'Por parejas y con pago con tarjeta', href: 'inscribirme/', icono: 'inscripcion' as const },
+  { titulo: 'Federarme', texto: 'Licencia federativa de jugador', href: 'alta-nueva-licencia-federativa-de-jugador/', icono: 'licencia' as const },
 ];
 const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-de-la-federacion-de-padel-de-ceuta/');
 ---
@@ -31,9 +32,9 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
         {principales.map((a, i) => (
           <li>
             <a href={url(a.href)} class:list={['acceso-hero', i === 0 && 'acceso-hero--principal']}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={a.icono} /></svg>
+              <Icono n={a.icono} class="acceso-ico" />
               <span class="grow"><strong class="block text-lg leading-tight">{a.titulo}</strong><span class="block text-sm opacity-80">{a.texto}</span></span>
-              <span class="acceso-flecha" aria-hidden="true">→</span>
+              <span class="acceso-flecha" aria-hidden="true"><Icono n="flecha" /></span>
             </a>
           </li>
         ))}
@@ -52,7 +53,7 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
     </div>
     <div class="contenedor mt-10" data-anim="sube">
       <GaleriaTorneos />
-      <p class="mt-6"><a class="btn-azul" href={url('galeria-fotografica/')}>Ver toda la galería <span aria-hidden="true">→</span></a></p>
+      <p class="mt-6"><a class="btn-azul" href={url('galeria-fotografica/')}>Ver toda la galería <Icono n="flecha" /></a></p>
     </div>
   </section>
 
@@ -67,10 +68,10 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
         <p class="lead">Elige el torneo que mejor se adapte a tu nivel y formaliza tu inscripción en pocos pasos. Vive la competición y forma parte de cada evento de la Federación.</p>
       </div>
       <ol class="pasos-home mt-10" data-anim-grupo>
-        <li><span class="ph-num">1</span><div><h3 class="text-xl">Elige torneo</h3><p class="mt-1">Y la categoría en la que vais a jugar.</p></div></li>
-        <li><span class="ph-num">2</span><div><h3 class="text-xl">Escribe los datos</h3><p class="mt-1">Los tuyos y los de tu pareja. Sin crear cuenta.</p></div></li>
-        <li><span class="ph-num">3</span><div><h3 class="text-xl">Paga con tarjeta</h3><p class="mt-1">La plaza queda confirmada al momento.</p></div></li>
-        <li class="ph-cta"><a class="btn-azul" href={url('inscribirme/')}>Inscribirme ahora <span aria-hidden="true">→</span></a></li>
+        <li><span class="ph-ico"><Icono n="torneo" /></span><div><p class="ph-paso">Paso 1</p><h3 class="text-xl">Elige torneo</h3><p class="mt-1">Y la categoría en la que vais a jugar.</p></div></li>
+        <li><span class="ph-ico"><Icono n="pareja" /></span><div><p class="ph-paso">Paso 2</p><h3 class="text-xl">Escribe los datos</h3><p class="mt-1">Los tuyos y los de tu pareja. Sin crear cuenta.</p></div></li>
+        <li><span class="ph-ico"><Icono n="pago" /></span><div><p class="ph-paso">Paso 3</p><h3 class="text-xl">Paga con tarjeta</h3><p class="mt-1">La plaza queda confirmada al momento.</p></div></li>
+        <li class="ph-cta"><a class="btn-azul" href={url('inscribirme/')}>Inscribirme ahora <Icono n="flecha" /></a></li>
       </ol>
       <div class="mt-10" data-anim="sube">
         <AnuncioTorneos torneos={TORNEOS_PASADOS} etiqueta="Torneos de la Federación" />
@@ -98,7 +99,7 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
                 <span class="block text-[clamp(1.6rem,2.2vw,2.2rem)] font-black leading-none tracking-tight">{a.titulo}</span>
                 <span class="mt-3 block text-fpc-50">{a.texto}</span>
               </span>
-              <span class="tarjeta-foto-flecha" aria-hidden="true">→</span>
+              <span class="tarjeta-foto-flecha" aria-hidden="true"><Icono n="flecha" /></span>
             </a>
           </li>
         ))}
@@ -124,7 +125,7 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
           <h3 id="noticia-1" class="text-[clamp(1.8rem,3vw,3rem)] leading-[1.05]"><a class="hover:underline" href={noticia}>Lourdes Pascual Rodríguez, nueva directora técnica de la Federación de Pádel de Ceuta</a></h3>
           <p class="lead text-fpc-700">La exjugadora profesional de World Padel Tour y Premier Padel se incorpora como directora técnica y ya trabaja con las selecciones ceutíes de menores.</p>
           <p class="text-sm">Federación de Pádel de Ceuta · 3 min de lectura</p>
-          <p class="mt-2"><a class="btn-azul" href={noticia}>Leer noticia <span aria-hidden="true">→</span></a></p>
+          <p class="mt-2"><a class="btn-azul" href={noticia}>Leer noticia <Icono n="flecha" /></a></p>
         </div>
       </article>
     </div>
@@ -137,7 +138,7 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
 <style>
   .acceso-hero { display: flex; align-items: center; gap: 0.9rem; height: 100%; padding: 1rem 1.25rem; border-radius: 1.25rem; background: rgb(255 255 255 / 0.12); border: 1px solid rgb(255 255 255 / 0.28); color: #fff; backdrop-filter: blur(8px); transition: background-color 0.25s, transform 0.3s cubic-bezier(0.33, 1, 0.68, 1), border-color 0.25s; }
   .acceso-hero:hover { background: rgb(255 255 255 / 0.2); border-color: rgb(255 255 255 / 0.5); transform: translateY(-3px); }
-  .acceso-hero svg { flex: none; width: 2.25rem; height: 2.25rem; }
+  .acceso-hero :global(.acceso-ico) { width: 2.25rem; height: 2.25rem; }
   .acceso-hero--principal { background: #fff; border-color: #fff; color: var(--color-fpc-700); backdrop-filter: none; }
   .acceso-hero--principal:hover { background: var(--color-fpc-50); border-color: var(--color-fpc-50); }
   .acceso-flecha { flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 999px; background: rgb(255 255 255 / 0.18); transition: transform 0.25s; }
@@ -150,7 +151,9 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
   .pasos-home { display: grid; gap: 1rem; counter-reset: ph; }
   @media (min-width: 64rem) { .pasos-home { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; align-items: center; } }
   .pasos-home > li:not(.ph-cta) { display: flex; gap: 1rem; align-items: flex-start; padding: 1.5rem; border-radius: 1.25rem; background: #fff; box-shadow: 0 1px 0 rgb(21 85 143 / 0.08), 0 12px 30px -20px rgb(11 44 82 / 0.35); height: 100%; }
-  .ph-num { flex: none; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 999px; background: var(--color-fpc-700); color: #fff; font-weight: 900; }
+  .ph-ico { flex: none; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 1rem; background: var(--color-fpc-50); color: var(--color-fpc-700); }
+  .ph-ico :global(.ico) { width: 1.75rem; height: 1.75rem; }
+  .ph-paso { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-gris-500); }
   .noticia-dest { display: grid; gap: 2rem 4rem; align-items: center; }
   @media (min-width: 64rem) { .noticia-dest { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } }
   @media (prefers-reduced-motion: reduce) { .acceso-hero, .acceso-flecha { transition: none; } .acceso-hero:hover { transform: none; } }

@@ -1,4 +1,5 @@
 ---
+import Icono from './Icono.astro';
 import { MENU } from '../data/sitio';
 import { url, img } from '../lib/url';
 const actual = Astro.url.pathname;
@@ -14,7 +15,7 @@ const esActual = (href: string) => {
     </a>
     <nav class="site-nav" aria-label="Principal">
       <button type="button" class="menu-button flex min-h-11 items-center gap-2 px-4 font-semibold uppercase lg:hidden" popovertarget="site-menu" aria-controls="site-menu">
-        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <Icono n="menu" class="!size-6" />
         <span>Menú</span>
       </button>
       <ul id="site-menu" class="site-menu" popover="auto">

@@ -1,4 +1,5 @@
 ---
+import Icono from '../../components/Icono.astro';
 import Base from '../../layouts/Base.astro';
 import { url } from '../../lib/url';
 ---
@@ -7,7 +8,7 @@ import { url } from '../../lib/url';
     <div class="contenedor max-w-2xl">
       <h1 class="text-4xl">Resultado del pago</h1>
       <div id="aviso" class="mt-6" tabindex="-1" role="status"><p class="border-l-4 border-fpc-700 bg-fpc-50 p-4">Comprobando el pago con el banco…</p></div>
-      <p class="mt-6 flex flex-wrap gap-3"><a class="btn-azul" href={url('jugador/')}>Ir a mi área <span aria-hidden="true">→</span></a><a class="btn border-2 border-fpc-700 text-fpc-700" href={url('')}>Volver al inicio</a></p>
+      <p class="mt-6 flex flex-wrap gap-3"><a class="btn-azul" href={url('jugador/')}>Ir a mi área <Icono n="flecha" /></a><a class="btn border-2 border-fpc-700 text-fpc-700" href={url('')}>Volver al inicio</a></p>
     </div>
   </section>
 </Base>

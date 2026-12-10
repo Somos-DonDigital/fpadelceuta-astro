@@ -1,4 +1,5 @@
 ---
+import Icono from './Icono.astro';
 /**
  * Visor de imágenes (lightbox) para cualquier enlace con data-visor="grupo" que apunte a una imagen.
  * <dialog> nativo: foco atrapado, Esc cierra y el fondo queda inerte. Flechas, deslizar y contador.
@@ -10,9 +11,9 @@
     <img id="visor-img" alt="" decoding="async" />
     <figcaption class="visor-pie"><span id="visor-texto"></span> <span id="visor-cuenta" class="visor-cuenta"></span></figcaption>
   </figure>
-  <button type="button" class="visor-btn visor-cerrar" data-visor-cerrar aria-label="Cerrar">✕</button>
-  <button type="button" class="visor-btn visor-ant" data-visor-ir="-1" aria-label="Foto anterior">‹</button>
-  <button type="button" class="visor-btn visor-sig" data-visor-ir="1" aria-label="Foto siguiente">›</button>
+  <button type="button" class="visor-btn visor-cerrar" data-visor-cerrar aria-label="Cerrar"><Icono n="cerrar" /></button>
+  <button type="button" class="visor-btn visor-ant" data-visor-ir="-1" aria-label="Foto anterior"><Icono n="anterior" /></button>
+  <button type="button" class="visor-btn visor-sig" data-visor-ir="1" aria-label="Foto siguiente"><Icono n="siguiente" /></button>
 </dialog>
 
 <style is:global>
@@ -24,6 +25,7 @@
   .visor-pie { font-size: .875rem; text-align: center; max-width: 60ch; }
   .visor-cuenta { opacity: .75; margin-left: .5rem; }
   .visor-btn { position: absolute; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 999px; background: rgb(255 255 255 / .12); color: #fff; font-size: 1.75rem; line-height: 1; cursor: pointer; }
+  .visor-btn :global(.ico) { width: 1.5rem; height: 1.5rem; }
   .visor-btn:hover { background: rgb(255 255 255 / .25); }
   .visor-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   .visor-cerrar { top: .75rem; right: .75rem; font-size: 1.25rem; }

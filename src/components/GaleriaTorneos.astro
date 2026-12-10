@@ -1,4 +1,5 @@
 ---
+import { iconoSvg } from '../data/iconos';
 /**
  * Réplica del widget original «Galerías de torneos» (dd-galerias-torneos): carrusel por páginas de 5,
  * con una foto destacada a la izquierda (44 %) y una rejilla 2 × 2 a la derecha; barra azul con
@@ -10,7 +11,7 @@ import { GALERIA } from '../data/sitio';
 
 const paginas: (typeof GALERIA)[] = [];
 for (let i = 0; i < GALERIA.length; i += 5) paginas.push(GALERIA.slice(i, i + 5));
-const flecha = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const flecha = iconoSvg('flecha');
 ---
 <div class="ddtg" data-carrusel role="region" aria-roledescription="carrusel" aria-label="Galerías de torneos" tabindex="0">
   <div class="c-viewport">
@@ -40,7 +41,7 @@ const flecha = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusabl
     </div>
   </div>
   <div class="ddtg-nav">
-    <button type="button" class="ddtg-arrow" data-c-prev aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button type="button" class="ddtg-arrow" data-c-prev aria-label="Anterior"><Fragment set:html={iconoSvg('flecha-atras')} /></button>
     <p class="c-live text-sm font-bold" aria-live="polite">1 de {paginas.length}</p>
     <button type="button" class="ddtg-arrow" data-c-next aria-label="Siguiente"><Fragment set:html={flecha} /></button>
   </div>

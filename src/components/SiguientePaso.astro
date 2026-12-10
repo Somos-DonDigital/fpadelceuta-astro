@@ -1,4 +1,5 @@
 ---
+import Icono from './Icono.astro';
 /** Franja «siguiente paso» al final de las páginas: foto de pista con velo azul y la acción lógica que viene después. */
 import { url, img } from '../lib/url';
 interface Enlace { texto: string; href: string }
@@ -16,8 +17,8 @@ const href = (h: string) => (h.startsWith('http') ? h : url(h));
         {texto && <p class="mt-4 max-w-[52ch] text-lg text-fpc-50">{texto}</p>}
       </div>
       <div class="sp-botones">
-        <a class="btn-blanco btn-flecha" href={href(boton.href)}>{boton.texto} <span aria-hidden="true">→</span></a>
-        {secundario && <a class="btn-borde btn-flecha text-white" href={href(secundario.href)}>{secundario.texto} <span aria-hidden="true">→</span></a>}
+        <a class="btn-blanco btn-flecha" href={href(boton.href)}>{boton.texto} <Icono n="flecha" /></a>
+        {secundario && <a class="btn-borde btn-flecha text-white" href={href(secundario.href)}>{secundario.texto} <Icono n="flecha" /></a>}
       </div>
     </div>
   </div>

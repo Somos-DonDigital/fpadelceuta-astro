@@ -47,14 +47,16 @@
   .btn-blanco { @apply btn bg-white text-fpc-700 hover:bg-fpc-50; }
   .btn-azul { @apply btn bg-fpc-700 text-white hover:bg-fpc-950; }
   .btn-borde { @apply btn border-2 border-current hover:bg-white/10; }
+  /* Iconos del set FPC (src/data/iconos.ts) */
+  .ico { display: inline-block; flex: none; width: 1.25em; height: 1.25em; vertical-align: -0.25em; }
   /* Microinteracción: la flecha de los botones avanza al pasar el ratón */
-  :where(.btn-azul, .btn-blanco, .btn-borde, .btn) > span[aria-hidden='true'] { display: inline-block; transition: transform 0.25s cubic-bezier(0.33, 1, 0.68, 1); }
-  :where(.btn-azul, .btn-blanco, .btn-borde, .btn):hover > span[aria-hidden='true'] { transform: translateX(4px); }
+  :where(.btn-azul, .btn-blanco, .btn-borde, .btn) > .ico { transition: transform 0.25s cubic-bezier(0.33, 1, 0.68, 1); }
+  :where(.btn-azul, .btn-blanco, .btn-borde, .btn):hover > .ico { transform: translateX(4px); }
   /* Tarjetas enlazadas que se elevan un poco */
   .tarjeta-eleva { transition: transform 0.3s cubic-bezier(0.33, 1, 0.68, 1), box-shadow 0.3s; }
   .tarjeta-eleva:hover { transform: translateY(-4px); box-shadow: 0 18px 36px -18px rgb(11 44 82 / 0.35); }
   @media (prefers-reduced-motion: reduce) {
-    :where(.btn-azul, .btn-blanco, .btn-borde, .btn) > span[aria-hidden='true'], .tarjeta-eleva { transition: none; }
+    :where(.btn-azul, .btn-blanco, .btn-borde, .btn) > .ico, .tarjeta-eleva { transition: none; }
     .tarjeta-eleva:hover { transform: none; }
   }
   .lead { font-size: clamp(17px, 1.25vw, 19px); line-height: 1.6; max-width: 62ch; }

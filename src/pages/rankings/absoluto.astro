@@ -1,4 +1,5 @@
 ---
+import Icono from '../../components/Icono.astro';
 import SiguientePaso from '../../components/SiguientePaso.astro';
 import Base from '../../layouts/Base.astro';
 import Encabezado from '../../components/Encabezado.astro';
@@ -14,15 +15,15 @@ import { url } from '../../lib/url';
     <div class="contenedor grid gap-8">
       <div data-anim="sube"><IframeFep src={SITIO.rankingAbsoluto} titulo="Ranking Absoluto de Pádel Ceuta" respaldo="Si el ranking no se muestra correctamente, puedes consultarlo en la" /></div>
       <div class="flex flex-wrap justify-center gap-4">
-        <a class="btn border border-fpc-700 bg-white text-fpc-700 hover:bg-fpc-50" href={url('rankings/')}><span aria-hidden="true">←</span> Volver a rankings</a>
-        <a class="btn-azul" href={url('rankings/veteranos/')}>Ver ranking de veteranos <span aria-hidden="true">→</span></a>
+        <a class="btn border border-fpc-700 bg-white text-fpc-700 hover:bg-fpc-50" href={url('rankings/')}><Icono n="flecha-atras" /> Volver a rankings</a>
+        <a class="btn-azul" href={url('rankings/veteranos/')}>Ver ranking de veteranos <Icono n="flecha" /></a>
       </div>
       <div class="flex flex-col items-start gap-4 rounded-2xl bg-fpc-50 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8" data-anim="sube">
         <div>
           <h2 class="text-[clamp(1.375rem,1.94vw,1.75rem)]">¿Todavía no estás federado?</h2>
           <p class="mt-1.5 text-[clamp(1rem,1.25vw,1.125rem)]">Para aparecer en el ranking necesitas tu licencia federativa en vigor.</p>
         </div>
-        <a class="btn-azul shrink-0" href={url('alta-nueva-licencia-federativa-de-jugador/')}>Fedérate <span aria-hidden="true">→</span></a>
+        <a class="btn-azul shrink-0" href={url('alta-nueva-licencia-federativa-de-jugador/')}>Fedérate <Icono n="flecha" /></a>
       </div>
     </div>
   </section>

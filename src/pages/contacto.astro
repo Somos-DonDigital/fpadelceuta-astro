@@ -1,4 +1,5 @@
 ---
+import Icono from '../components/Icono.astro';
 import SiguientePaso from '../components/SiguientePaso.astro';
 import Base from '../layouts/Base.astro';
 import Encabezado from '../components/Encabezado.astro';
@@ -16,13 +17,13 @@ const mapa = 'https://www.google.com/maps/search/?api=1&query=' + encodeURICompo
       <aside class="contacto-info" data-anim="sube">
         <p class="antetitulo !text-gris-300">Dónde estamos</p>
         <p class="text-[clamp(1.5rem,2vw,2rem)] font-black leading-tight">Federación de Pádel de Ceuta</p>
-        <address class="mt-3 not-italic text-fpc-50">{SITIO.direccion}</address>
-        <p class="mt-5"><a class="btn-blanco" href={mapa} target="_blank" rel="noopener">Cómo llegar <span aria-hidden="true">→</span></a></p>
+        <address class="mt-3 flex gap-2 not-italic text-fpc-50"><Icono n="ubicacion" class="mt-0.5 text-gris-300" />{SITIO.direccion}</address>
+        <p class="mt-5"><a class="btn-blanco" href={mapa} target="_blank" rel="noopener">Cómo llegar <Icono n="flecha" /></a></p>
         <hr class="my-8 border-white/20" />
         <p class="antetitulo !text-gris-300">Síguenos</p>
         <ul class="flex flex-wrap gap-2">
-          <li><a class="btn-borde !min-h-10 !px-4 text-sm" href={SITIO.instagram} target="_blank" rel="noopener">Instagram</a></li>
-          <li><a class="btn-borde !min-h-10 !px-4 text-sm" href={SITIO.facebook} target="_blank" rel="noopener">Facebook</a></li>
+          <li><a class="btn-borde !min-h-10 !px-4 text-sm" href={SITIO.instagram} target="_blank" rel="noopener"><Icono n="instagram" /> Instagram</a></li>
+          <li><a class="btn-borde !min-h-10 !px-4 text-sm" href={SITIO.facebook} target="_blank" rel="noopener"><Icono n="facebook" /> Facebook</a></li>
         </ul>
         <p class="mt-8 text-sm text-fpc-50">¿Eres jugador y tienes una duda con tu inscripción? Entra en <a class="font-bold text-white underline" href={url('jugador/')}>Mi área</a> para ver su estado.</p>
       </aside>

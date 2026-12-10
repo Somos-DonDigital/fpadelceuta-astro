@@ -1,4 +1,5 @@
 ---
+import { iconoSvg } from '../data/iconos';
 /**
  * Carrusel de torneos: composición editorial a todo el ancho. A la izquierda, panel azul oscuro con
  * estado, título grande, fechas, texto, premios y botón; a la derecha, la foto del torneo a sangre.
@@ -25,7 +26,7 @@ export interface TorneoAnuncio {
 interface Props { torneos: TorneoAnuncio[]; etiqueta?: string; titulo?: 'h2' | 'h3' }
 const { torneos, etiqueta = 'Torneos', titulo: Tit = 'h2' } = Astro.props;
 const varios = torneos.length > 1;
-const flecha = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const flecha = iconoSvg('flecha');
 const href = (h: string) => (h.startsWith('http') ? enlaceAlbum(h) : url(h));
 ---
 <div class:list={['ddta', varios ? 'ddta--multi' : 'ddta--single']} data-carrusel data-ddta role="region" aria-roledescription="carrusel" aria-label={etiqueta} tabindex={varios ? 0 : undefined}>
@@ -75,7 +76,7 @@ const href = (h: string) => (h.startsWith('http') ? enlaceAlbum(h) : url(h));
   {varios && (
     <div class="ddta-controles">
       <p class="ddta-contador" aria-hidden="true"><span data-c-num>01</span> / {String(torneos.length).padStart(2, '0')}</p>
-      <button type="button" class="ddta-arrow" data-c-prev aria-label="Torneo anterior"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" class="ddta-arrow" data-c-prev aria-label="Torneo anterior"><Fragment set:html={iconoSvg('flecha-atras')} /></button>
       <div class="ddta-dots">
         {torneos.map((t, i) => <button type="button" class:list={['ddta-dot', i === 0 && 'is-active']} data-c-dot={i} aria-label={`Ir a ${t.titulo}`}></button>)}
       </div>

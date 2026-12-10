@@ -1,4 +1,5 @@
 ---
+import Icono from '../../components/Icono.astro';
 import Base from '../../layouts/Base.astro';
 import Encabezado from '../../components/Encabezado.astro';
 import { url } from '../../lib/url';
@@ -25,7 +26,7 @@ const errores: Record<string, string> = { nombre: 'Escribe el nombre.', apellido
       <div id="sin-abiertos" class="rounded-2xl bg-white p-6 sm:p-8" hidden>
         <h2 class="text-2xl">Ahora mismo no hay torneos con la inscripción abierta</h2>
         <p class="mt-2">Consulta las pruebas publicadas por la Federación Española de Pádel o vuelve pronto.</p>
-        <p class="mt-5"><a class="btn-azul" href={url('inscripciones-abiertas/')}>Ver inscripciones abiertas <span aria-hidden="true">→</span></a></p>
+        <p class="mt-5"><a class="btn-azul" href={url('inscripciones-abiertas/')}>Ver inscripciones abiertas <Icono n="flecha" /></a></p>
       </div>
 
       <form id="f-ins" class="ins-form" novalidate hidden>
@@ -75,7 +76,7 @@ const errores: Record<string, string> = { nombre: 'Escribe el nombre.', apellido
           <div class="visually-hidden" aria-hidden="true"><label for="i-web">No rellenes este campo</label><input id="i-web" name="web" tabindex="-1" autocomplete="off" /></div>
           <div class="mt-6 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
             <p class="text-sm">Pago seguro con tarjeta en la pasarela del banco. Paga uno de los dos el importe de la pareja.</p>
-            <button id="b-pagar" class="btn-azul shrink-0" type="submit">Pagar con tarjeta <span aria-hidden="true">→</span></button>
+            <button id="b-pagar" class="btn-azul shrink-0" type="submit">Pagar con tarjeta <Icono n="flecha" /></button>
           </div>
         </fieldset>
       </form>
@@ -92,6 +93,7 @@ const errores: Record<string, string> = { nombre: 'Escribe el nombre.', apellido
 </style>
 
 <script>
+  import { iconoSvg } from '../../data/iconos';
   import { api, aviso, irAlTpv, h, eur, fecha, rango } from '../../scripts/api';
   import type { Torneo, Yo, PanelJugador, FormTpv } from '../../scripts/tipos';
   import { activarValidacion } from '../../scripts/validacion';
@@ -109,7 +111,7 @@ const errores: Record<string, string> = { nombre: 'Escribe el nombre.', apellido
     const t = abiertos.find((x) => String(x.id) === selT.value);
     selC.innerHTML = (t?.categorias ?? []).map((c) => `<option>${h(c)}</option>`).join('');
     $('#i-info').innerHTML = t ? `${h(rango(t.inicio, t.fin))}${t.sede ? ' · ' + h(t.sede) : ''} · <strong>${h(eur(t.precio_cent))} por pareja</strong> · inscripción hasta el ${h(fecha(t.cierre, true))}` : '';
-    $('#b-pagar').innerHTML = t ? `Pagar ${h(eur(t.precio_cent))} con tarjeta <span aria-hidden="true">→</span>` : 'Pagar con tarjeta';
+    $('#b-pagar').innerHTML = t ? `Pagar ${h(eur(t.precio_cent))} con tarjeta ${iconoSvg('flecha')}` : 'Pagar con tarjeta';
   }
 
   async function inicio() {
