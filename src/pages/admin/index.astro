@@ -1,7 +1,22 @@
 ---
 import Panel from '../../layouts/Panel.astro';
+import Icono from '../../components/Icono.astro';
+import { url } from '../../lib/url';
 ---
 <Panel titulo="Resumen" tituloPagina="Gestión" antetitulo="Panel de gestión">
+
+  <section class="py-8" aria-labelledby="h-buscar">
+    <div class="contenedor">
+      <h2 id="h-buscar" class="visually-hidden">Buscar jugadores y torneos</h2>
+      <div class="campo pn-buscar">
+        <label for="q" class="visually-hidden">Buscar jugadores y torneos</label>
+        <Icono n="buscar" class="pn-buscar-ico" />
+        <input id="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search"
+               placeholder="Buscar jugadores o torneos: nombre, DNI, correo, teléfono…" class="!min-h-14 !pl-13 !text-lg" />
+      </div>
+      <div id="resultados" class="mt-3 grid gap-4 lg:grid-cols-[2fr_1fr]" aria-live="polite"></div>
+    </div>
+  </section>
 
   <section class="py-8" aria-labelledby="h-ingresos">
     <div class="contenedor">
@@ -19,21 +34,9 @@ import Panel from '../../layouts/Panel.astro';
     </div>
   </section>
 
-  <section class="pb-8" aria-labelledby="h-buscar">
-    <div class="contenedor">
-      <h2 id="h-buscar" class="text-2xl">Buscar jugadores y torneos</h2>
-      <div class="campo mt-3">
-        <label for="q" class="visually-hidden">Buscar</label>
-        <input id="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search"
-               placeholder="Nombre, apellidos, DNI, correo, teléfono o torneo" class="!min-h-14 !text-lg" />
-      </div>
-      <div id="resultados" class="mt-3 grid gap-4 lg:grid-cols-[2fr_1fr]" aria-live="polite"></div>
-    </div>
-  </section>
-
   <section class="bg-fpc-50 py-10" aria-labelledby="h-torneos">
     <div class="contenedor">
-      <h2 id="h-torneos" class="text-2xl">Ingresos por torneo</h2>
+      <div class="flex flex-wrap items-end justify-between gap-4"><h2 id="h-torneos" class="text-2xl">Ingresos por torneo</h2><a class="btn-azul" href={url('admin/torneos/')}>Ver todos los torneos <Icono n="flecha" /></a></div>
       <div id="t-torneos" class="mt-4"></div>
     </div>
   </section>
@@ -52,6 +55,11 @@ import Panel from '../../layouts/Panel.astro';
     </div>
   </section>
 </Panel>
+<style>
+  .pn-buscar { position: relative; }
+  .pn-buscar :global(.pn-buscar-ico) { position: absolute; left: 1.1rem; top: 50%; width: 1.4rem; height: 1.4rem; translate: 0 -50%; color: var(--color-fpc-700); pointer-events: none; }
+  .pn-buscar :global(input) { box-shadow: 0 10px 30px -18px rgb(11 44 82 / 0.35); background: #fff; }
+</style>
 <script>
   import { api, h, eur, fecha, chip, tabla, ESTADO_PAGO, ESTADO_TORNEO } from '../../scripts/api';
   import { exigirAdmin } from '../../scripts/admin';
@@ -65,6 +73,7 @@ import Panel from '../../layouts/Panel.astro';
   interface Busqueda {
     jugadores: { id: number; nombre: string; apellidos: string; dni: string; email: string; telefono: string; licencia: string; activo: boolean }[];
     torneos: { id: number; nombre: string; inicio: string; fin: string; estado: string }[];
+    historico: { nombre: string; parejas: number; fecha: string }[];
   }
   const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
 
@@ -114,11 +123,13 @@ import Panel from '../../layouts/Panel.astro';
       <strong>${marcar(`${j.nombre} ${j.apellidos}`, q)}</strong>${j.activo ? '' : ' <span class="estado-devuelto">Baja</span>'}
       <span class="block text-sm">${marcar(j.dni, q)} · ${marcar(j.email, q)}${j.telefono ? ' · ' + marcar(j.telefono, q) : ''}</span></a></li>`).join('');
     const ts = r.torneos.map((t) => `<li><a class="block p-3 hover:bg-fpc-50" href="${url('admin/torneo/?id=' + t.id)}">
-      <strong>${marcar(t.nombre, q)}</strong><span class="block text-sm">${h(fecha(t.inicio))} · ${chip(ESTADO_TORNEO, t.estado)}</span></a></li>`).join('');
+      <strong>${marcar(t.nombre, q)}</strong><span class="block text-sm">${h(fecha(t.inicio))} · ${chip(ESTADO_TORNEO, t.estado)}</span></a></li>`).join('')
+      + r.historico.map((t) => `<li><a class="block p-3 hover:bg-fpc-50" href="${url('admin/torneo-historico/?t=' + encodeURIComponent(t.nombre))}">
+      <strong>${marcar(t.nombre, q)}</strong><span class="block text-sm">${h(fecha(t.fecha))} · ${t.parejas} ${t.parejas === 1 ? 'pareja' : 'parejas'} · Web anterior</span></a></li>`).join('');
     $('#resultados').innerHTML = `
       <div class="marco"><p class="border-b border-gris-200 px-3 py-2 text-sm font-bold">Jugadores (${r.jugadores.length}${r.jugadores.length === 12 ? '+' : ''})</p>
         <ul class="divide-y divide-gris-200">${js || '<li class="p-3 text-sm">Sin resultados.</li>'}</ul></div>
-      <div class="marco"><p class="border-b border-gris-200 px-3 py-2 text-sm font-bold">Torneos (${r.torneos.length})</p>
+      <div class="marco"><p class="border-b border-gris-200 px-3 py-2 text-sm font-bold">Torneos (${r.torneos.length + r.historico.length})</p>
         <ul class="divide-y divide-gris-200">${ts || '<li class="p-3 text-sm">Sin resultados.</li>'}</ul></div>`;
   }
   $<HTMLInputElement>('#q').addEventListener('input', (e) => {

@@ -1,0 +1,90 @@
+---
+import Panel from '../../layouts/Panel.astro';
+import Icono from '../../components/Icono.astro';
+import { url } from '../../lib/url';
+---
+<Panel titulo="Torneo" tituloPagina="Torneo histórico · Gestión" antetitulo="Torneos · Web anterior">
+  <a slot="acciones" class="pn-volver" href={url('admin/torneos/')}><Icono n="flecha-atras" />Todos los torneos</a>
+  <div id="aviso" class="contenedor mt-2" hidden tabindex="-1" role="status"></div>
+
+  <section class="py-8" aria-labelledby="h-cifras">
+    <div class="contenedor">
+      <h2 id="h-cifras" class="visually-hidden">Resumen del torneo</h2>
+      <ul id="cifras" class="grid gap-4 sm:grid-cols-3"></ul>
+    </div>
+  </section>
+
+  <section class="py-8" aria-labelledby="h-part">
+    <div class="contenedor">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <h2 id="h-part" class="text-2xl">Participantes</h2>
+        <div class="campo w-full max-w-sm">
+          <label for="q" class="visually-hidden">Filtrar participantes</label>
+          <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Filtrar por nombre o categoría" />
+        </div>
+      </div>
+      <p class="mt-1 text-sm text-gris-500">Cada fila es una inscripción de la web anterior. Los nombres enlazados abren la ficha del jugador; el resto es el nombre que se escribió en el formulario.</p>
+      <div id="lista" class="mt-4 grid gap-6" aria-live="polite"></div>
+    </div>
+  </section>
+</Panel>
+<script>
+  import { api, aviso, h, fecha, tabla, ErrorApi } from '../../scripts/api';
+  import { exigirAdmin } from '../../scripts/admin';
+  import { url } from '../../lib/url';
+
+  interface Pareja { categoria: string; fecha: string; jugadores: { id: number; nombre: string; licencia: string | null }[]; escritos: string[] }
+  interface Detalle { nombre: string; parejas: Pareja[]; total_parejas: number; total_jugadores: number }
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const norm = (t: string) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+  let d: Detalle | null = null;
+
+  function texto(p: Pareja) {
+    return p.jugadores.map((j) => j.nombre).join(' ') + ' ' + p.escritos.join(' ') + ' ' + p.categoria;
+  }
+
+  function pareja(p: Pareja) {
+    const fichas = p.jugadores.map((j) => `<a class="underline" href="${url('admin/jugador/?id=' + j.id)}">${h(j.nombre)}</a>`);
+    // Si solo uno de los dos tiene ficha, se muestra el nombre que escribió para su pareja.
+    if (p.jugadores.length < 2 && p.escritos[0]) fichas.push(`<span class="text-gris-500">${h(p.escritos[0])}</span>`);
+    return fichas.join(' <span class="text-gris-300">/</span> ');
+  }
+
+  function pintar() {
+    if (!d) return;
+    const q = norm($<HTMLInputElement>('#q').value.trim());
+    const filtradas = d.parejas.filter((p) => !q || q.split(/\s+/).every((w) => norm(texto(p)).includes(w)));
+    const grupos = new Map<string, Pareja[]>();
+    for (const p of filtradas) grupos.set(p.categoria || 'Sin categoría', [...(grupos.get(p.categoria || 'Sin categoría') ?? []), p]);
+    $('#lista').innerHTML = grupos.size ? [...grupos].map(([cat, ps]) => `
+      <div><h3 class="mb-3 flex items-baseline gap-2 text-lg">${h(cat)} <span class="text-sm font-normal text-gris-500">${ps.length} ${ps.length === 1 ? 'pareja' : 'parejas'}</span></h3>
+      ${tabla(['#', 'Pareja', 'Inscripción'], ps.map((p, i) => `<tr><td data-label="#">${i + 1}</td><th scope="row">${pareja(p)}</th><td data-label="Inscripción">${h(fecha(p.fecha, true))}</td></tr>`))}</div>`).join('')
+      : '<p class="text-sm">Nadie coincide con el filtro.</p>';
+  }
+
+  exigirAdmin().then(async () => {
+    const t = new URLSearchParams(location.search).get('t') ?? '';
+    try {
+      d = await api.get<Detalle>('admin/torneos-historicos?t=' + encodeURIComponent(t));
+    } catch (e) {
+      aviso($('#aviso'), 'error', h(e instanceof ErrorApi ? e.message : 'No se ha podido cargar el torneo.'), true);
+      return;
+    }
+    $('#titulo').textContent = d.nombre;
+    document.title = `${d.nombre} · Gestión`;
+    const cats = new Set(d.parejas.map((p) => p.categoria).filter(Boolean)).size;
+    $('#cifras').innerHTML = [['Parejas inscritas', d.total_parejas], ['Jugadores con ficha', d.total_jugadores], ['Categorías', cats]]
+      .map(([k, v]) => `<li class="marco p-5"><p class="text-sm">${h(k)}</p><p class="mt-1 text-2xl font-black">${h(v)}</p></li>`).join('');
+    pintar();
+  });
+  $('#q').addEventListener('input', pintar);
+</script>
+<style>
+  .pn-volver { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding-inline: 1.1rem; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px var(--color-gris-200); font-weight: 600; color: var(--color-fpc-700); }
+  .pn-volver:hover { box-shadow: inset 0 0 0 1px var(--color-fpc-700); }
+  @media (min-width: 48rem) {
+    #lista :global(table) { table-layout: fixed; }
+    #lista :global(th:first-child) { width: 4rem; }
+    #lista :global(th:last-child) { width: 14rem; }
+  }
+</style>

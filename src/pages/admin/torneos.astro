@@ -1,0 +1,110 @@
+---
+import Panel from '../../layouts/Panel.astro';
+import Icono from '../../components/Icono.astro';
+import { url } from '../../lib/url';
+---
+<Panel titulo="Torneos" tituloPagina="Torneos · Gestión" antetitulo="Gestión · Torneos">
+  <a slot="acciones" class="btn-azul" href={url('admin/torneo/')}><Icono n="inscripcion" />Nuevo torneo</a>
+
+  <section class="py-8" aria-labelledby="h-filtro">
+    <div class="contenedor">
+      <h2 id="h-filtro" class="visually-hidden">Filtrar torneos</h2>
+      <ul id="cifras" class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"></ul>
+      <form id="f" class="mt-5 grid gap-3 md:grid-cols-[1fr_auto]" role="search" onsubmit="return false">
+        <div class="campo">
+          <label for="q">Buscar torneo</label>
+          <input id="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Nombre del torneo, año o categoría" />
+        </div>
+        <div class="campo">
+          <label for="origen">Mostrar</label>
+          <select id="origen">
+            <option value="">Todos los torneos</option>
+            <option value="nuevos">Solo los de esta web</option>
+            <option value="historico">Solo los de la web anterior</option>
+          </select>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="py-8" aria-labelledby="h-nuevos" id="s-nuevos">
+    <div class="contenedor">
+      <h2 id="h-nuevos" class="text-2xl">Torneos de esta web <span id="n-nuevos" class="text-base font-normal text-gris-500"></span></h2>
+      <p class="mt-1 text-sm text-gris-500">Los que abre la Federación desde este panel, con inscripción y pago online.</p>
+      <div id="t-nuevos" class="mt-4" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="py-8" aria-labelledby="h-hist" id="s-hist">
+    <div class="contenedor">
+      <h2 id="h-hist" class="text-2xl">Histórico de la web anterior <span id="n-hist" class="text-base font-normal text-gris-500"></span></h2>
+      <p class="mt-1 text-sm text-gris-500">Inscripciones recibidas en el formulario de la web antigua, enlazadas a las fichas de los jugadores.</p>
+      <div id="t-hist" class="mt-4" aria-live="polite"></div>
+    </div>
+  </section>
+</Panel>
+<script>
+  import { api, h, fecha, chip, tabla, ESTADO_TORNEO } from '../../scripts/api';
+  import { exigirAdmin } from '../../scripts/admin';
+  import { url } from '../../lib/url';
+  import { iconoSvg } from '../../data/iconos';
+
+  interface Lista {
+    torneos: { id: number; nombre: string; inicio: string; fin: string; estado: string; sede: string; parejas: number; pendientes: number; jugadores: number }[];
+    historico: { nombre: string; parejas: number; jugadores: number; desde: string; hasta: string; categorias: string[] }[];
+  }
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const norm = (t: string) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+  const ver = (href: string) => `<a class="btn-ver" href="${href}">Ver participantes ${iconoSvg('flecha')}</a>`;
+  let datos: Lista = { torneos: [], historico: [] };
+
+  function pintar() {
+    const q = norm($<HTMLInputElement>('#q').value.trim());
+    const origen = $<HTMLSelectElement>('#origen').value;
+    const pasa = (texto: string) => !q || q.split(/\s+/).every((w) => norm(texto).includes(w));
+    const nuevos = datos.torneos.filter((t) => pasa(`${t.nombre} ${t.inicio} ${t.sede}`));
+    const hist = datos.historico.filter((t) => pasa(`${t.nombre} ${t.hasta ?? ''} ${t.categorias.join(' ')}`));
+
+    $('#s-nuevos').hidden = origen === 'historico';
+    $('#s-hist').hidden = origen === 'nuevos';
+    $('#n-nuevos').textContent = `(${nuevos.length})`;
+    $('#n-hist').textContent = `(${hist.length})`;
+
+    $('#t-nuevos').innerHTML = tabla(['Torneo', 'Fechas', 'Estado', 'Parejas', 'Jugadores', 'Pendientes de pago', ''], nuevos.map((t) => `<tr>
+      <th scope="row"><a class="underline" href="${url('admin/torneo/?id=' + t.id)}">${h(t.nombre)}</a>${t.sede ? `<span class="block text-xs font-normal text-gris-500">${h(t.sede)}</span>` : ''}</th>
+      <td data-label="Fechas">${h(fecha(t.inicio))}</td><td data-label="Estado">${chip(ESTADO_TORNEO, t.estado)}</td>
+      <td data-label="Parejas"><strong>${t.parejas}</strong></td><td data-label="Jugadores">${t.jugadores}</td><td data-label="Pendientes">${t.pendientes}</td>
+      <td>${ver(url('admin/torneo/?id=' + t.id) + '#h-ins')}</td></tr>`),
+      q ? 'Ningún torneo de esta web coincide con la búsqueda.' : 'Todavía no se ha creado ningún torneo en esta web. Créalo con «Nuevo torneo».');
+
+    $('#t-hist').innerHTML = tabla(['Torneo', 'Última inscripción', 'Categorías', 'Parejas', 'Jugadores', ''], hist.map((t) => {
+      const href = url('admin/torneo-historico/?t=' + encodeURIComponent(t.nombre));
+      const cats = t.categorias.slice(0, 4).map((c) => `<span class="cat">${h(c)}</span>`).join('') + (t.categorias.length > 4 ? `<span class="cat">+${t.categorias.length - 4}</span>` : '');
+      return `<tr>
+      <th scope="row"><a class="underline" href="${href}">${h(t.nombre)}</a></th>
+      <td data-label="Última inscripción">${h(fecha(t.hasta))}</td><td data-label="Categorías"><span class="cats">${cats || '—'}</span></td>
+      <td data-label="Parejas"><strong>${t.parejas}</strong></td><td data-label="Jugadores">${t.jugadores}</td>
+      <td>${ver(href)}</td></tr>`;
+    }), q ? 'Ningún torneo histórico coincide con la búsqueda.' : 'No hay torneos guardados de la web anterior.');
+  }
+
+  exigirAdmin().then(async () => {
+    datos = await api.get<Lista>('admin/torneos-todos');
+    const parejasHist = datos.historico.reduce((s, t) => s + t.parejas, 0);
+    const parejasNuevas = datos.torneos.reduce((s, t) => s + t.parejas, 0);
+    $('#cifras').innerHTML = [
+      ['Torneos en esta web', datos.torneos.length], ['Torneos de la web anterior', datos.historico.length],
+      ['Parejas inscritas en esta web', parejasNuevas], ['Parejas en el histórico', parejasHist],
+    ].map(([k, v]) => `<li class="marco p-5"><p class="text-sm">${h(k)}</p><p class="mt-1 text-2xl font-black">${h(v)}</p></li>`).join('');
+    pintar();
+  });
+  $('#q').addEventListener('input', pintar);
+  $('#origen').addEventListener('change', pintar);
+</script>
+<style>
+  :global(.btn-ver) { display: inline-flex; align-items: center; gap: 0.4rem; white-space: nowrap; min-height: 2.25rem; padding-inline: 0.9rem; border-radius: 999px; background: var(--color-fpc-50); font-size: 0.85rem; font-weight: 600; color: var(--color-fpc-700); transition: background-color .2s, color .2s; }
+  :global(.btn-ver:hover) { background: var(--color-fpc-700); color: #fff; }
+  :global(.btn-ver .ico) { width: 1rem; height: 1rem; }
+  :global(.cats) { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  :global(.cat) { padding: 0.1rem 0.55rem; border-radius: 999px; background: var(--color-fpc-50); font-size: 0.75rem; font-weight: 600; color: var(--color-fpc-700); white-space: nowrap; }
+</style>

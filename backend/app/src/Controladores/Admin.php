@@ -56,7 +56,7 @@ final class Admin
         Guardia::admin();
         $q = $p->query('q', 80);
         if (mb_strlen($q) < 2) {
-            Respuesta::json(['jugadores' => [], 'torneos' => []]);
+            Respuesta::json(['jugadores' => [], 'torneos' => [], 'historico' => []]);
         }
         $palabras = array_slice(preg_split('/\s+/', $q) ?: [], 0, 4);
         $dni = Formato::dni($q);
@@ -94,9 +94,19 @@ final class Admin
         }
         $torneos = Db::todos('SELECT id, nombre, inicio, fin, estado FROM torneos WHERE ' . implode(' AND ', $tc) . ' ORDER BY inicio DESC LIMIT 6', $ta);
 
+        $hc = [];
+        $ha = [];
+        foreach ($palabras as $w) {
+            $hc[] = 'torneo LIKE ?';
+            $ha[] = '%' . Db::like($w) . '%';
+        }
+        $historico = Db::todos('SELECT torneo AS nombre, COUNT(DISTINCT envio_origen) AS parejas, MAX(fecha) AS fecha FROM historial_inscripciones WHERE '
+            . implode(' AND ', $hc) . ' GROUP BY torneo ORDER BY MAX(fecha) DESC LIMIT 6', $ha);
+
         Respuesta::json([
             'jugadores' => array_map(static fn($j) => array_merge($j, ['id' => (int) $j['id'], 'activo' => (bool) $j['activo']]), $jugadores),
             'torneos'   => array_map(static fn($t) => array_merge($t, ['id' => (int) $t['id']]), $torneos),
+            'historico' => array_map(static fn($t) => ['nombre' => $t['nombre'], 'parejas' => (int) $t['parejas'], 'fecha' => Formato::fechaIso($t['fecha'])], $historico),
         ]);
     }
 
@@ -219,6 +229,62 @@ final class Admin
     }
 
     // ── Torneos ─────────────────────────────────────────────────────────
+
+    /**
+     * Todos los torneos: los de la web nueva (con parejas y jugadores) y los
+     * históricos de la web anterior (agrupados por nombre en historial_inscripciones).
+     */
+    public static function listaTorneos(Peticion $p): never
+    {
+        Guardia::admin();
+        $nuevos = Db::todos("
+            SELECT t.id, t.nombre, t.inicio, t.fin, t.estado, t.sede,
+                   COUNT(DISTINCT CASE WHEN i.estado = 'confirmada' THEN i.id END) AS parejas,
+                   COUNT(DISTINCT CASE WHEN i.estado = 'pendiente' THEN i.id END) AS pendientes
+            FROM torneos t LEFT JOIN inscripciones i ON i.torneo_id = t.id
+            GROUP BY t.id ORDER BY t.inicio DESC");
+        $hist = Db::todos("
+            SELECT torneo, COUNT(DISTINCT envio_origen) AS parejas, COUNT(DISTINCT jugador_id) AS jugadores,
+                   MIN(fecha) AS desde, MAX(fecha) AS hasta,
+                   GROUP_CONCAT(DISTINCT NULLIF(categoria, '') ORDER BY categoria SEPARATOR '|') AS categorias
+            FROM historial_inscripciones GROUP BY torneo ORDER BY MAX(fecha) DESC, torneo");
+        Respuesta::json([
+            'torneos' => array_map(static fn($r) => [
+                'id' => (int) $r['id'], 'nombre' => $r['nombre'], 'inicio' => $r['inicio'], 'fin' => $r['fin'], 'estado' => $r['estado'],
+                'sede' => $r['sede'], 'parejas' => (int) $r['parejas'], 'pendientes' => (int) $r['pendientes'], 'jugadores' => 2 * (int) $r['parejas'],
+            ], $nuevos),
+            'historico' => array_map(static fn($r) => [
+                'nombre' => $r['torneo'], 'parejas' => (int) $r['parejas'], 'jugadores' => (int) $r['jugadores'],
+                'desde' => Formato::fechaIso($r['desde']), 'hasta' => Formato::fechaIso($r['hasta']),
+                'categorias' => $r['categorias'] ? explode('|', $r['categorias']) : [],
+            ], $hist),
+        ]);
+    }
+
+    /** Participantes de un torneo histórico (por nombre), agrupados por inscripción original. */
+    public static function torneoHistorico(Peticion $p): never
+    {
+        Guardia::admin();
+        $nombre = $p->query('t', 200);
+        $filas = Db::todos("
+            SELECT h.envio_origen, h.categoria, h.pareja, h.fecha, j.id, j.nombre, j.apellidos, j.licencia
+            FROM historial_inscripciones h JOIN jugadores j ON j.id = h.jugador_id
+            WHERE h.torneo = ? ORDER BY h.categoria, h.fecha, h.envio_origen, h.id", [$nombre]);
+        if (!$filas) {
+            throw new ErrorHttp(404, 'No hay participantes guardados de ese torneo.');
+        }
+        $parejas = [];
+        foreach ($filas as $f) {
+            $k = (string) $f['envio_origen'];
+            $parejas[$k] ??= ['categoria' => $f['categoria'], 'fecha' => Formato::fechaIso($f['fecha']), 'jugadores' => [], 'escritos' => []];
+            $parejas[$k]['jugadores'][] = ['id' => (int) $f['id'], 'nombre' => trim($f['nombre'] . ' ' . $f['apellidos']), 'licencia' => $f['licencia']];
+            if ($f['pareja'] !== '') {
+                $parejas[$k]['escritos'][] = $f['pareja'];
+            }
+        }
+        $jugadores = count(array_unique(array_column($filas, 'id')));
+        Respuesta::json(['nombre' => $nombre, 'parejas' => array_values($parejas), 'total_parejas' => count($parejas), 'total_jugadores' => $jugadores]);
+    }
 
     public static function torneos(Peticion $p): never
     {

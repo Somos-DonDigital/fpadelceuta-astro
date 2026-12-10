@@ -12,8 +12,9 @@ const { titulo, tituloPagina, antetitulo = 'Gestión' } = Astro.props;
 const actual = Astro.url.pathname;
 const enlaces = [
   { href: 'admin/', texto: 'Resumen', icono: 'ranking', activo: actual === url('admin/') },
+  { href: 'admin/torneos/', texto: 'Torneos', icono: 'torneo', activo: actual.startsWith(url('admin/torneos')) || actual.startsWith(url('admin/torneo-historico')) },
   { href: 'admin/jugadores/', texto: 'Jugadores', icono: 'pareja', activo: actual.startsWith(url('admin/jugador')) },
-  { href: 'admin/torneo/', texto: 'Nuevo torneo', icono: 'torneo', activo: actual.startsWith(url('admin/torneo')) },
+  { href: 'admin/torneo/', texto: 'Nuevo torneo', icono: 'inscripcion', activo: actual === url('admin/torneo/') },
 ] as const;
 const web = Astro.site?.toString() ?? url('');
 ---
@@ -30,7 +31,7 @@ const web = Astro.site?.toString() ?? url('');
     <aside id="pn-lateral" class="pn-lateral" popover="auto" aria-label="Panel de gestión">
       <div class="pn-marca">
         <img src={img('logo-oscuro.png')} alt="Federación de Pádel de Ceuta" width="200" height="56" />
-        <span class="pn-zona"><Icono n="candado" />Panel de gestión</span>
+        <span class="pn-zona">Panel de gestión</span>
       </div>
       <nav aria-label="Gestión">
         <p class="pn-grupo">Gestión</p>
@@ -58,7 +59,14 @@ const web = Astro.site?.toString() ?? url('');
         </div>
         <slot name="acciones" />
       </header>
-      <slot />
+      <div class="pn-cuerpo"><slot /></div>
+      <footer class="pn-pie-pagina">
+        <p>© {new Date().getFullYear()} Federación de Pádel de Ceuta · Panel de gestión</p>
+        <nav aria-label="Enlaces del pie">
+          <a href={web} target="_blank" rel="noopener">fpadelceuta.com</a>
+          <a href="mailto:soporte@dondigital.es">Soporte técnico</a>
+        </nav>
+      </footer>
     </main>
   </div>
 </Base>
@@ -83,7 +91,7 @@ const web = Astro.site?.toString() ?? url('');
 
   .pn-lateral { display: flex; flex-direction: column; gap: 1.75rem; padding: 1.5rem 1rem; background: var(--color-fpc-950); color: #fff; }
   @media (min-width: 64rem) {
-    .pn-lateral { position: sticky; top: 0; height: 100dvh; overflow-y: auto; inset: auto; margin: 0; border: 0; width: auto; }
+    .pn-lateral { position: sticky; inset: 0 auto auto 0; height: 100dvh; overflow-y: auto; margin: 0; border: 0; width: auto; }
     .pn-lateral:not(:popover-open) { display: flex; }
   }
   @media (max-width: 63.99rem) {
@@ -111,10 +119,17 @@ const web = Astro.site?.toString() ?? url('');
   .pn-salir :global(.ico) { width: 1rem; height: 1rem; }
   .pn-lateral :focus-visible { outline-color: #fff; }
 
-  .pn-main { min-width: 0; padding-bottom: 3rem; }
+  .pn-main { min-width: 0; display: flex; flex-direction: column; min-height: 100dvh; }
+  .pn-cuerpo { flex: 1; padding-bottom: 2.5rem; }
+  /* Ritmo compacto de panel: sin los grandes márgenes de sección de la web pública */
+  .pn-cuerpo > :global(section) { padding-block: 0.75rem !important; }
+  .pn-cuerpo > :global(section + section) { padding-top: 1.75rem !important; }
+  .pn-pie-pagina { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; max-width: 90rem; margin-inline: clamp(1rem, 3vw, 2.5rem); padding-block: 1.25rem; border-top: 1px solid var(--color-gris-200); font-size: 0.85rem; color: var(--color-gris-500); }
+  .pn-pie-pagina nav { display: flex; gap: 1.25rem; }
+  .pn-pie-pagina a { font-weight: 600; color: var(--color-fpc-700); }
+  .pn-pie-pagina a:hover { text-decoration: underline; }
   .pn-main :global(.contenedor) { max-width: 90rem; padding-inline: clamp(1rem, 3vw, 2.5rem); margin-inline: 0; }
-  .pn-cab { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1rem, 3vw, 2.5rem) 0.5rem; max-width: 90rem; }
-  .pn-main :global(section:first-of-type) { padding-top: 1.5rem; }
+  .pn-cab { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; padding: clamp(1.5rem, 3vw, 2.25rem) clamp(1rem, 3vw, 2.5rem) 1.25rem; max-width: 90rem; }
   .pn-titulo { font-size: clamp(1.8rem, 3vw, 2.6rem); line-height: 1.05; }
   /* Los bloques de las páginas de gestión, como tarjetas blancas sobre el fondo claro */
   .pn-main :global(section.bg-fpc-50) { background: transparent; }
