@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace Fpc\Controladores;
 
-use Fpc\{Db, ErrorHttp, Formato, Guardia, Peticion, Respuesta, Torneos};
+use Fpc\{Db, ErrorHttp, Formato, Guardia, Limite, Peticion, Respuesta, Torneos};
 
 final class Jugador
 {
@@ -18,6 +18,10 @@ final class Jugador
             SELECT p.pedido, p.importe_cent, p.estado, p.resuelto_en, p.creado_en, t.nombre AS torneo
             FROM pagos p JOIN inscripciones i ON i.id = p.inscripcion_id JOIN torneos t ON t.id = i.torneo_id
             WHERE p.pagador_id = ? AND p.estado <> 'iniciado' ORDER BY p.creado_en DESC LIMIT 50", [$yo]);
+        $historial = Db::todos(
+            'SELECT torneo, categoria, pareja, fecha FROM historial_inscripciones WHERE jugador_id = ? ORDER BY fecha DESC LIMIT 100',
+            [$yo],
+        );
         $abiertos = Db::todos("SELECT * FROM torneos WHERE estado = 'abierto' AND cierre_inscripcion > UTC_TIMESTAMP() ORDER BY inicio");
 
         Respuesta::json([
@@ -36,7 +40,25 @@ final class Jugador
                 'estado' => $x['estado'], 'fecha' => Formato::fechaIso($x['resuelto_en'] ?? $x['creado_en']),
             ], $pagos),
             'abiertos'      => array_map([Torneos::class, 'publico'], $abiertos),
+            // Inscripciones de la web antigua: solo las del propio jugador (la pareja, tal como se escribió entonces).
+            'historial'     => array_map(static fn($x) => [
+                'torneo' => $x['torneo'], 'categoria' => $x['categoria'], 'pareja' => $x['pareja'],
+                'fecha' => Formato::fechaIso($x['fecha']),
+            ], $historial),
         ]);
+    }
+
+    /** El jugador solo puede cambiar su teléfono; correo, DNI y licencia los cambia la Federación. */
+    public static function guardarDatos(Peticion $p): never
+    {
+        $j = Guardia::jugador();
+        Limite::comprobar('datos', (string) $j['id'], 20, 3600);
+        $tel = preg_replace('/[\s.-]/', '', (string) ($p->cuerpo()['telefono'] ?? ''));
+        if (!preg_match('/^\+?\d{9,15}$/', $tel)) {
+            throw new ErrorHttp(422, 'Escribe un teléfono válido (9 a 15 cifras).');
+        }
+        Db::ejecutar('UPDATE jugadores SET telefono = ? WHERE id = ?', [$tel, $j['id']]);
+        Respuesta::json(['ok' => true, 'telefono' => $tel]);
     }
 
     public static function cancelar(Peticion $p): never

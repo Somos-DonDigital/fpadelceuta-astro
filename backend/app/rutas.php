@@ -21,6 +21,7 @@ $r->add('POST', '/yo/ficha', [Acceso::class, 'elegirFicha']);
 
 // Área de jugador
 $r->add('GET',  '/jugador', [Jugador::class, 'panel']);
+$r->add('POST', '/jugador/datos', [Jugador::class, 'guardarDatos']);
 $r->add('POST', '/jugador/inscripciones/{id}/anular', [Jugador::class, 'cancelar']);
 
 // Pagos (TPV)

@@ -13,6 +13,7 @@ export interface PanelJugador {
   inscripciones: InscripcionJugador[];
   pagos: { pedido: string; torneo: string; importe_cent: number; estado: string; fecha: string }[];
   abiertos: Torneo[];
+  historial: { torneo: string; categoria: string; pareja: string; fecha: string | null }[];
 }
 export interface Yo { email: string; admin: boolean; jugador_id: number | null; fichas: { id: number; nombre: string; apellidos: string; licencia: string }[] }
 export interface FormTpv { url: string; Ds_SignatureVersion: string; Ds_MerchantParameters: string; Ds_Signature: string }

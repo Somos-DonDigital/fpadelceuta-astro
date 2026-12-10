@@ -1,7 +1,34 @@
 ---
-/** Torneos con la inscripción online abierta (los crea la Federación en el panel de administración). */
+/** Torneos con la inscripción abierta: solo los que abre la Federación de Pádel de Ceuta desde su panel. */
 ---
-<ul id="lista-abiertos" class="grid gap-6 md:grid-cols-2 xl:grid-cols-3" aria-live="polite"><li class="text-sm">Cargando torneos…</li></ul>
+<ul id="lista-abiertos" class="ta-lista" aria-live="polite"><li class="ta-cargando">Cargando torneos…</li></ul>
+<style>
+  .ta-lista { display: grid; gap: 1.25rem; }
+  @media (min-width: 48rem) { .ta-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 90rem) { .ta-lista { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .ta-lista :global(.ta) { display: flex; flex-direction: column; overflow: hidden; border-radius: 1.75rem; background: #fff; box-shadow: 0 1px 0 rgb(21 85 143 / 0.08), 0 24px 50px -30px rgb(11 44 82 / 0.45); transition: transform .3s cubic-bezier(.33,1,.68,1); }
+  .ta-lista :global(.ta:hover) { transform: translateY(-4px); }
+  .ta-lista :global(.ta-cab) { display: flex; gap: 1rem; align-items: center; padding: 1.5rem 1.5rem 1.25rem; background: var(--color-fpc-950); color: #fff; }
+  .ta-lista :global(.ta-fecha) { flex: none; display: grid; place-items: center; align-content: center; width: 4.5rem; height: 4.75rem; border-radius: 1.1rem; background: #fff; color: var(--color-fpc-700); line-height: 1; }
+  .ta-lista :global(.ta-fecha b) { font-size: 1.8rem; font-weight: 900; }
+  .ta-lista :global(.ta-fecha small) { margin-top: .2rem; font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+  .ta-lista :global(.ta-cab h3) { color: #fff; font-size: clamp(1.35rem, 1.8vw, 1.7rem); line-height: 1.1; }
+  .ta-lista :global(.ta-estado) { display: inline-flex; gap: .4rem; align-items: center; font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--color-gris-300); }
+  .ta-lista :global(.ta-cuerpo) { display: grid; gap: .75rem; padding: 1.25rem 1.5rem 1.5rem; flex: 1; }
+  .ta-lista :global(.ta-dato) { display: flex; gap: .6rem; align-items: center; font-size: .95rem; }
+  .ta-lista :global(.ta-dato .ico) { color: var(--color-fpc-700); }
+  .ta-lista :global(.ta-precio) { display: flex; align-items: baseline; gap: .5rem; padding-top: .75rem; border-top: 1px solid var(--color-gris-200); }
+  .ta-lista :global(.ta-precio b) { font-size: 2.25rem; font-weight: 900; letter-spacing: -.02em; color: var(--color-fpc-950); }
+  .ta-lista :global(.ta-precio span) { color: var(--color-gris-500); font-size: .9rem; }
+  .ta-lista :global(.ta-vacio) { grid-column: 1 / -1; display: grid; gap: 1.5rem; align-items: center; padding: clamp(1.75rem, 4vw, 3.5rem); border-radius: 1.75rem; background: var(--color-fpc-950); color: #fff; }
+  @media (min-width: 64rem) { .ta-lista :global(.ta-vacio) { grid-template-columns: auto minmax(0, 1fr) auto; gap: 2.5rem; } }
+  .ta-lista :global(.ta-vacio-ico) { display: grid; place-items: center; width: 5rem; height: 5rem; border-radius: 1.5rem; background: #fff; color: var(--color-fpc-700); }
+  .ta-lista :global(.ta-vacio-ico .ico) { width: 2.5rem; height: 2.5rem; }
+  .ta-lista :global(.ta-vacio h3) { color: #fff; font-size: clamp(1.6rem, 2.6vw, 2.4rem); line-height: 1.05; }
+  .ta-lista :global(.ta-vacio p) { margin-top: .5rem; color: var(--color-gris-300); max-width: 60ch; }
+  .ta-cargando { font-size: .9rem; color: var(--color-gris-500); }
+  @media (prefers-reduced-motion: reduce) { .ta-lista :global(.ta) { transition: none; } .ta-lista :global(.ta:hover) { transform: none; } }
+</style>
 <script>
   import { iconoSvg } from '../data/iconos';
   import { api, h, eur, fecha, rango } from '../scripts/api';
@@ -9,18 +36,24 @@
   import type { Torneo } from '../scripts/tipos';
 
   const lista = document.querySelector<HTMLElement>('#lista-abiertos')!;
+  const dia = (iso: string) => { const d = new Date(iso + 'T12:00:00'); return `<span class="ta-fecha" aria-hidden="true"><b>${d.getDate()}</b><small>${d.toLocaleString('es-ES', { month: 'short' }).replace('.', '')}</small></span>`; };
+  const vacio = `<li class="ta-vacio"><span class="ta-vacio-ico">${iconoSvg('calendario')}</span>
+    <div><h3>Ahora mismo no hay inscripciones abiertas.</h3><p>Cuando la Federación abra un nuevo torneo aparecerá aquí, y podrás inscribirte con tu pareja y pagar con tarjeta en un par de minutos.</p></div>
+    <a class="btn-blanco justify-self-start" href="${url('campeonatos-torneos-padel-ceuta/')}">Ver torneos ${iconoSvg('flecha')}</a></li>`;
   api.get<Torneo[]>('torneos').then((ts) => {
     const abiertos = ts.filter((t) => t.abierto).sort((a, b) => a.inicio.localeCompare(b.inicio));
-    lista.innerHTML = abiertos.length ? abiertos.map((t) => `<li class="tarjeta-eleva flex flex-col gap-3 rounded-2xl border border-gris-200 bg-white p-6">
-      <p class="text-xs font-bold uppercase tracking-[0.06em]">Inscripción abierta</p>
-      <h3 class="text-2xl leading-tight">${h(t.nombre)}</h3>
-      <p class="font-bold">${h(rango(t.inicio, t.fin))}${t.sede ? ' · ' + h(t.sede) : ''}</p>
-      <p class="text-[2.25rem] font-black leading-none tracking-tight">${h(eur(t.precio_cent))} <span class="text-base font-medium">por pareja</span></p>
-      <p class="text-sm">Fecha límite: ${h(fecha(t.cierre, true))}</p>
-      ${t.premios ? `<p class="text-sm">${h(t.premios)}</p>` : ''}
-      <p class="mt-auto pt-2"><a class="btn-azul w-full justify-between" href="${url('inscribirme/?torneo=' + t.id)}">Inscribirme ${iconoSvg('flecha')}</a></p></li>`).join('')
-      : '<li class="rounded-2xl border border-gris-200 bg-fpc-50 p-6 md:col-span-2 xl:col-span-3">Ahora mismo no hay torneos con la inscripción online abierta. Consulta abajo las pruebas publicadas por la Federación Española de Pádel.</li>';
+    lista.innerHTML = abiertos.length ? abiertos.map((t) => `<li class="ta">
+      <div class="ta-cab">${dia(t.inicio)}<div><p class="ta-estado">${iconoSvg('ok')}Inscripción abierta</p><h3 class="mt-1">${h(t.nombre)}</h3></div></div>
+      <div class="ta-cuerpo">
+        <p class="ta-dato">${iconoSvg('calendario')}${h(rango(t.inicio, t.fin))}</p>
+        ${t.sede ? `<p class="ta-dato">${iconoSvg('ubicacion')}${h(t.sede)}</p>` : ''}
+        ${t.categorias?.length ? `<p class="ta-dato">${iconoSvg('pareja')}${t.categorias.map(h).join(' · ')}</p>` : ''}
+        ${t.premios ? `<p class="ta-dato">${iconoSvg('torneo')}${h(t.premios)}</p>` : ''}
+        <p class="ta-dato text-sm text-gris-500">${iconoSvg('aviso')}Inscripción hasta el ${h(fecha(t.cierre, true))}</p>
+        <p class="ta-precio"><b>${h(eur(t.precio_cent))}</b><span>por pareja</span></p>
+        <p class="mt-auto"><a class="btn-azul w-full justify-between" href="${url('inscribirme/?torneo=' + t.id)}">Inscribirme ${iconoSvg('flecha')}</a></p>
+      </div></li>`).join('') : vacio;
   }).catch(() => {
-    lista.innerHTML = '<li class="text-sm">No se han podido cargar los torneos. Recarga la página en unos minutos.</li>';
+    lista.innerHTML = '<li class="ta-cargando">No se han podido cargar los torneos. Recarga la página en unos minutos.</li>';
   });
 </script>

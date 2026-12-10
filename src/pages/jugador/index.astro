@@ -1,17 +1,38 @@
 ---
 import Icono from '../../components/Icono.astro';
 import Base from '../../layouts/Base.astro';
+import { img, url } from '../../lib/url';
+
+const secciones = [
+  { id: 'resumen', texto: 'Resumen', icono: 'usuario' },
+  { id: 'inscripciones', texto: 'Inscripciones', icono: 'inscripcion' },
+  { id: 'historial', texto: 'Historial', icono: 'torneo' },
+  { id: 'pagos', texto: 'Pagos', icono: 'pago' },
+  { id: 'datos', texto: 'Mis datos', icono: 'licencia' },
+] as const;
+const accesos = [
+  { href: 'campeonatos-torneos-padel-ceuta/#calendario', texto: 'Calendario', icono: 'calendario' },
+  { href: 'rankings/', texto: 'Rankings', icono: 'ranking' },
+  { href: 'galeria-fotografica/', texto: 'Fotos', icono: 'galeria' },
+  { href: 'contacto/', texto: 'Contacto', icono: 'correo' },
+] as const;
 ---
 <Base titulo="Mi área" privada>
-  <section class="bg-fpc-700 text-white">
-    <div class="contenedor flex flex-wrap items-end justify-between gap-6 py-10">
-      <div>
-        <p class="antetitulo text-fpc-50">Área de jugador</p>
-        <h1 id="p-nombre" class="text-4xl text-white sm:text-5xl">Mi área</h1>
-        <p id="p-datos" class="mt-2 text-fpc-50"></p>
+  <!-- Cabecera del jugador -->
+  <section class="ja-cab" id="resumen">
+    <img src={img('foto-torneos.webp')} alt="" width="1600" height="1067" decoding="async" fetchpriority="high" />
+    <div class="contenedor ja-cab-in">
+      <div class="flex items-center gap-5">
+        <span id="p-avatar" class="ja-avatar" aria-hidden="true"><Icono n="usuario" /></span>
+        <div>
+          <p class="antetitulo !mb-1 !text-gris-300">Área del jugador</p>
+          <h1 id="p-nombre" class="ja-nombre">Mi área</h1>
+          <p id="p-datos" class="mt-2 flex flex-wrap gap-2"></p>
+        </div>
       </div>
       <div class="flex flex-wrap gap-2">
-        <button type="button" id="b-cambiar" class="btn-borde" hidden>Cambiar de ficha</button>
+        <a class="btn-blanco" href={url('inscribirme/')}>Inscribirme en un torneo <Icono n="flecha" /></a>
+        <button type="button" id="b-cambiar" class="btn-borde" hidden><Icono n="pareja" /> Cambiar de ficha</button>
         <button type="button" id="b-salir" class="btn-borde">Salir</button>
       </div>
     </div>
@@ -20,62 +41,183 @@ import Base from '../../layouts/Base.astro';
   <div id="aviso" class="contenedor mt-6" hidden tabindex="-1" role="status"></div>
 
   <!-- Varias fichas con el mismo correo (p. ej. menores) -->
-  <section id="s-fichas" class="py-10" hidden aria-labelledby="h-fichas">
+  <section id="s-fichas" class="bg-fpc-50 py-12" hidden aria-labelledby="h-fichas">
     <div class="contenedor">
-      <h2 id="h-fichas" class="text-2xl">¿Con qué ficha quieres entrar?</h2>
-      <ul id="fichas" class="mt-4 grid gap-4 md:grid-cols-3"></ul>
+      <h2 id="h-fichas" class="titulo-seccion !text-[clamp(1.75rem,3vw,2.5rem)]">¿Con qué ficha <span class="tenue">quieres entrar?</span></h2>
+      <ul id="fichas" class="mt-6 grid gap-4 md:grid-cols-3"></ul>
     </div>
   </section>
 
-  <div id="panel" hidden>
-    <section class="py-10" aria-labelledby="h-pend">
-      <div class="contenedor">
-        <h2 id="h-pend" class="text-2xl">Pendientes de pago</h2>
-        <p class="mt-1 text-sm">Estas solicitudes aún <strong>no</strong> tienen plaza. Basta con que pague uno de los dos.</p>
-        <ul id="pendientes" class="mt-4 grid gap-4 md:grid-cols-2"></ul>
-      </div>
-    </section>
+  <div id="panel" class="bg-fpc-50 pb-20" hidden>
+    <!-- Cifras -->
+    <div class="contenedor">
+      <ul id="cifras" class="ja-cifras" aria-label="Resumen"></ul>
+    </div>
 
-    <section class="bg-fpc-50 py-10" aria-labelledby="h-ins">
+    <!-- Navegación interna -->
+    <nav class="ja-nav" aria-label="Secciones de mi área">
       <div class="contenedor">
-        <h2 id="h-ins" class="text-2xl">Mis inscripciones</h2>
-        <div id="t-ins" class="mt-4"></div>
+        <ul>{secciones.map((s) => <li><a href={`#${s.id}`}><Icono n={s.icono} />{s.texto}</a></li>)}</ul>
       </div>
-    </section>
+    </nav>
 
-    <section id="inscribirme" class="py-10" aria-labelledby="h-nueva">
-      <div class="contenedor">
-        <div class="flex flex-col items-start gap-5 rounded-2xl bg-fpc-700 p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-8">
-          <div>
-            <h2 id="h-nueva" class="text-2xl text-white">Inscribirme en un torneo</h2>
-            <p class="mt-1 text-fpc-50">Elige torneo y categoría, escribe los datos de tu pareja y paga con tarjeta. Tus datos ya van rellenos.</p>
-          </div>
-          <a class="btn-blanco shrink-0" href="../inscribirme/">Nueva inscripción <Icono n="flecha" /></a>
-        </div>
-      </div>
-    </section>
+    <div class="contenedor ja-grid">
+      <div class="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-8">
+        <section id="s-pendientes" class="ja-bloque ja-bloque--aviso" hidden aria-labelledby="h-pend">
+          <header class="ja-bloque-cab"><span class="ja-bloque-ico"><Icono n="aviso" /></span><div><h2 id="h-pend">Pendientes de pago</h2><p>Estas solicitudes aún <strong>no</strong> tienen plaza. Basta con que pague uno de los dos.</p></div></header>
+          <ul id="pendientes" class="grid gap-3"></ul>
+        </section>
 
-    <section class="bg-fpc-50 py-10" aria-labelledby="h-pagos">
-      <div class="contenedor">
-        <h2 id="h-pagos" class="text-2xl">Mis pagos</h2>
-        <div id="t-pagos" class="mt-4"></div>
+        <section id="inscripciones" class="ja-bloque" aria-labelledby="h-prox">
+          <header class="ja-bloque-cab"><span class="ja-bloque-ico"><Icono n="inscripcion" /></span><div><h2 id="h-prox">Próximos torneos</h2><p>Tus inscripciones confirmadas.</p></div></header>
+          <ul id="proximos" class="grid gap-3"></ul>
+        </section>
+
+        <section id="s-abiertos" class="ja-bloque" hidden aria-labelledby="h-abiertos">
+          <header class="ja-bloque-cab"><span class="ja-bloque-ico"><Icono n="torneo" /></span><div><h2 id="h-abiertos">Inscripción abierta</h2><p>Torneos de la Federación en los que aún puedes apuntarte.</p></div></header>
+          <ul id="abiertos" class="grid gap-3 md:grid-cols-2"></ul>
+        </section>
+
+        <section id="historial" class="ja-bloque" aria-labelledby="h-hist">
+          <header class="ja-bloque-cab"><span class="ja-bloque-ico"><Icono n="ranking" /></span><div><h2 id="h-hist">Historial de torneos</h2><p>Todos los torneos que has jugado con la Federación.</p></div></header>
+          <ol id="t-hist" class="ja-linea"></ol>
+        </section>
+
+        <section id="pagos" class="ja-bloque" aria-labelledby="h-pagos">
+          <header class="ja-bloque-cab"><span class="ja-bloque-ico"><Icono n="pago" /></span><div><h2 id="h-pagos">Mis pagos</h2><p>Pagos hechos con tu tarjeta en la pasarela del banco.</p></div></header>
+          <ul id="t-pagos" class="grid gap-2"></ul>
+        </section>
       </div>
-    </section>
+
+      <aside id="datos" class="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-6">
+        <div id="carnet" class="ja-carnet" aria-label="Licencia federativa"></div>
+
+        <section class="ja-bloque" aria-labelledby="h-datos">
+          <header class="ja-bloque-cab"><span class="ja-bloque-ico"><Icono n="usuario" /></span><div><h2 id="h-datos">Mis datos</h2><p>Los que tiene la Federación en tu ficha.</p></div></header>
+          <dl id="d-datos" class="ja-datos"></dl>
+          <form id="f-tel" class="mt-4 grid grid-cols-[minmax(0,1fr)] gap-2" novalidate>
+            <label for="tel" class="text-sm font-semibold text-fpc-950">Teléfono</label>
+            <div class="flex gap-2">
+              <input id="tel" name="telefono" type="tel" autocomplete="tel" inputmode="tel" class="ja-input w-0" required />
+              <button class="btn-azul shrink-0" type="submit">Guardar</button>
+            </div>
+          </form>
+          <p class="mt-4 flex gap-2 text-sm text-gris-500"><Icono n="aviso" class="mt-0.5" /><span>Para cambiar el correo, el DNI o la licencia, <a class="font-bold text-fpc-700 underline" href={url('contacto/')}>escribe a la Federación</a>.</span></p>
+        </section>
+
+        <nav class="ja-bloque" aria-labelledby="h-accesos">
+          <h2 id="h-accesos" class="text-lg">Accesos rápidos</h2>
+          <ul class="mt-4 grid grid-cols-2 gap-2">
+            {accesos.map((a) => <li><a class="ja-acceso" href={url(a.href)}><Icono n={a.icono} />{a.texto}</a></li>)}
+          </ul>
+        </nav>
+      </aside>
+    </div>
   </div>
 </Base>
 <style>
+  .ja-cab { position: relative; isolation: isolate; overflow: hidden; background: var(--color-fpc-950); color: #fff; }
+  .ja-cab > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; opacity: 0.55; }
+  .ja-cab::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(11 44 82 / 0.97) 0%, rgb(11 44 82 / 0.85) 50%, rgb(11 44 82 / 0.55) 100%); }
+  .ja-cab-in { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.5rem; padding-top: clamp(2.5rem, 5vw, 4.5rem); padding-bottom: clamp(5.5rem, 8vw, 7rem); }
+  .ja-avatar { flex: none; display: grid; place-items: center; width: clamp(4rem, 7vw, 5.75rem); aspect-ratio: 1; border-radius: 1.5rem; background: #fff; color: var(--color-fpc-700); font-weight: 900; font-size: clamp(1.4rem, 2.6vw, 2.1rem); letter-spacing: -0.02em; }
+  .ja-avatar :global(.ico) { width: 45%; height: 45%; }
+  .ja-nombre { color: #fff; font-size: clamp(2rem, 4.5vw, 4rem); line-height: 1; }
+  .ja-cab :global(.ja-chip) { display: inline-flex; gap: 0.4rem; align-items: center; padding: 0.3rem 0.75rem; border-radius: 999px; background: rgb(255 255 255 / 0.12); border: 1px solid rgb(255 255 255 / 0.2); font-size: 0.85rem; }
+
+  .ja-cifras { position: relative; z-index: 1; margin-top: clamp(-4rem, -6vw, -3rem); display: grid; gap: 0.75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 64rem) { .ja-cifras { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; } }
+  .ja-cifras :global(li) { display: flex; gap: 1rem; align-items: center; padding: clamp(1rem, 1.6vw, 1.5rem); border-radius: 1.4rem; background: #fff; box-shadow: 0 1px 0 rgb(21 85 143 / 0.08), 0 18px 40px -24px rgb(11 44 82 / 0.4); min-width: 0; }
+  @media (max-width: 40rem) { .ja-cifras :global(li) { flex-direction: column; align-items: flex-start; gap: .6rem; } }
+  .ja-cifras :global(.cf-ico) { flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 1rem; background: var(--color-fpc-50); color: var(--color-fpc-700); }
+  .ja-cifras :global(.cf-ico--fuerte) { background: var(--color-fpc-700); color: #fff; }
+  .ja-cifras :global(.cf-ico .ico) { width: 1.5rem; height: 1.5rem; }
+  .ja-cifras :global(.cf-et) { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-gris-500); }
+  .ja-cifras :global(.cf-val) { display: block; font-weight: 900; font-size: clamp(1.1rem, 1.6vw, 1.5rem); line-height: 1.15; color: var(--color-fpc-950); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ja-cifras :global(.cf-sub) { display: block; font-size: 0.8rem; color: var(--color-gris-500); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .ja-nav { position: sticky; top: var(--alto-cabecera, 5rem); z-index: 5; margin-top: 1.75rem; padding-block: 0.6rem; background: rgb(239 245 252 / 0.9); backdrop-filter: blur(10px); }
+  .ja-nav ul { display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; }
+  .ja-nav a { display: inline-flex; gap: 0.5rem; align-items: center; white-space: nowrap; padding: 0.55rem 1rem; border-radius: 999px; background: #fff; border: 1px solid var(--color-gris-200); font-weight: 600; font-size: 0.9rem; color: var(--color-fpc-950); transition: border-color .2s, color .2s; }
+  .ja-nav a:hover { border-color: var(--color-fpc-700); color: var(--color-fpc-700); }
+  .ja-nav :global(.ico) { color: var(--color-fpc-700); width: 1.1rem; height: 1.1rem; }
+
+  .ja-grid { margin-top: 1.5rem; display: grid; gap: 2rem; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 64rem) { .ja-grid { grid-template-columns: minmax(0, 2fr) minmax(20rem, 1fr); align-items: start; } }
+  .ja-grid section, .ja-grid aside { scroll-margin-top: 9rem; }
+
+  .ja-bloque { padding: clamp(1.25rem, 2.4vw, 2rem); border-radius: 1.75rem; background: #fff; box-shadow: 0 1px 0 rgb(21 85 143 / 0.06); }
+  .ja-bloque--aviso { outline: 2px solid var(--color-fpc-700); }
+  .ja-bloque-cab { display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1.25rem; }
+  .ja-bloque-cab h2 { font-size: clamp(1.35rem, 2vw, 1.75rem); line-height: 1.1; }
+  .ja-bloque-cab p { margin-top: 0.25rem; font-size: 0.9rem; color: var(--color-gris-500); }
+  .ja-bloque-ico { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 0.9rem; background: var(--color-fpc-50); color: var(--color-fpc-700); }
+  .ja-bloque-ico :global(.ico) { width: 1.4rem; height: 1.4rem; }
+
+  /* Tarjeta de torneo (próximos, pendientes, abiertos) */
+  .ja-grid :global(.tj) { display: flex; gap: 1rem; align-items: center; padding: 1rem; border-radius: 1.25rem; border: 1px solid var(--color-gris-200); }
+  .ja-grid :global(.tj-fecha) { flex: none; display: grid; place-items: center; align-content: center; width: 4.25rem; height: 4.5rem; border-radius: 1rem; background: var(--color-fpc-700); color: #fff; line-height: 1; }
+  .ja-grid :global(.tj-fecha b) { font-size: 1.6rem; font-weight: 900; }
+  .ja-grid :global(.tj-fecha small) { margin-top: 0.2rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+  .ja-grid :global(.tj-cuerpo) { flex: 1; min-width: 0; }
+  .ja-grid :global(.tj-cuerpo h3) { font-size: 1.1rem; line-height: 1.2; }
+  .ja-grid :global(.tj-meta) { margin-top: 0.3rem; display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; font-size: 0.85rem; color: var(--color-gris-500); }
+  .ja-grid :global(.tj-meta span) { display: inline-flex; gap: 0.35rem; align-items: center; }
+  .ja-grid :global(.tj-acciones) { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+  .ja-grid :global(.vacio) { display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 1.25rem; border-radius: 1.25rem; background: var(--color-fpc-50); color: var(--color-fpc-950); }
+
+  /* Historial en línea de tiempo */
+  .ja-linea { position: relative; display: grid; gap: 0.25rem; }
+  .ja-linea :global(li:not(.vacio)) { position: relative; display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) auto; gap: 0.9rem; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid var(--color-gris-200); }
+  .ja-linea :global(li:last-child) { border-bottom: 0; }
+  .ja-linea :global(.hl-ico) { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 999px; background: var(--color-fpc-50); color: var(--color-fpc-700); }
+  .ja-linea :global(.hl-ico .ico) { width: 1.2rem; height: 1.2rem; }
+  .ja-linea :global(.hl-res) { font-weight: 700; font-size: 0.85rem; color: var(--color-fpc-700); text-align: right; }
+  .ja-linea :global(.hl-res small) { display: block; font-weight: 500; color: var(--color-gris-500); }
+
+  /* Pagos */
+  #t-pagos :global(li:not(.vacio)) { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) auto; gap: 0.9rem; align-items: center; padding: 0.85rem 1rem; border-radius: 1rem; background: var(--color-fpc-50); }
+  #t-pagos :global(.pg-imp) { font-weight: 900; text-align: right; }
+
+  /* Carnet de licencia */
+  .ja-carnet { position: relative; overflow: hidden; isolation: isolate; padding: 1.5rem; border-radius: 1.75rem; color: #fff; background: linear-gradient(135deg, var(--color-fpc-700) 0%, var(--color-fpc-950) 100%); box-shadow: 0 30px 50px -30px rgb(11 44 82 / 0.7); }
+  .ja-carnet::after { content: ''; position: absolute; inset: auto -20% -55% 35%; z-index: -1; height: 120%; border-radius: 2rem; background: rgb(255 255 255 / 0.05); transform: rotate(-18deg); }
+  .ja-carnet :global(img) { height: 2.25rem; width: auto; max-width: 100%; object-fit: contain; object-position: left; }
+  .ja-carnet :global(.cn-num) { margin-top: 1.75rem; font-size: clamp(1.6rem, 2.6vw, 2.1rem); font-weight: 900; letter-spacing: 0.04em; line-height: 1; }
+  .ja-carnet :global(.cn-et) { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-gris-300); }
+  .ja-carnet :global(.cn-pie) { margin-top: 1.25rem; display: flex; justify-content: space-between; gap: 1rem; align-items: flex-end; }
+
+  .ja-datos { display: grid; gap: 0.1rem; }
+  .ja-datos :global(div) { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--color-gris-200); font-size: 0.95rem; }
+  .ja-datos :global(dt) { display: inline-flex; gap: 0.5rem; align-items: center; color: var(--color-gris-500); }
+  .ja-datos :global(dd) { font-weight: 600; text-align: right; min-width: 0; overflow-wrap: anywhere; }
+  .ja-input { flex: 1; min-width: 0; min-height: 2.75rem; padding: 0.5rem 1rem; border-radius: 999px; border: 1px solid var(--color-gris-300); }
+  .ja-acceso { display: flex; gap: 0.6rem; align-items: center; padding: 0.8rem 0.9rem; border-radius: 1rem; background: var(--color-fpc-50); font-weight: 600; font-size: 0.9rem; transition: background-color .2s, color .2s; }
+  .ja-acceso:hover { background: var(--color-fpc-700); color: #fff; }
+  .ja-acceso :global(.ico) { width: 1.25rem; height: 1.25rem; }
+
   .resaltado { animation: resalta 1.6s ease-out; }
   @keyframes resalta { 0%, 30% { box-shadow: 0 0 0 4px rgb(21 85 143 / 0.45); } 100% { box-shadow: 0 0 0 0 transparent; } }
   @media (prefers-reduced-motion: reduce) { .resaltado { animation: none; } }
 </style>
 <script>
-  import { api, exigirSesion, salir, irAlTpv, aviso, h, eur, fecha, rango, chip, tabla, ESTADO_INS, ESTADO_PAGO } from '../../scripts/api';
-  import type { PanelJugador, Yo, FormTpv } from '../../scripts/tipos';
+  import { api, exigirSesion, salir, irAlTpv, aviso, h, eur, fecha, rango, chip, ESTADO_INS, ESTADO_PAGO } from '../../scripts/api';
+  import type { PanelJugador, Yo, FormTpv, InscripcionJugador } from '../../scripts/tipos';
   import { confirmar, tostada, esperar, cerrarEspera } from '../../scripts/ui';
+  import { iconoSvg } from '../../data/iconos';
+  import { url, img } from '../../lib/url';
 
   const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
   const caja = $('#aviso');
   let datos: PanelJugador;
+  const hoy = new Date().toISOString().slice(0, 10);
+
+  const bloqueFecha = (iso: string) => {
+    const d = new Date(iso + 'T12:00:00');
+    return `<span class="tj-fecha" aria-hidden="true"><b>${d.getDate()}</b><small>${d.toLocaleString('es-ES', { month: 'short' }).replace('.', '')}</small></span>`;
+  };
+  const meta = (i: InscripcionJugador) => `<p class="tj-meta"><span>${iconoSvg('calendario')}${h(rango(i.inicio, i.fin))}</span><span>${iconoSvg('torneo')}${h(i.categoria)}</span><span>${iconoSvg('pareja')}con ${h(i.companero)}</span></p>`;
+  const vacio = (texto: string, boton = '') => `<li class="vacio"><span>${h(texto)}</span>${boton}</li>`;
 
   async function inicio() {
     const yo = await api.get<Yo>('yo').catch((e) => exigirSesion(e));
@@ -89,42 +231,103 @@ import Base from '../../layouts/Base.astro';
     $('#panel').hidden = true;
     $('#s-fichas').hidden = false;
     $('#p-nombre').textContent = 'Mi área';
-    $('#fichas').innerHTML = yo.fichas.map((f) => `<li><button type="button" class="marco w-full p-5 text-left hover:bg-fpc-50" data-ficha="${f.id}">
-      <strong class="text-lg">${h(f.nombre)} ${h(f.apellidos)}</strong>${f.licencia ? `<span class="block text-sm">Licencia ${h(f.licencia)}</span>` : ''}</button></li>`).join('');
+    $('#fichas').innerHTML = yo.fichas.map((f) => `<li><button type="button" class="ja-bloque flex w-full items-center gap-4 text-left transition hover:outline-2 hover:outline-fpc-700" data-ficha="${f.id}">
+      <span class="grid size-12 place-items-center rounded-2xl bg-fpc-700 font-black text-white">${h((f.nombre[0] ?? '') + (f.apellidos[0] ?? ''))}</span>
+      <span><strong class="block text-lg">${h(f.nombre)} ${h(f.apellidos)}</strong><span class="block text-sm text-gris-500">${f.licencia ? `Licencia ${h(f.licencia)}` : 'Sin licencia'}</span></span></button></li>`).join('');
   }
 
   async function cargar() {
     datos = await api.get<PanelJugador>('jugador').catch((e) => exigirSesion(e));
-    const { jugador: j, inscripciones, pagos } = datos;
+    const { jugador: j, inscripciones, pagos, abiertos, historial = [] } = datos;
     $('#s-fichas').hidden = true;
     $('#panel').hidden = false;
     $('#p-nombre').textContent = `${j.nombre} ${j.apellidos}`;
-    $('#p-datos').textContent = [j.licencia && `Licencia ${j.licencia}`, `DNI ${j.dni}`, j.email].filter(Boolean).join(' · ');
+    $('#p-avatar').textContent = ((j.nombre[0] ?? '') + (j.apellidos[0] ?? '')).toUpperCase();
+    $('#p-datos').innerHTML = [
+      j.licencia ? `<span class="ja-chip">${iconoSvg('licencia')}Licencia ${h(j.licencia)}</span>` : `<span class="ja-chip">${iconoSvg('licencia')}Sin licencia</span>`,
+      `<span class="ja-chip">${iconoSvg('correo')}${h(j.email)}</span>`,
+    ].join('');
 
     const pend = inscripciones.filter((i) => i.estado === 'pendiente');
-    $('#pendientes').innerHTML = pend.length ? pend.map((i) => `<li class="marco grid gap-2 border-fpc-700 p-5">
-      <p>${chip(ESTADO_INS, 'pendiente')}</p>
-      <h3 class="text-lg">${h(i.torneo)}</h3>
-      <p class="text-sm">${h(i.categoria)} · con <strong>${h(i.companero)}</strong> · ${h(rango(i.inicio, i.fin))}</p>
-      <p class="text-sm">Debe pagar: <strong>${i.pago_yo ? 'tú' : h(i.pagador_previsto)}</strong> · ${h(eur(i.importe_cent))}</p>
-      <p class="mt-2 flex flex-wrap gap-2">
-        ${i.se_puede_pagar ? `<button type="button" class="btn-azul" data-pagar="${i.id}">${i.pago_yo ? 'Pagar ahora' : 'Pagar yo'} (${h(eur(i.importe_cent))})</button>` : '<span class="text-sm text-ko">La inscripción de este torneo ya ha cerrado.</span>'}
-        <button type="button" class="btn border border-gris-200" data-anular="${i.id}">Anular solicitud</button>
-      </p></li>`).join('') : '<li class="text-sm">No tienes nada pendiente de pago.</li>';
-
     const conf = inscripciones.filter((i) => i.estado === 'confirmada');
-    $('#t-ins').innerHTML = tabla(['Torneo', 'Fechas', 'Categoría', 'Pareja', 'Importe', 'Estado', 'Resultado'], conf.map((i) => `<tr>
-      <th scope="row">${h(i.torneo)}</th><td data-label="Fechas">${h(rango(i.inicio, i.fin))}</td><td data-label="Categoría">${h(i.categoria)}</td>
-      <td data-label="Pareja">${h(i.companero)}</td><td data-label="Importe">${h(eur(i.importe_cent))}</td>
-      <td data-label="Estado">${chip(ESTADO_INS, i.estado)}<span class="block text-xs">${h(fecha(i.confirmada_en, true))}</span></td>
-      <td data-label="Resultado">${h(i.resultado ?? '—')}</td></tr>`), 'Todavía no tienes inscripciones confirmadas.');
+    const proximos = conf.filter((i) => i.fin >= hoy).sort((a, b) => a.inicio.localeCompare(b.inicio));
+    const jugados = conf.filter((i) => i.fin < hoy);
+    const yaApuntado = new Set(inscripciones.map((i) => i.torneo_id));
+    const libres = abiertos.filter((t) => !yaApuntado.has(t.id));
+    const totalPend = pend.reduce((s, i) => s + i.importe_cent, 0);
+    const prox = proximos[0];
 
-    $('#t-pagos').innerHTML = tabla(['Fecha', 'Torneo', 'Pedido', 'Importe', 'Estado'], pagos.map((p) => `<tr>
-      <td data-label="Fecha">${h(fecha(p.fecha, true))}</td><th scope="row">${h(p.torneo)}</th><td data-label="Pedido">${h(p.pedido)}</td>
-      <td data-label="Importe">${h(eur(p.importe_cent))}</td><td data-label="Estado">${chip(ESTADO_PAGO, p.estado)}</td></tr>`), 'Todavía no has hecho ningún pago.');
+    // Cifras
+    $('#cifras').innerHTML = [
+      { ico: 'calendario', fuerte: true, et: 'Próximo torneo', val: prox ? prox.torneo : 'Ninguno', sub: prox ? rango(prox.inicio, prox.fin) : 'Apúntate a uno abierto' },
+      { ico: 'pago', et: 'Pendiente de pago', val: pend.length ? eur(totalPend) : '0 €', sub: pend.length ? `${pend.length} solicitud${pend.length > 1 ? 'es' : ''}` : 'Todo al día' },
+      { ico: 'torneo', et: 'Torneos jugados', val: String(jugados.length + historial.length), sub: 'Con la Federación' },
+      { ico: 'licencia', et: 'Licencia', val: j.licencia || 'Sin licencia', sub: j.licencia ? 'Jugador federado' : 'Fedérate para competir' },
+    ].map((c) => `<li><span class="cf-ico${c.fuerte ? ' cf-ico--fuerte' : ''}">${iconoSvg(c.ico as 'pago')}</span><span class="min-w-0"><span class="cf-et">${c.et}</span><span class="cf-val">${h(c.val)}</span><span class="cf-sub">${h(c.sub)}</span></span></li>`).join('');
+
+    // Pendientes
+    $('#s-pendientes').hidden = !pend.length;
+    $('#pendientes').innerHTML = pend.map((i) => `<li class="tj">${bloqueFecha(i.inicio)}<div class="tj-cuerpo">
+      <p>${chip(ESTADO_INS, 'pendiente')}</p><h3 class="mt-1">${h(i.torneo)}</h3>${meta(i)}
+      <p class="mt-1 text-sm">Debe pagar: <strong>${i.pago_yo ? 'tú' : h(i.pagador_previsto)}</strong> · ${h(eur(i.importe_cent))}</p>
+      <p class="tj-acciones">${i.se_puede_pagar ? `<button type="button" class="btn-azul" data-pagar="${i.id}">${iconoSvg('pago')} ${i.pago_yo ? 'Pagar ahora' : 'Pagar yo'} (${h(eur(i.importe_cent))})</button>` : '<span class="text-sm text-ko">La inscripción de este torneo ya ha cerrado.</span>'}
+        <button type="button" class="btn border border-gris-200" data-anular="${i.id}">Anular solicitud</button></p></div></li>`).join('');
+
+    // Próximos
+    $('#proximos').innerHTML = proximos.length ? proximos.map((i) => `<li class="tj">${bloqueFecha(i.inicio)}<div class="tj-cuerpo">
+      <p>${chip(ESTADO_INS, 'confirmada')}</p><h3 class="mt-1">${h(i.torneo)}</h3>${meta(i)}</div>
+      <span class="hidden text-right text-sm sm:block"><strong class="block">${h(eur(i.importe_cent))}</strong><span class="text-gris-500">pagado</span></span></li>`).join('')
+      : vacio('No tienes ningún torneo confirmado próximamente.', `<a class="btn-azul" href="${url('inscribirme/')}">Inscribirme ${iconoSvg('flecha')}</a>`);
+
+    // Abiertos
+    $('#s-abiertos').hidden = !libres.length;
+    $('#abiertos').innerHTML = libres.map((t) => `<li class="tj !items-start">${bloqueFecha(t.inicio)}<div class="tj-cuerpo">
+      <h3>${h(t.nombre)}</h3><p class="tj-meta"><span>${iconoSvg('calendario')}${h(rango(t.inicio, t.fin))}</span><span>${iconoSvg('pago')}${h(eur(t.precio_cent))} por pareja</span></p>
+      <p class="tj-acciones"><a class="btn-azul" href="${url('inscribirme/?torneo=' + t.id)}">Inscribirme ${iconoSvg('flecha')}</a></p></div></li>`).join('');
+
+    // Historial
+    const filas = [
+      ...jugados.map((i) => ({ f: i.inicio, t: i.torneo, c: i.categoria, p: i.companero, r: i.resultado ?? '' })),
+      ...historial.map((x) => ({ f: x.fecha ?? '', t: x.torneo, c: x.categoria, p: x.pareja, r: '' })),
+    ].sort((a, b) => b.f.localeCompare(a.f));
+    $('#t-hist').innerHTML = filas.length ? filas.map((x) => `<li><span class="hl-ico">${iconoSvg('torneo')}</span>
+      <span class="min-w-0"><strong class="block leading-tight">${h(x.t)}</strong><span class="block text-sm text-gris-500">${[x.c, x.p && 'con ' + x.p].filter(Boolean).map(h).join(' · ')}</span></span>
+      <span class="hl-res">${x.r ? h(x.r) : ''}<small>${x.f ? h(fecha(x.f.slice(0, 10)).replace(/^\d+ de /, '')) : ''}</small></span></li>`).join('')
+      : vacio('Aquí aparecerán los torneos que vayas jugando.');
+
+    // Pagos
+    $('#t-pagos').innerHTML = pagos.length ? pagos.map((p) => `<li><span class="hl-ico grid size-10 place-items-center rounded-full bg-white text-fpc-700">${iconoSvg(p.estado === 'autorizado' ? 'ok' : 'pago')}</span>
+      <span class="min-w-0"><strong class="block leading-tight">${h(p.torneo)}</strong><span class="block text-sm text-gris-500">${h(fecha(p.fecha, true))} · Pedido ${h(p.pedido)}</span></span>
+      <span class="text-right"><span class="pg-imp block">${h(eur(p.importe_cent))}</span>${chip(ESTADO_PAGO, p.estado)}</span></li>`).join('')
+      : vacio('Todavía no has hecho ningún pago.');
+
+    // Carnet y datos
+    $('#carnet').innerHTML = `<img src="${img('logo-oscuro.png')}" alt="Federación de Pádel de Ceuta" />
+      <p class="cn-et mt-6">Licencia federativa</p><p class="cn-num">${j.licencia ? h(j.licencia) : 'Sin licencia'}</p>
+      <div class="cn-pie"><div><p class="cn-et">Jugador</p><p class="font-bold">${h(j.nombre)} ${h(j.apellidos)}</p></div><div class="text-right"><p class="cn-et">DNI</p><p class="font-bold">${h(j.dni || '—')}</p></div></div>
+      ${j.licencia ? '' : `<a class="btn-blanco mt-5 w-full justify-center" href="${url('alta-nueva-licencia-federativa-de-jugador/')}">Fedérate ${iconoSvg('flecha')}</a>`}`;
+    $('#d-datos').innerHTML = [
+      ['usuario', 'Nombre', `${j.nombre} ${j.apellidos}`],
+      ['licencia', 'DNI', j.dni || '—'],
+      ['correo', 'Correo', j.email],
+    ].map(([i, k, v]) => `<div><dt>${iconoSvg(i as 'correo')}${k}</dt><dd>${h(v)}</dd></div>`).join('');
+    $<HTMLInputElement>('#tel').value = j.telefono ?? '';
 
     if (location.hash === '#inscribirme') location.replace('../inscribirme/');
   }
+
+  $('#f-tel').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const b = $('#f-tel').querySelector('button')!;
+    b.disabled = true;
+    try {
+      const r = await api.post<{ telefono: string }>('jugador/datos', { telefono: $<HTMLInputElement>('#tel').value });
+      $<HTMLInputElement>('#tel').value = r.telefono;
+      tostada('ok', 'Teléfono guardado');
+    } catch (err) {
+      aviso(caja, 'error', h((err as Error).message));
+    } finally { b.disabled = false; }
+  });
 
   document.addEventListener('click', async (e) => {
     const t = e.target as Element;
