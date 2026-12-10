@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS jugadores (
   genero          ENUM('M','F','X') NULL,
   nacimiento      DATE NULL,
   licencia        VARCHAR(30)  NOT NULL DEFAULT '',
+  federacion      ENUM('auto','federado','no_federado') NOT NULL DEFAULT 'auto',
   activo          TINYINT(1)   NOT NULL DEFAULT 1,
   revisar         TINYINT(1)   NOT NULL DEFAULT 0,
   nota_revision   VARCHAR(200) NOT NULL DEFAULT '',

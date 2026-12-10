@@ -247,12 +247,13 @@ const accesos = [
   async function cargar() {
     datos = await api.get<PanelJugador>('jugador').catch((e) => exigirSesion(e));
     const { jugador: j, inscripciones, pagos, abiertos, historial = [] } = datos;
+    const fed = j.federacion ?? (j.licencia ? 'federado' : 'sin_confirmar');
     $('#s-fichas').hidden = true;
     $('#panel').hidden = false;
     $('#p-nombre').textContent = `${j.nombre} ${j.apellidos}`;
     $('#p-avatar').textContent = ((j.nombre[0] ?? '') + (j.apellidos[0] ?? '')).toUpperCase();
     $('#p-datos').innerHTML = [
-      j.licencia ? `<span class="ja-chip">${iconoSvg('licencia')}Licencia ${h(j.licencia)}</span>` : `<span class="ja-chip">${iconoSvg('licencia')}Sin licencia</span>`,
+      `<span class="ja-chip">${iconoSvg('licencia')}${fed === 'federado' ? (j.licencia ? `Federado · Licencia ${h(j.licencia)}` : 'Federado') : fed === 'no_federado' ? 'No federado' : 'Federación sin confirmar'}</span>`,
       `<span class="ja-chip">${iconoSvg('correo')}${h(j.email)}</span>`,
     ].join('');
 
@@ -270,7 +271,7 @@ const accesos = [
       { ico: 'calendario', fuerte: true, et: 'Próximo torneo', val: prox ? prox.torneo : 'Ninguno', sub: prox ? rango(prox.inicio, prox.fin) : 'Apúntate a uno abierto' },
       { ico: 'pago', et: 'Pendiente de pago', val: pend.length ? eur(totalPend) : '0 €', sub: pend.length ? `${pend.length} solicitud${pend.length > 1 ? 'es' : ''}` : 'Todo al día' },
       { ico: 'torneo', et: 'Torneos jugados', val: String(jugados.length + historial.length), sub: 'Con la Federación' },
-      { ico: 'licencia', et: 'Licencia', val: j.licencia || 'Sin licencia', sub: j.licencia ? 'Jugador federado' : 'Fedérate para competir' },
+      { ico: 'licencia', et: 'Licencia', val: j.licencia || (fed === 'federado' ? 'Federado' : fed === 'no_federado' ? 'No federado' : 'Sin confirmar'), sub: fed === 'federado' ? 'Jugador federado' : fed === 'no_federado' ? 'Fedérate para competir' : 'Si estás federado, avísanos' },
     ].map((c) => `<li><span class="cf-ico${c.fuerte ? ' cf-ico--fuerte' : ''}">${iconoSvg(c.ico as 'pago')}</span><span class="min-w-0"><span class="cf-et">${c.et}</span><span class="cf-val">${h(c.val)}</span><span class="cf-sub">${h(c.sub)}</span></span></li>`).join('');
 
     // Pendientes
@@ -311,9 +312,10 @@ const accesos = [
 
     // Carnet y datos
     $('#carnet').innerHTML = `<img src="${img('logo-oscuro.png')}" alt="Federación de Pádel de Ceuta" />
-      <p class="cn-et mt-6">Licencia federativa</p><p class="cn-num">${j.licencia ? h(j.licencia) : 'Sin licencia'}</p>
+      <p class="cn-et mt-6">Licencia federativa</p><p class="cn-num">${j.licencia ? h(j.licencia) : fed === 'no_federado' ? 'No federado' : fed === 'federado' ? 'Federado' : 'Sin confirmar'}</p>
+      ${fed === 'sin_confirmar' ? `<p class="mt-2 text-sm opacity-80">No tenemos tu licencia registrada. Si estás federado, <a class="underline" href="${url('contacto/')}">escríbenos</a> y la añadimos.</p>` : ''}
       <div class="cn-pie"><div><p class="cn-et">Jugador</p><p class="font-bold">${h(j.nombre)} ${h(j.apellidos)}</p></div><div class="text-right"><p class="cn-et">DNI</p><p class="font-bold">${h(j.dni || '—')}</p></div></div>
-      ${j.licencia ? '' : `<a class="btn-blanco mt-5 w-full justify-center" href="${url('alta-nueva-licencia-federativa-de-jugador/')}">Fedérate ${iconoSvg('flecha')}</a>`}`;
+      ${fed === 'federado' ? '' : `<a class="btn-blanco mt-5 w-full justify-center" href="${url('alta-nueva-licencia-federativa-de-jugador/')}">Fedérate ${iconoSvg('flecha')}</a>`}`;
     $('#d-datos').innerHTML = [
       ['usuario', 'Nombre', `${j.nombre} ${j.apellidos}`],
       ['licencia', 'DNI', j.dni || '—'],

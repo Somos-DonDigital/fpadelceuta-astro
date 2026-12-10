@@ -20,6 +20,9 @@ import { url } from '../../lib/url';
         <div class="campo"><label for="email">Correo (para el enlace de acceso)</label><input id="email" type="email" maxlength="190" autocomplete="off" /></div>
         <div class="campo"><label for="telefono">Teléfono</label><input id="telefono" type="tel" maxlength="25" autocomplete="off" /></div>
         <div class="campo"><label for="licencia">Licencia</label><input id="licencia" maxlength="30" autocomplete="off" /></div>
+        <div class="campo"><label for="federacion">¿Está federado?</label>
+          <select id="federacion"><option value="auto">Automático (según su licencia)</option><option value="federado">Sí, federado</option><option value="no_federado">No federado</option></select>
+          <p id="motivo-fed" class="pista"></p></div>
         <div class="campo"><label for="genero">Género</label><select id="genero"><option value="">—</option><option value="M">Masculino</option><option value="F">Femenino</option></select></div>
         <div class="campo"><label for="nacimiento">Fecha de nacimiento</label><input id="nacimiento" type="date" /></div>
         <label class="flex items-center gap-2 text-sm"><input id="activo" type="checkbox" checked class="size-4 accent-fpc-700" /> Ficha activa (puede entrar e inscribirse)</label>
@@ -48,7 +51,7 @@ import { url } from '../../lib/url';
   import type { InscripcionJugador } from '../../scripts/tipos';
 
   interface Detalle {
-    jugador: { id: number; nombre: string; apellidos: string; dni: string; email: string; telefono: string; genero: string | null; nacimiento: string | null; licencia: string; activo: boolean; revisar: boolean; nota_revision: string };
+    jugador: { id: number; nombre: string; apellidos: string; dni: string; email: string; telefono: string; genero: string | null; nacimiento: string | null; licencia: string; federacion: string; estado_federacion: string; motivo_federacion: string; activo: boolean; revisar: boolean; nota_revision: string };
     historial: { torneo: string; categoria: string; pareja: string; fecha: string | null }[];
     inscripciones: InscripcionJugador[];
     pagos: { pedido: string; importe_cent: number; estado: string; entorno: string; resuelto_en: string | null; creado_en: string; torneo: string }[];
@@ -67,6 +70,9 @@ import { url } from '../../lib/url';
     for (const c of campos) v(c).value = (j[c] ?? '') as string;
     $<HTMLSelectElement>('#genero').value = j.genero ?? '';
     v('activo').checked = j.activo;
+    v('federacion').value = j.federacion || 'auto';
+    const ESTADO_FED: Record<string, string> = { federado: 'Federado', no_federado: 'No federado', sin_confirmar: 'Sin confirmar' };
+    $('#motivo-fed').textContent = `Ahora: ${ESTADO_FED[j.estado_federacion] ?? '—'} (${j.motivo_federacion}).`;
     $('#detalle').hidden = false;
     $('#revisar').hidden = !j.revisar;
     $('#nota').textContent = j.nota_revision ?? '';
@@ -89,6 +95,7 @@ import { url } from '../../lib/url';
     const cuerpo: Record<string, unknown> = Object.fromEntries(campos.map((c) => [c, v(c).value]));
     cuerpo.genero = $<HTMLSelectElement>('#genero').value;
     cuerpo.activo = v('activo').checked;
+    cuerpo.federacion = v('federacion').value;
     try {
       const r = await api.post<{ id: number }>(id ? 'admin/jugadores/' + id : 'admin/jugadores', cuerpo);
       if (!id) { id = r.id; history.replaceState(null, '', '?id=' + id); }

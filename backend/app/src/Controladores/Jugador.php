@@ -30,6 +30,7 @@ final class Jugador
                 'nombre'    => $j['nombre'],
                 'apellidos' => $j['apellidos'],
                 'licencia'  => $j['licencia'],
+                'federacion' => (string) Db::valor('SELECT ' . \Fpc\Federacion::sql() . ' FROM jugadores j WHERE j.id = ?', [$yo]),
                 'email'     => $j['email'],
                 'telefono'  => $j['telefono'],
                 'dni'       => Formato::enmascararDni((string) ($j['dni'] ?? '')),

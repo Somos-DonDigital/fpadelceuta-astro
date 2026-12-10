@@ -27,6 +27,11 @@ import { url } from '../../lib/url';
             <option value="revisar">Fichas para revisar (sin DNI o sin correo)</option>
             <option value="sin_correo">Sin correo</option>
             <option value="inactivos">Fichas desactivadas</option>
+            <optgroup label="Federación">
+              <option value="federado">Federados</option>
+              <option value="no_federado">No federados</option>
+              <option value="sin_confirmar">Sin confirmar</option>
+            </optgroup>
           </select>
         </div>
       </form>
@@ -44,7 +49,7 @@ import { url } from '../../lib/url';
   import { exigirAdmin } from '../../scripts/admin';
   import { url } from '../../lib/url';
 
-  interface Fila { id: number; nombre: string; apellidos: string; dni: string; email: string; telefono: string; licencia: string; activo: boolean; revisar: boolean; inscripciones: number }
+  interface Fila { id: number; nombre: string; apellidos: string; dni: string; email: string; telefono: string; licencia: string; federacion: 'federado' | 'no_federado' | 'sin_confirmar'; activo: boolean; revisar: boolean; inscripciones: number }
   interface Lista { total: number; pagina: number; por_pagina: number; recuento: Record<string, number>; jugadores: Fila[] }
 
   const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
@@ -80,13 +85,16 @@ import { url } from '../../lib/url';
     $('#total').textContent = `(${r.total.toLocaleString('es-ES')}${filtro.value || q.value.trim() ? ' de ' + r.recuento.todos.toLocaleString('es-ES') : ''})`;
     const opt = filtro.querySelector<HTMLOptionElement>('option[value="revisar"]')!;
     opt.textContent = `Fichas para revisar (${r.recuento.revisar})`;
+    for (const [k, t] of [['federado', 'Federados'], ['no_federado', 'No federados'], ['sin_confirmar', 'Sin confirmar']]) {
+      filtro.querySelector<HTMLOptionElement>(`option[value="${k}"]`)!.textContent = `${t} (${r.recuento[k] ?? 0})`;
+    }
     $('#lista').innerHTML = r.jugadores.length
       ? `<div class="tabla-wrap bg-white" tabindex="0" role="region" aria-label="Jugadores"><table class="tabla"><thead><tr>
-          <th scope="col">Jugador</th><th scope="col">DNI/NIE</th><th scope="col">Licencia</th><th scope="col">Correo</th><th scope="col">Teléfono</th><th scope="col">Inscripciones</th><th scope="col">Estado</th>
+          <th scope="col">Jugador</th><th scope="col">DNI/NIE</th><th scope="col">Federación</th><th scope="col">Correo</th><th scope="col">Teléfono</th><th scope="col">Inscripciones</th><th scope="col">Estado</th>
         </tr></thead><tbody>${r.jugadores.map((j) => `<tr>
           <th scope="row"><a class="underline" href="${url('admin/jugador/?id=' + j.id)}">${h(j.nombre)} ${h(j.apellidos)}</a></th>
           <td data-label="DNI/NIE">${j.dni ? h(j.dni) : '<span class="estado-pendiente">Sin DNI</span>'}</td>
-          <td data-label="Licencia">${j.licencia ? `<strong>${h(j.licencia)}</strong>` : '<span class="text-gris-500">—</span>'}</td>
+          <td data-label="Federación">${j.federacion === 'federado' ? `<span class="estado-pagado">Federado</span>${j.licencia ? `<span class="mt-1 block text-xs font-bold">${h(j.licencia)}</span>` : ''}` : j.federacion === 'no_federado' ? '<span class="estado-devuelto">No federado</span>' : '<span class="estado-pendiente">Sin confirmar</span>'}</td>
           <td data-label="Correo">${j.email ? h(j.email) : '—'}</td>
           <td data-label="Teléfono">${h(j.telefono || '—')}</td>
           <td data-label="Inscripciones">${j.inscripciones}</td>

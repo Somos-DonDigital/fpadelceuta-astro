@@ -9,7 +9,7 @@ export interface InscripcionJugador {
   pagador_previsto: string; creado_en: string; confirmada_en: string | null; resultado: string | null; se_puede_pagar: boolean;
 }
 export interface PanelJugador {
-  jugador: { id: number; nombre: string; apellidos: string; licencia: string; email: string; telefono: string; dni: string };
+  jugador: { id: number; nombre: string; apellidos: string; licencia: string; federacion: 'federado' | 'no_federado' | 'sin_confirmar'; email: string; telefono: string; dni: string };
   inscripciones: InscripcionJugador[];
   pagos: { pedido: string; torneo: string; importe_cent: number; estado: string; fecha: string }[];
   abiertos: Torneo[];
