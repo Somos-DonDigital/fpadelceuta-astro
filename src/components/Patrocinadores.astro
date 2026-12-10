@@ -1,26 +1,30 @@
 ---
-/** Patrocinadores oficiales: rejilla de tarjetas iguales con el logo en blanco sobre el azul oscuro. */
+/** Patrocinadores oficiales: cinta continua (marquee) con los logos en blanco, grandes y con el mismo peso visual. */
 import { PATROCINADORES, altoLogo } from '../data/sitio';
 import { img } from '../lib/url';
+// Se repite la lista para que la cinta no deje huecos en pantallas anchas; la segunda mitad es la copia del bucle.
+const tanda = [...PATROCINADORES, ...PATROCINADORES];
+const lista = [...tanda, ...tanda];
 ---
-<section class="py-16" aria-labelledby="patrocinadores">
-  <div class="contenedor">
-    <div class="patro-cab" data-anim="sube">
-      <div>
-        <p class="antetitulo">Patrocinadores</p>
-        <h2 id="patrocinadores" class="titulo-seccion">Gracias a quienes <span class="tenue">hacen posible cada torneo.</span></h2>
-      </div>
-      <p class="lead">Empresas e instituciones que apoyan a la Federación de Pádel de Ceuta y al pádel de nuestra ciudad.</p>
+<section class="patro bg-fpc-950 py-16 text-white" aria-labelledby="patrocinadores">
+  <div class="contenedor patro-cab" data-anim="sube">
+    <div>
+      <p class="antetitulo !text-gris-300">Patrocinadores</p>
+      <h2 id="patrocinadores" class="titulo-seccion text-white">Gracias a quienes <span class="text-gris-300">hacen posible cada torneo.</span></h2>
     </div>
-    <ul class="patro-rejilla mt-10" data-anim-grupo>
-      {PATROCINADORES.map((p) => {
-        const alto = altoLogo(p.prop);
-        const logo = <img src={img(p.img)} alt={p.nombre} width={Math.round(alto * p.prop)} height={alto} loading="lazy" decoding="async" style={`height:${alto}px`} class="patro-logo" />;
+    <p class="lead text-gris-300">Empresas e instituciones que apoyan a la Federación de Pádel de Ceuta y al pádel de nuestra ciudad.</p>
+  </div>
+  <div class="patro-cinta mt-12">
+    <ul class="patro-pista">
+      {lista.map((p, i) => {
+        const copia = i >= PATROCINADORES.length;
+        const alto = altoLogo(p.prop, 92);
+        const logo = <img src={img(p.img)} alt={copia ? '' : p.nombre} width={Math.round(alto * p.prop)} height={alto} loading="lazy" decoding="async" style={`height:${alto}px`} class="patro-logo" />;
         return (
-          <li>
+          <li aria-hidden={copia ? 'true' : undefined}>
             {p.url
-              ? <a class="patro-tarjeta" href={p.url} target="_blank" rel="noopener">{logo}{p.nota && <span class="patro-nota">{p.nota}</span>}<span class="visually-hidden"> (se abre en otra pestaña)</span></a>
-              : <div class="patro-tarjeta">{logo}{p.nota && <span class="patro-nota">{p.nota}</span>}</div>}
+              ? <a href={p.url} target="_blank" rel="noopener" tabindex={copia ? -1 : undefined} class="patro-enlace">{logo}{!copia && <span class="visually-hidden"> (se abre en otra pestaña)</span>}</a>
+              : <span class="patro-enlace">{logo}</span>}
           </li>
         );
       })}
@@ -30,11 +34,21 @@ import { img } from '../lib/url';
 <style>
   .patro-cab { display: grid; gap: 1.25rem 3rem; align-items: end; }
   @media (min-width: 64rem) { .patro-cab { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } .patro-cab .titulo-seccion { max-width: 20ch; } }
-  .patro-rejilla { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
-  .patro-tarjeta { position: relative; display: grid; place-items: center; height: clamp(9rem, 12vw, 11rem); padding: 1.5rem; border-radius: 1.5rem; background: var(--color-fpc-950); transition: transform 0.3s cubic-bezier(0.33, 1, 0.68, 1), background-color 0.3s; }
-  a.patro-tarjeta:hover { transform: translateY(-4px); background: var(--color-fpc-700); }
-  a.patro-tarjeta:focus-visible { outline: 3px solid var(--color-fpc-700); outline-offset: 3px; }
-  .patro-logo { width: auto; max-width: 82%; object-fit: contain; background: transparent; }
-  .patro-nota { position: absolute; bottom: 0.9rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-gris-300); }
-  @media (prefers-reduced-motion: reduce) { .patro-tarjeta { transition: none; } a.patro-tarjeta:hover { transform: none; } }
+  .patro-cinta { overflow: hidden; padding-block: 2.5rem; border-block: 1px solid rgb(255 255 255 / 0.12); -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent); }
+  .patro-pista { display: flex; align-items: center; width: max-content; gap: clamp(4rem, 7vw, 8rem); padding-inline-start: clamp(4rem, 7vw, 8rem); }
+  .patro-enlace { display: flex; align-items: center; opacity: 0.9; transition: opacity 0.25s; }
+  a.patro-enlace:hover, a.patro-enlace:focus-visible { opacity: 1; }
+  a.patro-enlace:focus-visible { outline: 3px solid #fff; outline-offset: 6px; }
+  .patro-logo { width: auto; max-width: none; background: transparent; }
+  @media (prefers-reduced-motion: no-preference) {
+    .patro-pista { animation: patro-desliza 45s linear infinite; }
+    .patro-cinta:hover .patro-pista, .patro-cinta:focus-within .patro-pista { animation-play-state: paused; }
+  }
+  @keyframes patro-desliza { to { transform: translateX(-50%); } }
+  /* Sin movimiento: los logos quedan quietos, centrados y repartidos en varias filas */
+  @media (prefers-reduced-motion: reduce) {
+    .patro-cinta { -webkit-mask-image: none; mask-image: none; }
+    .patro-pista { width: auto; flex-wrap: wrap; justify-content: center; row-gap: 2.5rem; padding-inline: var(--margen); }
+    .patro-pista li[aria-hidden='true'] { display: none; }
+  }
 </style>
