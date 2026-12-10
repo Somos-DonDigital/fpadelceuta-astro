@@ -4,7 +4,6 @@ import AnuncioTorneos from '../components/AnuncioTorneos.astro';
 import GaleriaTorneos from '../components/GaleriaTorneos.astro';
 import Patrocinadores from '../components/Patrocinadores.astro';
 import { TORNEOS_PASADOS } from '../data/sitio';
-import { ALBUMES } from '../lib/albumes';
 import SiguientePaso from '../components/SiguientePaso.astro';
 import { img, url } from '../lib/url';
 
@@ -17,10 +16,7 @@ const accesos = [
 const principales = [
   { titulo: 'Inscribirme en un torneo', texto: 'Por parejas y con pago con tarjeta', href: 'inscribirme/', icono: 'M8 2v4M16 2v4M3.5 9.5h17M5 4h14a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5v-13A1.5 1.5 0 0 1 5 4Zm4 10 2 2 4-4' },
   { titulo: 'Federarme', texto: 'Licencia federativa de jugador', href: 'alta-nueva-licencia-federativa-de-jugador/', icono: 'M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6l-8-3Zm-3.5 9 2.5 2.5L15.5 10' },
-  { titulo: 'Resultados y fotos', texto: 'Rankings, torneos y galería', href: 'galeria-fotografica/', icono: 'M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5v-11ZM4 15l4.5-4.5 4 4 2.5-2.5L20 17M15.5 9.5h.01' },
 ];
-const albumes = Object.values(ALBUMES);
-const totalFotos = albumes.reduce((n, a) => n + a.fotos.length, 0);
 const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-de-la-federacion-de-padel-de-ceuta/');
 ---
 <Base lcp="hero.avif">
@@ -31,7 +27,7 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
     <div class="absolute inset-0 -z-10 bg-gradient-to-t from-fpc-950/80 via-fpc-700/40 to-fpc-700/20"></div>
     <div class="contenedor flex min-h-[min(80dvh,46rem)] flex-col justify-end gap-8 pb-10 pt-24" data-anim-hero>
       <h1 class="text-5xl leading-[1.02] text-white drop-shadow-sm sm:text-6xl lg:text-7xl">Federación<br />de padel de Ceuta</h1>
-      <ul class="accesos-hero grid gap-3 md:grid-cols-3" aria-label="¿Qué quieres hacer?">
+      <ul class="accesos-hero grid gap-3 md:max-w-4xl md:grid-cols-2" aria-label="¿Qué quieres hacer?">
         {principales.map((a, i) => (
           <li>
             <a href={url(a.href)} class:list={['acceso-hero', i === 0 && 'acceso-hero--principal']}>
@@ -43,15 +39,6 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
         ))}
       </ul>
     </div>
-  </section>
-
-  <!-- Cifras -->
-  <section class="border-b border-fpc-50 bg-white" aria-label="La Federación en cifras">
-    <ul class="contenedor grid grid-cols-1 gap-6 py-8 text-center sm:grid-cols-3" data-anim-grupo>
-      <li><p class="cifra"><span data-contar={albumes.length}>{albumes.length}</span></p><p class="text-sm">torneos y eventos con galería</p></li>
-      <li><p class="cifra"><span data-contar={totalFotos}>{totalFotos.toLocaleString('es-ES')}</span></p><p class="text-sm">fotos de nuestras competiciones</p></li>
-      <li><p class="cifra">100 %</p><p class="text-sm">inscripción y pago online</p></li>
-    </ul>
   </section>
 
   <!-- Galería de torneos -->
@@ -166,7 +153,6 @@ const noticia = url('noticias/lourdes-pascual-rodriguez-nueva-directora-tecnica-
   .ph-num { flex: none; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 999px; background: var(--color-fpc-700); color: #fff; font-weight: 900; }
   .noticia-dest { display: grid; gap: 2rem 4rem; align-items: center; }
   @media (min-width: 64rem) { .noticia-dest { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } }
-  .cifra { color: var(--color-fpc-700); font-weight: 900; font-size: clamp(2.25rem, 4vw, 3rem); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
   @media (prefers-reduced-motion: reduce) { .acceso-hero, .acceso-flecha { transition: none; } .acceso-hero:hover { transform: none; } }
 </style>
 
