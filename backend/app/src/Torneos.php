@@ -19,10 +19,27 @@ final class Torneos
             'categorias'  => json_decode($t['categorias'], true) ?: [],
             'precio_cent' => (int) $t['precio_cent'],
             'estado'      => $t['estado'],
-            'premios'     => $t['premios'],
+            'premios'     => self::premios((string) $t['premios']),
             'abierto'     => self::admiteInscripciones($t),
             'imagen'      => ($t['imagen'] ?? '') !== '' ? $t['imagen'] : null,
         ];
+    }
+
+    /** Premios por puesto (texto libre: «300 €», «Material deportivo»…). Guardados como JSON en torneos.premios. */
+    public static function premios(string $guardado): array
+    {
+        $vacio = ['campeon' => '', 'finalista' => '', 'consolacion' => '', 'otros' => ''];
+        $d = json_decode($guardado, true);
+        if (!is_array($d)) {
+            return array_merge($vacio, ['otros' => $guardado]); // torneos anteriores: texto único
+        }
+        return array_map(static fn($v) => is_string($v) ? $v : '', array_intersect_key($d, $vacio)) + $vacio;
+    }
+
+    public static function premiosJson(array $p): string
+    {
+        $p = array_filter($p, static fn($v) => $v !== '');
+        return $p ? json_encode($p, JSON_UNESCAPED_UNICODE) : '';
     }
 
     public static function admiteInscripciones(array $t): bool

@@ -380,10 +380,9 @@ final class Admin
                 throw new ErrorHttp(500, 'No se ha podido preparar la carpeta de imágenes.');
             }
             $base = Formato::slug((string) $t['slug']) ?: 'torneo-' . $id;
-            $ext = function_exists('imagewebp') ? 'webp' : 'jpg';
+            [$ext, $guardar] = self::codificador();
             $nombre = $base . '-' . bin2hex(random_bytes(4)) . '.' . $ext;
-            $ok = $ext === 'webp' ? imagewebp($img, $carpeta . '/' . $nombre, 82) : imagejpeg($img, $carpeta . '/' . $nombre, 85);
-            if (!$ok) {
+            if (!$guardar($img, $carpeta . '/' . $nombre)) {
                 throw new ErrorHttp(500, 'No se ha podido guardar la imagen.');
             }
             $nueva = 'media/torneos/' . $nombre;
@@ -396,6 +395,44 @@ final class Admin
         Db::ejecutar('UPDATE torneos SET imagen = ? WHERE id = ?', [$nueva, $id]);
         Auditoria::anotar($s->email, 'imagen_torneo', ['id' => $id, 'imagen' => $nueva]);
         Respuesta::json(['imagen' => $nueva]);
+    }
+
+    /**
+     * Formato de guardado de las imágenes subidas: AVIF siempre que el servidor pueda
+     * (GD con AVIF o Imagick con AVIF); si no, WebP como respaldo.
+     * @return array{string, callable(\GdImage, string): bool}
+     */
+    private static function codificador(): array
+    {
+        if (function_exists('imageavif')) {
+            $prueba = imagecreatetruecolor(8, 8);
+            ob_start();
+            $ok = @imageavif($prueba, null, 60, 6);
+            ob_end_clean();
+            if ($ok) {
+                return ['avif', static fn(\GdImage $i, string $r) => imageavif($i, $r, 60, 6)];
+            }
+        }
+        if (class_exists(\Imagick::class) && in_array('AVIF', \Imagick::queryFormats('AVIF'), true)) {
+            return ['avif', static function (\GdImage $i, string $r): bool {
+                ob_start();
+                imagepng($i);
+                $png = (string) ob_get_clean();
+                $im = new \Imagick();
+                $im->readImageBlob($png);
+                $im->setImageFormat('avif');
+                $im->setImageCompressionQuality(60);
+                return $im->writeImage($r);
+            }];
+        }
+        return ['webp', static fn(\GdImage $i, string $r) => imagewebp($i, $r, 82)];
+    }
+
+    /** Qué formato usará el servidor para las imágenes subidas. */
+    public static function diagnostico(Peticion $p): never
+    {
+        Guardia::admin();
+        Respuesta::json(['formato_imagenes' => self::codificador()[0], 'php' => PHP_VERSION]);
     }
 
     public static function torneos(Peticion $p): never
@@ -442,7 +479,12 @@ final class Admin
             'sede'    => $p->texto('sede', 160),
             'precio'  => $p->entero('precio_cent'),
             'estado'  => $p->texto('estado', 12),
-            'premios' => $p->texto('premios', 400),
+            'premios' => Torneos::premiosJson([
+                'campeon'     => $p->texto('premio_campeon', 80),
+                'finalista'   => $p->texto('premio_finalista', 80),
+                'consolacion' => $p->texto('premio_consolacion', 80),
+                'otros'       => $p->texto('premio_otros', 80),
+            ]),
         ];
         $cierre = strtotime($d['cierre']);
         if ($d['nombre'] === '' || !$cats || $d['precio'] < 0 || $cierre === false

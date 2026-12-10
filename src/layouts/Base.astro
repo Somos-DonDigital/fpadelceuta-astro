@@ -36,7 +36,8 @@ const esPages = import.meta.env.BASE_URL !== '/';
     <meta property="og:site_name" content={SITIO.nombre} />
     <meta property="og:title" content={tituloCompleto} />
     <meta property="og:description" content={descripcion} />
-    <meta property="og:image" content={new URL(img(imagen), Astro.site)} />
+    {/* Las redes sociales (WhatsApp, Facebook…) no leen AVIF: la imagen para compartir va en JPG (public/img/og/). */}
+    <meta property="og:image" content={new URL(img('og/' + imagen.replace(/\.[a-z0-9]+$/i, '.jpg')), Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
     {lcp && <link rel="preload" as="image" href={img(lcp)} fetchpriority="high" />}
     <script type="application/ld+json" set:html={JSON.stringify({
@@ -45,7 +46,7 @@ const esPages = import.meta.env.BASE_URL !== '/';
       name: SITIO.nombre,
       sport: 'Pádel',
       url: Astro.site?.toString(),
-      logo: new URL(img('logo.png'), Astro.site).toString(),
+      logo: new URL(img('logo.svg'), Astro.site).toString(),
       address: { '@type': 'PostalAddress', streetAddress: 'C/ Pepe Remigio, 1 (Edificio Florencia)', addressLocality: 'Ceuta', addressCountry: 'ES' },
       sameAs: [SITIO.facebook, SITIO.instagram],
     })} />

@@ -22,7 +22,7 @@ const accesos = [
   <div class="ja-espera" aria-hidden="true"><span></span></div>
   <!-- Cabecera del jugador -->
   <section class="ja-cab" id="resumen">
-    <img src={img('foto-torneos.webp')} alt="" width="1600" height="1067" decoding="async" fetchpriority="high" />
+    <img src={img('foto-torneos.avif')} alt="" width="1600" height="1067" decoding="async" fetchpriority="high" />
     <div class="contenedor ja-cab-in">
       <div class="flex items-center gap-5">
         <span id="p-avatar" class="ja-avatar" aria-hidden="true"><Icono n="usuario" /></span>
@@ -311,7 +311,7 @@ const accesos = [
       : vacio('Todavía no has hecho ningún pago.');
 
     // Carnet y datos
-    $('#carnet').innerHTML = `<img src="${img('logo-oscuro.png')}" alt="Federación de Pádel de Ceuta" />
+    $('#carnet').innerHTML = `<img src="${img('logo-oscuro.svg')}" alt="Federación de Pádel de Ceuta" />
       <p class="cn-et mt-6">Licencia federativa</p><p class="cn-num">${j.licencia ? h(j.licencia) : fed === 'no_federado' ? 'No federado' : fed === 'federado' ? 'Federado' : 'Sin confirmar'}</p>
       ${fed === 'sin_confirmar' ? `<p class="mt-2 text-sm opacity-80">No tenemos tu licencia registrada. Si estás federado, <a class="underline" href="${url('contacto/')}">escríbenos</a> y la añadimos.</p>` : ''}
       <div class="cn-pie"><div><p class="cn-et">Jugador</p><p class="font-bold">${h(j.nombre)} ${h(j.apellidos)}</p></div><div class="text-right"><p class="cn-et">DNI</p><p class="font-bold">${h(j.dni || '—')}</p></div></div>

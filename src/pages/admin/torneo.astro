@@ -23,7 +23,13 @@ import Panel from '../../layouts/Panel.astro';
 1ª Femenina
 2ª Femenina
 Mixto</textarea></div>
-        <div class="campo md:col-span-2"><label for="premios">Premios</label><input id="premios" maxlength="400" /></div>
+        <fieldset class="md:col-span-2 grid gap-4 md:grid-cols-3">
+          <legend class="mb-2 text-sm font-bold text-fpc-950">Premios <span class="font-normal text-gris-500">(texto libre: «300 €», «Material deportivo»…; déjalo vacío si no hay)</span></legend>
+          <div class="campo"><label for="premio_campeon">Campeones</label><input id="premio_campeon" maxlength="80" /></div>
+          <div class="campo"><label for="premio_finalista">Finalistas</label><input id="premio_finalista" maxlength="80" /></div>
+          <div class="campo"><label for="premio_consolacion">Consolación</label><input id="premio_consolacion" maxlength="80" /></div>
+          <div class="campo md:col-span-3"><label for="premio_otros">Otros premios o notas</label><input id="premio_otros" maxlength="80" placeholder="p. ej. Regalo para todos los participantes" /></div>
+        </fieldset>
         <div class="campo md:col-span-2">
           <span class="text-sm font-bold text-fpc-950">Imagen o cartel del torneo</span>
           <div class="ti-caja">
@@ -139,7 +145,8 @@ Mixto</textarea></div>
     document.title = `${t.nombre} · Administración`;
     v('nombre').value = t.nombre; v('inicio').value = t.inicio; v('fin').value = t.fin; v('cierre').value = aLocal(t.cierre);
     v('precio').value = (t.precio_cent / 100).toFixed(2); v('sede').value = t.sede; $<HTMLSelectElement>('#estado').value = t.estado;
-    $<HTMLTextAreaElement>('#categorias').value = t.categorias.join('\n'); v('premios').value = t.premios;
+    $<HTMLTextAreaElement>('#categorias').value = t.categorias.join('\n'); v('premio_campeon').value = t.premios.campeon; v('premio_finalista').value = t.premios.finalista;
+    v('premio_consolacion').value = t.premios.consolacion; v('premio_otros').value = t.premios.otros;
     imagenActual = t.imagen ? url(t.imagen) : null;
     if (imagenNueva === null) vista(imagenActual);
     $('#detalle').hidden = false;
@@ -165,7 +172,8 @@ Mixto</textarea></div>
       const r = await api.post<{ id: number }>(id ? 'admin/torneos/' + id : 'admin/torneos', {
         nombre: v('nombre').value, inicio: v('inicio').value, fin: v('fin').value, cierre: aIso(v('cierre').value),
         precio_cent: Math.round(Number(v('precio').value.replace(',', '.')) * 100), sede: v('sede').value,
-        estado: $<HTMLSelectElement>('#estado').value, premios: v('premios').value,
+        estado: $<HTMLSelectElement>('#estado').value, premio_campeon: v('premio_campeon').value, premio_finalista: v('premio_finalista').value,
+        premio_consolacion: v('premio_consolacion').value, premio_otros: v('premio_otros').value,
         categorias: $<HTMLTextAreaElement>('#categorias').value.split('\n').map((x) => x.trim()).filter(Boolean),
       });
       if (!id) { id = r.id; history.replaceState(null, '', '?id=' + id); }

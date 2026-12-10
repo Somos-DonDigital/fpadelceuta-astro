@@ -20,17 +20,17 @@ const web = Astro.site?.toString() ?? url('');
 ---
 <Base titulo={tituloPagina} privada marco={false}>
   <script is:inline>document.documentElement.setAttribute('data-sin-sesion', '');</script>
-  <div class="pn-espera" aria-hidden="true"><img src={img('logo-oscuro.png')} alt="" width="200" height="56" /><span></span></div>
+  <div class="pn-espera" aria-hidden="true"><img src={img('logo-oscuro.svg')} alt="" width="200" height="56" /><span></span></div>
   <div class="pn">
     <!-- Barra superior (móvil) -->
     <div class="pn-movil">
-      <a href={url('admin/')} class="flex items-center gap-3"><img src={img('logo-oscuro.png')} alt="Federación de Pádel de Ceuta" width="200" height="56" class="h-8 w-auto" /></a>
+      <a href={url('admin/')} class="flex items-center gap-3"><img src={img('logo-oscuro.svg')} alt="Federación de Pádel de Ceuta" width="200" height="56" class="h-8 w-auto" /></a>
       <button type="button" class="pn-abrir" popovertarget="pn-lateral" aria-controls="pn-lateral"><Icono n="menu" /><span>Menú</span></button>
     </div>
 
     <aside id="pn-lateral" class="pn-lateral" popover="auto" aria-label="Panel de gestión">
       <div class="pn-marca">
-        <img src={img('logo-oscuro.png')} alt="Federación de Pádel de Ceuta" width="200" height="56" />
+        <img src={img('logo-oscuro.svg')} alt="Federación de Pádel de Ceuta" width="200" height="56" />
         <span class="pn-zona">Panel de gestión</span>
       </div>
       <nav aria-label="Gestión">

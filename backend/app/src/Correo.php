@@ -6,8 +6,8 @@ namespace Fpc;
 /**
  * Correos de la Federación. Envío por el MTA del hosting (Exim firma con DKIM y el SPF ya incluye el servidor).
  *
- * Todos usan la misma plantilla HTML: cabecera con el logotipo real incrustado en el propio correo (cid, no enlace
- * remoto, para que se vea aunque el lector bloquee las imágenes; con texto alternativo) y cajas de color por bloque.
+ * Todos usan la misma plantilla HTML: cabecera con el logotipo maquetado en HTML (sin imagen, para que se vea
+ * siempre aunque el programa de correo bloquee las imágenes) y cajas de color por bloque.
  */
 final class Correo
 {
@@ -81,6 +81,7 @@ final class Correo
         $p = self::e($previa);
         $web = self::e(self::web());
         $anio = date('Y');
+        $logo = self::logoHtml();
         return <<<HTML
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Federación de Pádel de Ceuta</title></head>
@@ -89,7 +90,7 @@ final class Correo
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{$f}"><tr><td align="center" style="padding:28px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border:1px solid #E5E7EB;border-radius:20px;overflow:hidden">
 <tr><td align="center" style="background:#ffffff;border-radius:20px 20px 0 0;padding:22px 24px 18px">
-  <img src="cid:logo-fpc" width="280" height="70" alt="Federación de Pádel de Ceuta" style="display:block;width:280px;max-width:100%;height:auto;border:0;font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:bold;color:{$a}">
+  {$logo}
 </td></tr>
 <tr><td style="background:{$a};height:6px;line-height:6px;font-size:0;border-top:3px solid {$l}">&nbsp;</td></tr>
 <tr><td style="padding:26px 24px 8px;font-size:15px;line-height:22px;color:#0B2C52">
@@ -103,6 +104,26 @@ C/ Pepe Remigio, 1 (Edificio Florencia), Ceuta · <a href="{$web}" style="color:
 </table></td></tr></table>
 </body></html>
 HTML;
+    }
+
+    /**
+     * Logotipo maquetado en HTML (sin imagen): se ve siempre, sin que el programa de correo
+     * pida «descargar imágenes». Tablas e estilos en línea para Gmail, Outlook y Apple Mail.
+     */
+    private static function logoHtml(): string
+    {
+        $a = self::AZUL;
+        $punto = '#BABF51'; // los puntos del logotipo (único verde permitido)
+        $p = static fn(string $va) => "<span style=\"color:{$punto};font-size:20px;line-height:20px;letter-spacing:0;vertical-align:{$va}\">&#9679;</span>";
+        return '<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto"><tr>'
+            . '<td valign="middle" style="font-family:\'Arial Black\',Arial,Helvetica,sans-serif;font-size:52px;line-height:52px;font-weight:900;color:' . $a . ';letter-spacing:-2px;white-space:nowrap;mso-line-height-rule:exactly">'
+            . 'F' . $p('-4px') . 'PC' . $p('-14px') . '</td>'
+            . '<td width="12" style="width:12px;font-size:0;line-height:0">&nbsp;</td>'
+            . '<td valign="middle" style="font-family:Arial,Helvetica,sans-serif;color:' . $a . ';white-space:nowrap;text-align:left">'
+            . '<div style="font-size:15px;line-height:17px;letter-spacing:1.5px">FEDERACI&Oacute;N</div>'
+            . '<div style="font-size:18px;line-height:21px;font-weight:900;letter-spacing:.5px;padding-bottom:2px;border-bottom:2px solid ' . $a . '">DE P&Aacute;DEL</div>'
+            . '<div style="font-size:12px;line-height:16px;letter-spacing:9px;padding-top:3px">CEUTA</div>'
+            . '</td></tr></table>';
     }
 
     /** Caja de color con título y filas «Etiqueta: valor» (o HTML libre si $filas es string). */

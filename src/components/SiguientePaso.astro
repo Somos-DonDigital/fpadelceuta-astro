@@ -4,7 +4,7 @@ import Icono from './Icono.astro';
 import { url, img } from '../lib/url';
 interface Enlace { texto: string; href: string }
 interface Props { antetitulo?: string; titulo: string; texto?: string; boton: Enlace; secundario?: Enlace; foto?: string }
-const { antetitulo = 'Siguiente paso', titulo, texto, boton, secundario, foto = 'foto-siguiente.webp' } = Astro.props;
+const { antetitulo = 'Siguiente paso', titulo, texto, boton, secundario, foto = 'foto-siguiente.avif' } = Astro.props;
 const href = (h: string) => (h.startsWith('http') ? h : url(h));
 ---
 <section class="siguiente-paso py-14" aria-labelledby="sp-titulo">

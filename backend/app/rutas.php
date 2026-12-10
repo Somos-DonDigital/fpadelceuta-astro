@@ -51,6 +51,7 @@ $r->add('GET',  '/admin/torneos/{id}', [Admin::class, 'torneo']);
 $r->add('POST', '/admin/torneos', [Admin::class, 'guardarTorneo']);
 $r->add('POST', '/admin/torneos/{id}', [Admin::class, 'guardarTorneo']);
 $r->add('POST', '/admin/torneos/{id}/imagen', [Admin::class, 'imagenTorneo']);
+$r->add('GET',  '/admin/diagnostico', [Admin::class, 'diagnostico']);
 $r->add('POST', '/admin/inscripciones/{id}/resultado', [Admin::class, 'resultado']);
 $r->add('GET',  '/admin/pagos', [Admin::class, 'pagos']);
 $r->add('GET',  '/admin/pagos.csv', [Admin::class, 'pagosCsv']);

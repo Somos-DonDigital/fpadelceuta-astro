@@ -19,6 +19,12 @@
   .ta-lista :global(.ta-cuerpo) { display: grid; gap: .75rem; padding: 1.25rem 1.5rem 1.5rem; flex: 1; }
   .ta-lista :global(.ta-dato) { display: flex; gap: .6rem; align-items: center; font-size: .95rem; }
   .ta-lista :global(.ta-dato .ico) { color: var(--color-fpc-700); }
+  .ta-lista :global(.ta-premios) { display: grid; gap: .6rem; padding: 1rem; border-radius: 1rem; background: var(--color-fpc-50); }
+  .ta-lista :global(.ta-premios-tit) { display: flex; gap: .5rem; align-items: center; font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--color-fpc-700); }
+  .ta-lista :global(.ta-premios dl) { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); gap: .5rem; }
+  .ta-lista :global(.ta-premios dt) { font-size: .75rem; color: var(--color-gris-500); }
+  .ta-lista :global(.ta-premios dd) { font-weight: 800; color: var(--color-fpc-950); line-height: 1.2; }
+  .ta-lista :global(.ta-premios-otros) { font-size: .88rem; color: var(--color-fpc-950); }
   .ta-lista :global(.ta-precio) { display: flex; align-items: baseline; gap: .5rem; padding-top: .75rem; border-top: 1px solid var(--color-gris-200); }
   .ta-lista :global(.ta-precio b) { font-size: 2.25rem; font-weight: 900; letter-spacing: -.02em; color: var(--color-fpc-950); }
   .ta-lista :global(.ta-precio span) { color: var(--color-gris-500); font-size: .9rem; }
@@ -38,6 +44,14 @@
   import type { Torneo } from '../scripts/tipos';
 
   const lista = document.querySelector<HTMLElement>('#lista-abiertos')!;
+  const premios = (t: Torneo) => {
+    const p = t.premios ?? { campeon: '', finalista: '', consolacion: '', otros: '' };
+    const filas = [['Campeones', p.campeon], ['Finalistas', p.finalista], ['Consolación', p.consolacion]].filter(([, v]) => v);
+    if (!filas.length && !p.otros) return '';
+    return `<div class="ta-premios"><p class="ta-premios-tit">${iconoSvg('torneo')}Premios</p>
+      ${filas.length ? `<dl>${filas.map(([k, v]) => `<div><dt>${h(k)}</dt><dd>${h(v)}</dd></div>`).join('')}</dl>` : ''}
+      ${p.otros ? `<p class="ta-premios-otros">${h(p.otros)}</p>` : ''}</div>`;
+  };
   const dia = (iso: string) => { const d = new Date(iso + 'T12:00:00'); return `<span class="ta-fecha" aria-hidden="true"><b>${d.getDate()}</b><small>${d.toLocaleString('es-ES', { month: 'short' }).replace('.', '')}</small></span>`; };
   const vacio = `<li class="ta-vacio"><span class="ta-vacio-ico">${iconoSvg('calendario')}</span>
     <div><h3>Ahora mismo no hay inscripciones abiertas.</h3><p>Cuando la Federación abra un nuevo torneo aparecerá aquí, y podrás inscribirte con tu pareja y pagar con tarjeta en un par de minutos.</p></div>
@@ -51,7 +65,7 @@
         <p class="ta-dato">${iconoSvg('calendario')}${h(rango(t.inicio, t.fin))}</p>
         ${t.sede ? `<p class="ta-dato">${iconoSvg('ubicacion')}${h(t.sede)}</p>` : ''}
         ${t.categorias?.length ? `<p class="ta-dato">${iconoSvg('pareja')}${t.categorias.map(h).join(' · ')}</p>` : ''}
-        ${t.premios ? `<p class="ta-dato">${iconoSvg('torneo')}${h(t.premios)}</p>` : ''}
+        ${premios(t)}
         <p class="ta-dato text-sm text-gris-500">${iconoSvg('aviso')}Inscripción hasta el ${h(fecha(t.cierre, true))}</p>
         <p class="ta-precio"><b>${h(eur(t.precio_cent))}</b><span>por pareja</span></p>
         <p class="mt-auto"><a class="btn-azul w-full justify-between" href="${url('inscribirme/?torneo=' + t.id)}">Inscribirme ${iconoSvg('flecha')}</a></p>
