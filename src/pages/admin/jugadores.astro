@@ -94,7 +94,7 @@ import { url } from '../../lib/url';
         </tr></thead><tbody>${r.jugadores.map((j) => `<tr>
           <th scope="row"><a class="underline" href="${url('admin/jugador/?id=' + j.id)}">${h(j.nombre)} ${h(j.apellidos)}</a></th>
           <td data-label="DNI/NIE">${j.dni ? h(j.dni) : '<span class="estado-pendiente">Sin DNI</span>'}</td>
-          <td data-label="Federación">${j.federacion === 'federado' ? `<span class="estado-pagado">Federado</span>${j.licencia ? `<span class="mt-1 block text-xs font-bold">${h(j.licencia)}</span>` : ''}` : j.federacion === 'no_federado' ? '<span class="estado-devuelto">No federado</span>' : '<span class="estado-pendiente">Sin confirmar</span>'}</td>
+          <td data-label="Federación">${j.licencia ? `<strong>${h(j.licencia)}</strong>` : j.federacion === 'federado' ? '<span class="estado-pagado">Federado</span>' : j.federacion === 'no_federado' ? '<span class="estado-devuelto">No federado</span>' : '<span class="estado-pendiente">Sin confirmar</span>'}</td>
           <td data-label="Correo">${j.email ? h(j.email) : '—'}</td>
           <td data-label="Teléfono">${h(j.telefono || '—')}</td>
           <td data-label="Inscripciones">${j.inscripciones}</td>

@@ -253,7 +253,7 @@ const accesos = [
     $('#p-nombre').textContent = `${j.nombre} ${j.apellidos}`;
     $('#p-avatar').textContent = ((j.nombre[0] ?? '') + (j.apellidos[0] ?? '')).toUpperCase();
     $('#p-datos').innerHTML = [
-      `<span class="ja-chip">${iconoSvg('licencia')}${fed === 'federado' ? (j.licencia ? `Federado · Licencia ${h(j.licencia)}` : 'Federado') : fed === 'no_federado' ? 'No federado' : 'Federación sin confirmar'}</span>`,
+      `<span class="ja-chip">${iconoSvg('licencia')}${j.licencia ? `Licencia ${h(j.licencia)}` : fed === 'federado' ? 'Federado' : fed === 'no_federado' ? 'No federado' : 'Federación sin confirmar'}</span>`,
       `<span class="ja-chip">${iconoSvg('correo')}${h(j.email)}</span>`,
     ].join('');
 
