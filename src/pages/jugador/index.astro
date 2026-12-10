@@ -18,6 +18,8 @@ const accesos = [
 ] as const;
 ---
 <Base titulo="Mi área" privada>
+  <script is:inline>document.documentElement.setAttribute('data-sin-sesion', '');</script>
+  <div class="ja-espera" aria-hidden="true"><span></span></div>
   <!-- Cabecera del jugador -->
   <section class="ja-cab" id="resumen">
     <img src={img('foto-torneos.webp')} alt="" width="1600" height="1067" decoding="async" fetchpriority="high" />
@@ -116,6 +118,11 @@ const accesos = [
   </div>
 </Base>
 <style>
+  .ja-espera { display: none; }
+  :global(html[data-sin-sesion]) :global(#contenido) > :not(.ja-espera) { visibility: hidden; }
+  :global(html[data-sin-sesion]) .ja-espera { display: grid; place-items: center; position: fixed; inset: 0; z-index: 5; pointer-events: none; }
+  .ja-espera span { width: 2rem; height: 2rem; border-radius: 999px; border: 3px solid var(--color-gris-200); border-top-color: var(--color-fpc-700); animation: ja-gira 0.8s linear infinite; }
+  @keyframes ja-gira { to { transform: rotate(360deg); } }
   .ja-cab { position: relative; isolation: isolate; overflow: hidden; background: var(--color-fpc-950); color: #fff; }
   .ja-cab > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; opacity: 0.55; }
   .ja-cab::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(11 44 82 / 0.97) 0%, rgb(11 44 82 / 0.85) 50%, rgb(11 44 82 / 0.55) 100%); }
@@ -201,7 +208,7 @@ const accesos = [
   @media (prefers-reduced-motion: reduce) { .resaltado { animation: none; } }
 </style>
 <script>
-  import { api, exigirSesion, salir, irAlTpv, aviso, h, eur, fecha, rango, chip, ESTADO_INS, ESTADO_PAGO } from '../../scripts/api';
+  import { ErrorApi, api, exigirSesion, salir, irAlTpv, aviso, h, eur, fecha, rango, chip, ESTADO_INS, ESTADO_PAGO } from '../../scripts/api';
   import type { PanelJugador, Yo, FormTpv, InscripcionJugador } from '../../scripts/tipos';
   import { confirmar, tostada, esperar, cerrarEspera } from '../../scripts/ui';
   import { iconoSvg } from '../../data/iconos';
@@ -221,6 +228,7 @@ const accesos = [
 
   async function inicio() {
     const yo = await api.get<Yo>('yo').catch((e) => exigirSesion(e));
+    document.documentElement.removeAttribute('data-sin-sesion');
     if (yo.admin && !yo.fichas.length) { location.replace('../admin/'); return; }
     $('#b-cambiar').hidden = yo.fichas.length < 2;
     if (!yo.jugador_id) return elegirFicha(yo);
@@ -355,5 +363,8 @@ const accesos = [
   $('#b-salir').addEventListener('click', salir);
   $('#b-cambiar').addEventListener('click', async () => elegirFicha(await api.get<Yo>('yo')));
 
-  inicio().catch((e) => aviso(caja, 'error', h(e.message)));
+  inicio().catch((e) => {
+    if (!(e instanceof ErrorApi && e.estado === 401)) document.documentElement.removeAttribute('data-sin-sesion');
+    aviso(caja, 'error', h(e.message));
+  });
 </script>

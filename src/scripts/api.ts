@@ -30,7 +30,7 @@ export function exigirSesion(e: unknown, destino: 'jugador' | 'admin' = 'jugador
     if (destino === 'jugador') {
       try { localStorage.setItem('fpc-volver', JSON.stringify({ a: location.pathname + location.search + location.hash, t: Date.now() })); } catch {}
     }
-    location.href = url(destino === 'admin' ? 'admin/acceso/' : 'acceso/');
+    location.replace(url(destino === 'admin' ? 'admin/acceso/' : 'acceso/'));
   }
   throw e;
 }
