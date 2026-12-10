@@ -1,0 +1,7 @@
+import{a as e,f as t,l as n,m as r,y as i}from"./api.Cj4ZN_wI.js";import{t as a}from"./iconos.BeCSOLnT.js";e.get(`torneos`).then(e=>{let o=e.filter(e=>e.abierto).sort((e,t)=>e.inicio.localeCompare(t.inicio))[0];if(!o)return;let s=new Date(o.inicio+`T12:00:00`);document.querySelector(`#hero-torneo`).innerHTML=`<a class="ht ht--abierto" href="${i(`inscribirme/?torneo=`+o.id)}">
+      ${o.imagen?`<span class="ht-foto"><img src="${i(o.imagen)}" alt="" decoding="async" /></span>`:``}
+      <span class="ht-cuerpo"><span class="ht-eti">${a(`ok`)}Inscripción abierta</span>
+      <strong class="ht-titulo">${t(o.nombre)}</strong>
+      <span class="ht-meta">${t(r(o.inicio,o.fin))}${o.sede?` · `+t(o.sede):``}</span>
+      <span class="ht-meta">${t(n(o.precio_cent))} por pareja · ${s.toLocaleString(`es-ES`,{day:`numeric`,month:`long`})}</span>
+      <span class="ht-ir">Inscribirme ${a(`flecha`)}</span></span></a>`}).catch(()=>{});var o=document.querySelector(`.hero-video`),s=navigator.connection?.saveData;if(o&&!s&&matchMedia(`(prefers-reduced-motion: no-preference)`).matches){let e=()=>{o.src=o.dataset.src,o.play().catch(()=>{})};`requestIdleCallback`in window?requestIdleCallback(e,{timeout:2500}):setTimeout(e,1500)}

@@ -1,0 +1,1 @@
+import{g as e}from"./api.Cj4ZN_wI.js";document.querySelector(`[data-salir]`)?.addEventListener(`click`,e);
