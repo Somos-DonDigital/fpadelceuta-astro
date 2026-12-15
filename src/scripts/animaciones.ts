@@ -49,8 +49,17 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
     });
   });
 
-  // Las imágenes diferidas cambian la altura de la página: recalcula los puntos de disparo.
-  const refrescar = () => ScrollTrigger.refresh();
-  addEventListener('load', refrescar, { once: true });
-  document.querySelectorAll('img[loading="lazy"]').forEach((i) => i.addEventListener('load', refrescar, { once: true }));
+  // Si la altura de la página cambia (imágenes diferidas, contenido que llega de la API), recalcula los
+  // puntos de disparo. Siempre en modo «seguro»: ScrollTrigger espera a que el scroll se detenga, porque un
+  // refresh() inmediato pone el scroll a 0 y lo restaura, y en el móvil (sobre todo iPhone) eso corta la
+  // inercia del dedo y hace que la página salte hacia arriba sola.
+  let alto = document.documentElement.scrollHeight;
+  let espera = 0;
+  new ResizeObserver(() => {
+    const nuevo = document.documentElement.scrollHeight;
+    if (Math.abs(nuevo - alto) < 2) return;
+    alto = nuevo;
+    clearTimeout(espera);
+    espera = window.setTimeout(() => ScrollTrigger.refresh(true), 200);
+  }).observe(document.body);
 });
