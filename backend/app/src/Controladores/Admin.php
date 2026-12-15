@@ -432,7 +432,13 @@ final class Admin
     public static function diagnostico(Peticion $p): never
     {
         Guardia::admin();
-        Respuesta::json(['formato_imagenes' => self::codificador()[0], 'php' => PHP_VERSION]);
+        Respuesta::json([
+            'formato_imagenes' => self::codificador()[0],
+            'php'              => PHP_VERSION,
+            // Solo el modo del TPV y si hay datos puestos; nunca la clave.
+            'tpv_entorno'      => \Fpc\Redsys::entorno(),
+            'tpv_configurado'  => (string) \Fpc\Config::get('redsys.comercio') !== '' && (string) \Fpc\Config::get('redsys.clave') !== '',
+        ]);
     }
 
     public static function torneos(Peticion $p): never
