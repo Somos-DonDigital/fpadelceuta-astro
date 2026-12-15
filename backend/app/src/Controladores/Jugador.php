@@ -39,6 +39,7 @@ final class Jugador
             'pagos'         => array_map(static fn($x) => [
                 'pedido' => $x['pedido'], 'torneo' => $x['torneo'], 'importe_cent' => (int) $x['importe_cent'],
                 'estado' => $x['estado'], 'fecha' => Formato::fechaIso($x['resuelto_en'] ?? $x['creado_en']),
+                'justificante' => $x['estado'] === 'autorizado' ? \Fpc\Justificante::ruta((string) $x['pedido']) : null,
             ], $pagos),
             'abiertos'      => array_map([Torneos::class, 'publico'], $abiertos),
             // Inscripciones de la web antigua: solo las del propio jugador (la pareja, tal como se escribió entonces).

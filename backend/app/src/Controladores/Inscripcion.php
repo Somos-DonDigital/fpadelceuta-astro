@@ -100,7 +100,7 @@ final class Inscripcion
             error_log('[correo] inscripción ' . $insId . ': ' . $e->getMessage());
         }
         // Solo vuelve lo necesario para ir al TPV: ningún dato de la base de datos.
-        Respuesta::json(['pedido' => $pedido, 'pago' => Redsys::formulario($pedido, $importe, $desc, $titular)], 201);
+        Respuesta::json(['pedido' => $pedido, 'justificante' => \Fpc\Justificante::ruta($pedido), 'pago' => Redsys::formulario($pedido, $importe, $desc, $titular)], 201);
     }
 
     /** Estado de un pago para la página de vuelta del TPV. Sin datos personales. */

@@ -65,6 +65,7 @@ final class Torneos
             'creado_en'        => Formato::fechaIso($i['creado_en']),
             'confirmada_en'    => Formato::fechaIso($i['confirmada_en']),
             'resultado'        => $i['resultado'],
+            'justificante'     => $i['estado'] === 'confirmada' && !empty($i['pedido_pago']) ? Justificante::ruta((string) $i['pedido_pago']) : null,
             'se_puede_pagar'   => $i['estado'] === 'pendiente' && $i['torneo_estado'] === 'abierto' && strtotime($i['cierre_inscripcion'] . ' UTC') > time(),
         ];
     }
@@ -84,7 +85,8 @@ final class Torneos
 
     public const SQL_INSCRIPCIONES = "
         SELECT i.*, t.nombre AS torneo_nombre, t.inicio, t.fin, t.precio_cent, t.estado AS torneo_estado, t.cierre_inscripcion,
-               CONCAT(j1.nombre, ' ', j1.apellidos) AS nombre1, CONCAT(j2.nombre, ' ', j2.apellidos) AS nombre2
+               CONCAT(j1.nombre, ' ', j1.apellidos) AS nombre1, CONCAT(j2.nombre, ' ', j2.apellidos) AS nombre2,
+               (SELECT pg.pedido FROM pagos pg WHERE pg.id = i.pago_id AND pg.estado = 'autorizado') AS pedido_pago
         FROM inscripciones i
         JOIN torneos t   ON t.id = i.torneo_id
         JOIN jugadores j1 ON j1.id = i.jugador1_id

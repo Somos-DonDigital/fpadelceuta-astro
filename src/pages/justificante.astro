@@ -1,0 +1,137 @@
+---
+import Icono from '../components/Icono.astro';
+import Base from '../layouts/Base.astro';
+import { SITIO } from '../data/sitio';
+import { url } from "../lib/url";
+---
+<Base titulo="Justificante de inscripción" privada marco={false}>
+  <main class="jt-fondo">
+    <div class="jt-barra" data-no-imprimir>
+      <a class="btn border border-gris-200 bg-white" href={url('')}><Icono n="flecha-atras" /> Volver a la web</a>
+      <button id="b-pdf" type="button" class="btn-azul" disabled><Icono n="descargar" /> Descargar PDF</button>
+    </div>
+
+    <article id="doc" class="jt-hoja" aria-live="polite" data-direccion={SITIO.direccion}>
+      <p id="cargando" class="jt-cargando">Cargando el justificante…</p>
+    </article>
+
+    <p class="jt-ayuda" data-no-imprimir>
+      Al pulsar «Descargar PDF», elige <strong>Guardar como PDF</strong> en la ventana de impresión.
+    </p>
+  </main>
+</Base>
+
+<style>
+  .jt-fondo { min-height: 100dvh; background: var(--color-fpc-50); padding: clamp(1rem, 4vw, 3rem) 1rem 3rem; }
+  .jt-barra { max-width: 210mm; margin: 0 auto 1.25rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; }
+  .jt-ayuda { max-width: 210mm; margin: 1rem auto 0; text-align: center; font-size: 0.9rem; color: var(--color-gris-500); }
+  .jt-hoja {
+    max-width: 210mm; margin: 0 auto; background: #fff; border: 1px solid var(--color-gris-200); border-radius: 1.25rem;
+    padding: clamp(1.5rem, 5vw, 3.25rem); color: var(--color-fpc-900); position: relative; overflow: hidden;
+  }
+  .jt-cargando { padding: 4rem 0; text-align: center; color: var(--color-gris-500); }
+  .jt-hoja :global(.jt-cab) { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1.5rem; padding-bottom: 1.5rem; border-bottom: 2px solid var(--color-fpc-700); }
+  .jt-hoja :global(.jt-logo) { width: 230px; height: auto; background: none; }
+  .jt-hoja :global(.jt-num) { text-align: right; }
+  .jt-hoja :global(.jt-et) { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-gris-500); }
+  .jt-hoja :global(.jt-num strong) { display: block; font-size: 1.15rem; font-weight: 900; }
+  .jt-hoja :global(h1) { margin-top: 2rem; font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 900; line-height: 1.1; letter-spacing: -0.02em; }
+  .jt-hoja :global(.jt-sello) {
+    display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 0.9rem; padding: 0.4rem 0.95rem; border-radius: 999px;
+    background: var(--color-fpc-700); color: #fff; font-weight: 800; font-size: 0.85rem; letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .jt-hoja :global(.jt-sello svg) { width: 1.1rem; height: 1.1rem; }
+  .jt-hoja :global(.jt-rejilla) { display: grid; gap: 1rem; margin-top: 2rem; }
+  @media (min-width: 40rem) { .jt-hoja :global(.jt-rejilla) { grid-template-columns: 1fr 1fr; } }
+  .jt-hoja :global(.jt-caja) { border: 1px solid var(--color-gris-200); border-radius: 1rem; padding: 1.1rem 1.25rem; break-inside: avoid; }
+  .jt-hoja :global(.jt-caja--ancha) { grid-column: 1 / -1; }
+  .jt-hoja :global(.jt-caja h2) { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-fpc-700); margin-bottom: 0.6rem; }
+  .jt-hoja :global(dl) { display: grid; grid-template-columns: max-content 1fr; gap: 0.4rem 1.25rem; font-size: 0.95rem; }
+  .jt-hoja :global(dt) { color: var(--color-gris-500); }
+  .jt-hoja :global(dd) { font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+  .jt-hoja :global(.jt-total) { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-top: 1rem; padding: 1.1rem 1.25rem; border-radius: 1rem; background: var(--color-fpc-50); }
+  .jt-hoja :global(.jt-total strong) { font-size: 1.8rem; font-weight: 900; color: var(--color-fpc-700); }
+  .jt-hoja :global(.jt-pie) { margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--color-gris-200); font-size: 0.82rem; line-height: 1.55; color: var(--color-gris-500); }
+  .jt-hoja :global(.jt-prueba) {
+    position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%) rotate(-24deg); pointer-events: none;
+    font-size: clamp(2.5rem, 9vw, 5.5rem); font-weight: 900; letter-spacing: 0.08em; color: rgb(11 44 82 / 0.07); white-space: nowrap;
+  }
+  .jt-hoja :global(.jt-error) { padding: 3rem 0; text-align: center; }
+
+  @media print {
+    @page { size: A4; margin: 14mm; }
+    :global(body) { background: #fff !important; min-height: 0 !important; }
+    .jt-fondo { background: #fff; padding: 0; min-height: 0; }
+    [data-no-imprimir] { display: none !important; }
+    .jt-hoja { border: 0; border-radius: 0; padding: 0; max-width: none; }
+    .jt-hoja :global(.jt-rejilla) { grid-template-columns: 1fr 1fr; }
+    .jt-hoja :global(.jt-sello), .jt-hoja :global(.jt-total) { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+
+<script>
+  import { api, h, eur } from '../scripts/api';
+  import { iconoSvg } from '../data/iconos';
+  import { img } from '../lib/url';
+
+  interface Justificante {
+    numero: string; pedido: string; torneo: string; inicio: string; fin: string; sede: string; categoria: string;
+    jugador1: string; jugador2: string; pagador: string; importe_cent: number; autorizacion: string; pagado_en: string; pruebas: boolean;
+  }
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const dia = (iso: string) => { const [a, m, d] = iso.split('-').map(Number); return `${d} de ${MESES[m - 1]} de ${a}`; };
+  const rango = (a: string, b: string) => (a === b ? dia(a) : `Del ${dia(a)} al ${dia(b)}`);
+  const fechaHora = (iso: string) => new Date(iso).toLocaleString('es-ES', { timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+  const doc = document.querySelector<HTMLElement>('#doc')!;
+  const boton = document.querySelector<HTMLButtonElement>('#b-pdf')!;
+  const q = new URLSearchParams(location.search);
+  const pedido = (q.get('pedido') ?? '').replace(/[^0-9A-Za-z]/g, '');
+  const clave = (q.get('k') ?? '').replace(/[^0-9a-f]/g, '');
+
+  function pintar(j: Justificante) {
+    document.title = `Justificante ${j.numero} · Federación de Pádel de Ceuta`;
+    doc.innerHTML = `
+      ${j.pruebas ? '<span class="jt-prueba" aria-hidden="true">PAGO DE PRUEBA</span>' : ''}
+      <header class="jt-cab">
+        <img class="jt-logo" src="${img('logo.svg')}" alt="Federación de Pádel de Ceuta" width="230" height="58" />
+        <div class="jt-num"><span class="jt-et">Justificante n.º</span><strong>${h(j.numero)}</strong>
+          <span class="jt-et">Emitido el ${h(fechaHora(new Date().toISOString()).split(',')[0])}</span></div>
+      </header>
+      <h1>Justificante de inscripción y pago</h1>
+      <p class="jt-sello">${iconoSvg('ok')} Pagado · Inscripción confirmada</p>
+      ${j.pruebas ? '<p class="mt-3 text-sm font-bold text-ko">Pago hecho en el entorno de pruebas del banco: no tiene validez.</p>' : ''}
+      <div class="jt-rejilla">
+        <section class="jt-caja jt-caja--ancha"><h2>Torneo</h2><dl>
+          <dt>Nombre</dt><dd>${h(j.torneo)}</dd>
+          <dt>Fechas</dt><dd>${h(rango(j.inicio, j.fin))}</dd>
+          ${j.sede ? `<dt>Sede</dt><dd>${h(j.sede)}</dd>` : ''}
+          <dt>Categoría</dt><dd>${h(j.categoria)}</dd></dl></section>
+        <section class="jt-caja"><h2>Pareja inscrita</h2><dl>
+          <dt>Jugador 1</dt><dd>${h(j.jugador1)}</dd>
+          <dt>Jugador 2</dt><dd>${h(j.jugador2)}</dd></dl></section>
+        <section class="jt-caja"><h2>Pago</h2><dl>
+          <dt>Fecha</dt><dd>${h(fechaHora(j.pagado_en))}</dd>
+          <dt>Pagado por</dt><dd>${h(j.pagador)}</dd>
+          <dt>Pedido</dt><dd>${h(j.pedido)}</dd>
+          <dt>Autorización</dt><dd>${h(j.autorizacion)}</dd>
+          <dt>Medio</dt><dd>Pasarela segura CaixaBank (Redsys)</dd></dl></section>
+      </div>
+      <div class="jt-total"><span class="jt-et">Cuota de inscripción por pareja</span><strong>${h(eur(j.importe_cent))}</strong></div>
+      <footer class="jt-pie">
+        <strong>Federación de Pádel de Ceuta</strong> · ${h(doc.dataset.direccion ?? '')} · fpadelceuta.com · presidencia@fpadelceuta.com<br />
+        Este documento acredita el pago de la cuota de inscripción en el torneo indicado. No es una factura.
+      </footer>`;
+    boton.disabled = false;
+  }
+
+  boton.addEventListener('click', () => window.print());
+
+  if (!pedido || !clave) {
+    doc.innerHTML = '<p class="jt-error">El enlace del justificante no es correcto. Lo tienes en el correo de confirmación y en tu área de jugador.</p>';
+  } else {
+    api.get<Justificante>(`justificante/${pedido}?k=${clave}`).then(pintar).catch((e) => {
+      doc.innerHTML = `<p class="jt-error">${h(e.message)}</p>`;
+    });
+  }
+</script>

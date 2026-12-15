@@ -452,7 +452,7 @@ final class Admin
         Guardia::admin();
         $id = (int) $p->params['id'];
         $t = Db::uno('SELECT * FROM torneos WHERE id = ?', [$id]) ?? throw new ErrorHttp(404, 'Torneo no encontrado.');
-        $ins = Db::todos(Torneos::SQL_INSCRIPCIONES . ' WHERE i.torneo_id = ? ORDER BY i.categoria, i.creado_en', [$id]);
+        $ins = Db::todos(Torneos::SQL_INSCRIPCIONES . ' WHERE i.torneo_id = ? ORDER BY i.creado_en DESC, i.id DESC', [$id]);
         $pagos = Db::todos("
             SELECT p.pedido, p.importe_cent, p.estado, p.ds_response, p.autorizacion, p.entorno, p.creado_en, p.resuelto_en,
                    CONCAT(j.nombre, ' ', j.apellidos) AS pagador, i.categoria
@@ -466,8 +466,12 @@ final class Admin
                 'jugador2' => ['id' => (int) $i['jugador2_id'], 'nombre' => $i['nombre2']],
                 'creado_en' => Formato::fechaIso($i['creado_en']), 'confirmada_en' => Formato::fechaIso($i['confirmada_en']),
                 'resultado' => $i['resultado'],
+                'justificante' => $i['estado'] === 'confirmada' && $i['pedido_pago'] ? \Fpc\Justificante::url((string) $i['pedido_pago']) : null,
             ], $ins),
-            'pagos' => array_map(static fn($x) => array_merge($x, ['importe_cent' => (int) $x['importe_cent'], 'creado_en' => Formato::fechaIso($x['creado_en']), 'resuelto_en' => Formato::fechaIso($x['resuelto_en'])]), $pagos),
+            'pagos' => array_map(static fn($x) => array_merge($x, [
+                'importe_cent' => (int) $x['importe_cent'], 'creado_en' => Formato::fechaIso($x['creado_en']), 'resuelto_en' => Formato::fechaIso($x['resuelto_en']),
+                'justificante' => $x['estado'] === 'autorizado' ? \Fpc\Justificante::url((string) $x['pedido']) : null,
+            ]), $pagos),
         ]);
     }
 

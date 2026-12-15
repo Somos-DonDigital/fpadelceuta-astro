@@ -365,13 +365,15 @@ HTML;
                 . $cajaPago
                 . self::revisa()
                 . self::resumenInscripcion($i, $n)
+                . ($pago ? self::boton('Descargar justificante', Justificante::url((string) $pago['pedido'])) : '')
                 . self::p('Puedes ver tus inscripciones cuando quieras en tu área de jugador: entra con este mismo correo, sin contraseña.')
                 . self::boton('Ver mi área de jugador', self::web('acceso/'));
             self::mandar($para, $i['torneo'] . ' (inscripción confirmada)', 'Inscripción confirmada', $cuerpo);
         }
         $aviso = self::p('Nueva inscripción <strong>confirmada y pagada</strong> en <strong>' . self::e($i['torneo']) . '</strong>.')
             . $cajaPago . self::resumenInscripcion($i)
-            . self::boton('Abrir el panel', self::web('admin/'));
+            . ($pago ? self::boton('Ver el justificante', Justificante::url((string) $pago['pedido'])) : '')
+            . self::boton('Abrir el panel', Config::url('gestion') . '/admin/');
         foreach ((array) Config::get('correo.avisos_inscripcion', ['presidencia@fpadelceuta.com']) as $para) {
             self::mandar((string) $para, 'NUEVA INSCRIPCIÓN: ' . Formato::nombreCompleto($i['j1']) . ' / ' . Formato::nombreCompleto($i['j2']) . ' · ' . $i['torneo'], 'Nueva inscripción confirmada', $aviso);
         }

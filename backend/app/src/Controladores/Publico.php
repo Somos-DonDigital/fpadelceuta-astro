@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace Fpc\Controladores;
 
-use Fpc\{Config, Correo, Db, ErrorHttp, Formato, Limite, Peticion, Respuesta, Torneos};
+use Fpc\{Config, Correo, Db, ErrorHttp, Formato, Justificante, Limite, Peticion, Respuesta, Torneos};
 
 final class Publico
 {
@@ -52,5 +52,18 @@ final class Publico
             error_log('[contacto] No se pudo enviar el acuse a ' . $d['email']);
         }
         Respuesta::json(['mensaje' => 'Mensaje enviado. Te responderemos a la mayor brevedad posible.']);
+    }
+
+    /** Justificante de un pago autorizado: solo con la clave del enlace (ver Fpc\Justificante). */
+    public static function justificante(Peticion $p): never
+    {
+        Limite::comprobar('justificante-ip', Peticion::ip(), 120, 3600);
+        $pedido = (string) $p->params['pedido'];
+        $d = Justificante::valida($pedido, (string) $p->query('k', 40)) ? Justificante::datos($pedido) : null;
+        if (!$d) {
+            throw new ErrorHttp(404, 'Justificante no encontrado. Revisa el enlace o entra en tu área de jugador.');
+        }
+        header('Cache-Control: private, no-store');
+        Respuesta::json($d);
     }
 }

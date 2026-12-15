@@ -8,12 +8,13 @@ import { url } from '../../lib/url';
     <div class="contenedor max-w-2xl">
       <h1 class="text-4xl">Resultado del pago</h1>
       <div id="aviso" class="mt-6" tabindex="-1" role="status"><p class="border-l-4 border-fpc-700 bg-fpc-50 p-4">Comprobando el pago con el banco…</p></div>
-      <p class="mt-6 flex flex-wrap gap-3"><a class="btn-azul" href={url('jugador/')}>Ir a mi área <Icono n="flecha" /></a><a class="btn border-2 border-fpc-700 text-fpc-700" href={url('')}>Volver al inicio</a></p>
+      <p class="mt-6 flex flex-wrap gap-3"><a id="b-justificante" class="btn-azul" href="#" target="_blank" rel="noopener" hidden>Descargar justificante <Icono n="descargar" /></a><a class="btn-azul" href={url('jugador/')}>Ir a mi área <Icono n="flecha" /></a><a class="btn border-2 border-fpc-700 text-fpc-700" href={url('')}>Volver al inicio</a></p>
     </div>
   </section>
 </Base>
 <script>
   import { api, aviso, h, eur, fecha } from '../../scripts/api';
+  import { url } from '../../lib/url';
 
   interface Estado { pedido: string; estado: string; importe_cent: number; autorizacion: string | null; resuelto_en: string | null; inscripcion: string; torneo: string; categoria: string }
   const q = new URLSearchParams(location.search);
@@ -31,8 +32,14 @@ import { url } from '../../lib/url';
     for (let i = 0; i < 10; i++) {
       const e = await api.get<Estado>('inscripciones/pago/' + pedido);
       if (e.estado === 'autorizado') {
-        return aviso(caja, 'ok', `<strong>Pago correcto: inscripción confirmada.</strong> Os hemos enviado un correo a los dos.<br>${h(e.torneo)} · ${h(e.categoria)} · ${h(eur(e.importe_cent))}<br>
+        let just: string | null = null;
+        try { just = localStorage.getItem('fpc-justificante-' + pedido); } catch {}
+        aviso(caja, 'ok', `<strong>Pago correcto: inscripción confirmada.</strong> Os hemos enviado un correo a los dos.<br>${h(e.torneo)} · ${h(e.categoria)} · ${h(eur(e.importe_cent))}<br>
           <span class="text-sm">Pedido ${h(e.pedido)} · autorización ${h(e.autorizacion)} · ${h(fecha(e.resuelto_en, true))}</span>`, true);
+        const b = document.querySelector<HTMLAnchorElement>('#b-justificante')!;
+        // Sin la clave guardada (otro navegador), el justificante está en el correo y en el área de jugador.
+        if (just && /^justificante\/\?pedido=\w+&k=[0-9a-f]+$/.test(just)) { b.href = url(just); b.hidden = false; }
+        return;
       }
       if (e.estado === 'denegado' || e.estado === 'cancelado') {
         return aviso(caja, 'error', `<strong>El pago no se ha completado</strong> (${e.estado === 'cancelado' ? 'cancelado' : 'denegado por el banco'}). No se ha cobrado nada y la solicitud sigue pendiente: puedes volver a hacer la inscripción cuando quieras.`, true);

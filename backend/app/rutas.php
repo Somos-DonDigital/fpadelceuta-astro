@@ -11,6 +11,7 @@ $r->add('GET',  '/torneos', [Publico::class, 'torneos']);
 $r->add('POST', '/contacto', [Publico::class, 'contacto']);
 $r->add('POST', '/inscripciones', [Inscripcion::class, 'crear']);
 $r->add('GET',  '/inscripciones/pago/{pedido}', [Inscripcion::class, 'estadoPago']);
+$r->add('GET',  '/justificante/{pedido}', [Publico::class, 'justificante']);
 
 // Acceso con enlace mágico
 $r->add('POST', '/acceso', [Acceso::class, 'solicitar']);

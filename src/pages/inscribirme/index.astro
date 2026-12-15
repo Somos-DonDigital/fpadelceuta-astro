@@ -152,7 +152,7 @@ const errores: Record<string, string> = { nombre: 'Escribe el nombre.', apellido
     boton.disabled = true;
     try {
       esperar('Te llevamos a la pasarela segura del banco…');
-      const r = await api.post<{ pedido: string; pago: FormTpv }>('inscripciones', {
+      const r = await api.post<{ pedido: string; justificante: string; pago: FormTpv }>('inscripciones', {
         torneo_id: Number(selT.value),
         categoria: selC.value,
         jugador1: conSesion ? undefined : leer(1),
@@ -160,6 +160,8 @@ const errores: Record<string, string> = { nombre: 'Escribe el nombre.', apellido
         acepto: $<HTMLInputElement>('#i-acepto').checked,
         web: $<HTMLInputElement>('#i-web').value,
       });
+      // Para ofrecer el justificante en la página de vuelta del banco (mismo navegador).
+      try { localStorage.setItem('fpc-justificante-' + r.pedido, r.justificante); } catch {}
       irAlTpv(r.pago);
     } catch (err) {
       cerrarEspera();

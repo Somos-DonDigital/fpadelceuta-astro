@@ -185,6 +185,8 @@ const accesos = [
   /* Pagos */
   #t-pagos :global(li:not(.vacio)) { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) auto; gap: 0.9rem; align-items: center; padding: 0.85rem 1rem; border-radius: 1rem; background: var(--color-fpc-50); }
   #t-pagos :global(.pg-imp) { font-weight: 900; text-align: right; }
+  #t-pagos :global(.pg-just) { display: inline-flex; align-items: center; gap: 0.3rem; margin-top: 0.35rem; font-size: 0.85rem; font-weight: 700; color: var(--color-fpc-700); text-decoration: underline; text-underline-offset: 3px; }
+  #t-pagos :global(.pg-just svg) { width: 1rem; height: 1rem; }
 
   /* Carnet de licencia */
   .ja-carnet { position: relative; overflow: hidden; isolation: isolate; padding: 1.5rem; border-radius: 1.75rem; color: #fff; background: linear-gradient(135deg, var(--color-fpc-700) 0%, var(--color-fpc-950) 100%); box-shadow: 0 30px 50px -30px rgb(11 44 82 / 0.7); }
@@ -284,7 +286,8 @@ const accesos = [
 
     // Próximos
     $('#proximos').innerHTML = proximos.length ? proximos.map((i) => `<li class="tj">${bloqueFecha(i.inicio)}<div class="tj-cuerpo">
-      <p>${chip(ESTADO_INS, 'confirmada')}</p><h3 class="mt-1">${h(i.torneo)}</h3>${meta(i)}</div>
+      <p>${chip(ESTADO_INS, 'confirmada')}</p><h3 class="mt-1">${h(i.torneo)}</h3>${meta(i)}
+      ${i.justificante ? `<p class="tj-acciones"><a class="btn border border-gris-200" href="${url(i.justificante)}" target="_blank" rel="noopener">${iconoSvg('descargar')} Justificante</a></p>` : ''}</div>
       <span class="hidden text-right text-sm sm:block"><strong class="block">${h(eur(i.importe_cent))}</strong><span class="text-gris-500">pagado</span></span></li>`).join('')
       : vacio('No tienes ningún torneo confirmado próximamente.', `<a class="btn-azul" href="${url('inscribirme/')}">Inscribirme ${iconoSvg('flecha')}</a>`);
 
@@ -307,7 +310,7 @@ const accesos = [
     // Pagos
     $('#t-pagos').innerHTML = pagos.length ? pagos.map((p) => `<li><span class="hl-ico grid size-10 place-items-center rounded-full bg-white text-fpc-700">${iconoSvg(p.estado === 'autorizado' ? 'ok' : 'pago')}</span>
       <span class="min-w-0"><strong class="block leading-tight">${h(p.torneo)}</strong><span class="block text-sm text-gris-500">${h(fecha(p.fecha, true))} · Pedido ${h(p.pedido)}</span></span>
-      <span class="text-right"><span class="pg-imp block">${h(eur(p.importe_cent))}</span>${chip(ESTADO_PAGO, p.estado)}</span></li>`).join('')
+      <span class="text-right"><span class="pg-imp block">${h(eur(p.importe_cent))}</span>${chip(ESTADO_PAGO, p.estado)}${p.justificante ? `<a class="pg-just" href="${url(p.justificante)}" target="_blank" rel="noopener">${iconoSvg('descargar')}Justificante</a>` : ''}</span></li>`).join('')
       : vacio('Todavía no has hecho ningún pago.');
 
     // Carnet y datos
