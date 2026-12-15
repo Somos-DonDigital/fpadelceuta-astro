@@ -4,9 +4,30 @@ import Panel from '../../layouts/Panel.astro';
 <Panel titulo="Nuevo torneo" tituloPagina="Torneo · Gestión" antetitulo="Gestión · Torneo">
   <div id="aviso" class="contenedor mt-6" hidden tabindex="-1" role="status"></div>
 
-  <section class="py-8" aria-labelledby="h-datos">
+  <div id="detalle" hidden>
+    <section class="py-8" aria-label="Resumen del torneo">
+      <div class="contenedor">
+        <p id="r-datos" class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"></p>
+        <ul id="r-kpis" class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"></ul>
+      </div>
+    </section>
+    <section class="bg-fpc-50 py-10" aria-labelledby="h-ins">
+      <div class="contenedor">
+        <h2 id="h-ins" class="text-2xl">Inscripciones</h2>
+        <div id="t-ins" class="mt-4"></div>
+      </div>
+    </section>
+    <section class="py-10" aria-labelledby="h-pagos">
+      <div class="contenedor">
+        <div class="flex flex-wrap items-center justify-between gap-4"><h2 id="h-pagos" class="text-2xl">Pagos</h2><a id="csv" class="btn-azul" href="#">Exportar CSV</a></div>
+        <div id="t-pagos" class="mt-4"></div>
+      </div>
+    </section>
+  </div>
+  <section id="s-datos" class="py-8" aria-labelledby="h-datos">
     <div class="contenedor">
-      <h2 id="h-datos" class="text-2xl">Datos del torneo</h2>
+      <details id="editar" class="editar">
+      <summary class="btn-borde"><span id="h-datos">Editar datos del torneo</span></summary>
       <form id="f" class="marco mt-4 grid gap-5 p-6 md:grid-cols-2" novalidate>
         <div class="campo md:col-span-2"><label for="nombre">Nombre</label><input id="nombre" required maxlength="160" /></div>
         <div class="campo"><label for="inicio">Empieza</label><input id="inicio" type="date" required /></div>
@@ -44,25 +65,15 @@ Mixto</textarea></div>
         </div>
         <p class="md:col-span-2"><button class="btn-azul" type="submit">Guardar torneo</button></p>
       </form>
+      </details>
     </div>
   </section>
 
-  <div id="detalle" hidden>
-    <section class="bg-fpc-50 py-10" aria-labelledby="h-ins">
-      <div class="contenedor">
-        <h2 id="h-ins" class="text-2xl">Inscripciones</h2>
-        <div id="t-ins" class="mt-4"></div>
-      </div>
-    </section>
-    <section class="py-10" aria-labelledby="h-pagos">
-      <div class="contenedor">
-        <div class="flex flex-wrap items-center justify-between gap-4"><h2 id="h-pagos" class="text-2xl">Pagos</h2><a id="csv" class="btn-azul" href="#">Exportar CSV</a></div>
-        <div id="t-pagos" class="mt-4"></div>
-      </div>
-    </section>
-  </div>
 </Panel>
 <style>
+  .editar > summary { list-style: none; cursor: pointer; display: inline-flex; }
+  .editar > summary::-webkit-details-marker { display: none; }
+  .editar.nuevo > summary { display: none; }
   .ti-caja { display: grid; gap: 1.25rem; margin-top: 0.5rem; }
   @media (min-width: 48rem) { .ti-caja { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); } }
   .ti-vista { display: grid; place-items: center; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 1rem; background: var(--color-fpc-50); border: 1px dashed var(--color-gris-300); }
@@ -72,7 +83,7 @@ Mixto</textarea></div>
   .ti-caja:has(#imagen:focus-visible) .ti-elegir { outline: 2px solid var(--color-fpc-700); outline-offset: 2px; }
 </style>
 <script>
-  import { api, aviso, h, eur, fecha, chip, tabla, ESTADO_INS, ESTADO_PAGO } from '../../scripts/api';
+  import { api, aviso, h, eur, fecha, rango, chip, tabla, ESTADO_INS, ESTADO_PAGO, ESTADO_TORNEO } from '../../scripts/api';
   import { tostada } from '../../scripts/ui';
   import { exigirAdmin, idDeUrl } from '../../scripts/admin';
   import { url } from '../../lib/url';
@@ -118,6 +129,8 @@ Mixto</textarea></div>
   });
   $('#ti-quitar').addEventListener('click', () => { imagenNueva = ''; vista(null); });
   let id = idDeUrl();
+  // Torneo nuevo: solo el formulario, abierto. Torneo existente: primero inscripciones y pagos; editar queda plegado abajo.
+  if (!id) { const ed = $<HTMLDetailsElement>('#editar'); ed.open = true; ed.classList.add('nuevo'); }
   // Al editar un torneo existente, en el menú se marca «Torneos» y no «Nuevo torneo».
   if (id) {
     document.querySelector('.pn-enlace[aria-current]')?.removeAttribute('aria-current');
@@ -153,6 +166,12 @@ Mixto</textarea></div>
     $('#detalle').hidden = false;
     $<HTMLAnchorElement>('#csv').href = url('api/admin/pagos.csv?torneo=' + id);
     const ins = d.inscripciones.filter((i) => i.estado !== 'cancelada');
+    const inscritas = ins.filter((i) => i.estado === 'confirmada').length;
+    const pendientes = ins.filter((i) => i.estado === 'pendiente').length;
+    const ingresado = d.pagos.filter((p) => p.estado === 'autorizado' && p.entorno !== 'pruebas').reduce((a, p) => a + p.importe_cent, 0);
+    $('#r-datos').innerHTML = `${chip(ESTADO_TORNEO, t.estado)}<span>${h(rango(t.inicio, t.fin))}</span>${t.sede ? `<span>${h(t.sede)}</span>` : ''}<span>Cierre: ${h(fecha(t.cierre, true))}</span><span>${h(eur(t.precio_cent))} por pareja</span>`;
+    $('#r-kpis').innerHTML = [['Parejas inscritas', String(inscritas)], ['Pendientes de pago', String(pendientes)], ['Ingresado', eur(ingresado)], ['Categorías', String(t.categorias.length)]]
+      .map(([k, x]) => `<li class="marco p-5"><p class="text-sm">${h(k)}</p><p class="mt-1 text-2xl font-black">${h(x)}</p></li>`).join('');
     const enlaceJust = (u: string | null) => u ? `<a class="inline-flex items-center gap-1 font-bold text-fpc-700 underline" href="${h(u)}" target="_blank" rel="noopener">${iconoSvg('descargar')}PDF</a>` : '—';
     $('#t-ins').innerHTML = tabla(['Categoría', 'Pareja', 'Estado', 'Solicitada', 'Resultado', 'Justificante'], ins.map((i) => `<tr>
       <td data-label="Categoría">${h(i.categoria)}</td>
