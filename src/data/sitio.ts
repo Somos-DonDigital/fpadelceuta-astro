@@ -5,7 +5,7 @@ export const SITIO = {
     'Descubre la web oficial de la Federación de Pádel de Ceuta: noticias, competiciones, rankings, licencias y toda la actualidad del pádel ceutí.',
   direccion: 'C/ Pepe Remigio, 1 (Edificio Florencia), Ceuta',
   facebook: 'https://www.facebook.com/fpadelceuta/',
-  instagram: 'https://www.instagram.com/fpadelceuta/',
+  instagram: 'https://www.instagram.com/fed.padel.ceuta/',
   licenciaFEP: 'https://padelfederacion.es/Paginas/Ceuta/Solicitudlicencia.asp',
   rankingAbsoluto: 'https://padelfederacion.es/Paginas/Ceuta/Rnk_Abs_RF.asp',
   torneosFEP: 'https://padelfederacion.es/Paginas/Ceuta/Pruebas.asp',
