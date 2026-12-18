@@ -23,16 +23,20 @@ export const api = {
   post: <T>(ruta: string, cuerpo: unknown = {}) => peticion<T>('POST', ruta, cuerpo),
 };
 
-/** Si la sesión no vale, manda a la página de acceso. */
-export function exigirSesion(e: unknown, destino: 'jugador' | 'admin' = 'jugador'): never {
+/**
+ * Si la sesión no vale, manda a la página de acceso sin mostrar ningún aviso de error
+ * (la promesa se queda pendiente mientras el navegador cambia de página).
+ */
+export function exigirSesion(e: unknown, destino: 'jugador' | 'admin' = 'jugador'): Promise<never> {
   if (e instanceof ErrorApi && e.estado === 401) {
     // Recuerda a dónde iba (p. ej. «Inscribirme» en un torneo concreto) para volver tras entrar.
     if (destino === 'jugador') {
       try { localStorage.setItem('fpc-volver', JSON.stringify({ a: location.pathname + location.search + location.hash, t: Date.now() })); } catch {}
     }
     location.replace(url(destino === 'admin' ? 'admin/acceso/' : 'acceso/'));
+    return new Promise<never>(() => {});
   }
-  throw e;
+  return Promise.reject(e);
 }
 
 export async function salir() {
