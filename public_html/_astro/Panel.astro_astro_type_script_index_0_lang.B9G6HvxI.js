@@ -1,0 +1,1 @@
+import{g as e}from"./api.Ceki3SY3.js";document.querySelector(`[data-salir]`)?.addEventListener(`click`,e);

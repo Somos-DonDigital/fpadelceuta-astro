@@ -1,0 +1,6 @@
+# Zonas privadas: política de contenido estricta (solo scripts propios) y sin caché.
+<IfModule mod_headers.c>
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self' https://sis-t.redsys.es:25443 https://sis.redsys.es; object-src 'none'"
+  Header always set X-Robots-Tag "noindex, nofollow"
+  Header set Cache-Control "no-store"
+</IfModule>
